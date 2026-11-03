@@ -47,7 +47,7 @@ function infoBuild() { // muda sempre que qualquer arquivo do app mudar; serve p
   return bCache;
 }
 const PORT = process.env.PORT || 3000;
-const FLAT = !fs.existsSync(PUB); // sem pasta public/ = modo "plano" (upload sem pastas no site do GitHub)
+const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.html = modo "plano" (upload sem pastas no site do GitHub). Não basta olhar a pasta: o modelo é baixado em public/model/, que continua lá quando o servidor reinicia
 const VERSAO_APP = 21;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
 const NOVIDADES = ['Continua contando quando você chega mais perto ou vai mais longe da câmera', 'Botão Pausar: continue o treino ou encerre', 'Tela mais limpa: as calorias aparecem a cada 50 saltos'];
