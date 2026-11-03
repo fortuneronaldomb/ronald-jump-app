@@ -2280,7 +2280,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 19;
+var VERSAO = 20;
 var MEU_BUILD = (() => {
   try {
     return new URL(import.meta.url).searchParams.get("v") || "";
@@ -2700,7 +2700,7 @@ async function loadModel(onStatus) {
     } catch {
       url = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task";
     }
-    const opts = (d) => ({ baseOptions: { modelAssetPath: url, delegate: d }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.4 });
+    const opts = (d) => ({ baseOptions: { modelAssetPath: url, delegate: d }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.5 });
     try {
       landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU"));
     } catch {
@@ -2714,11 +2714,17 @@ async function loadModel(onStatus) {
     loading = null;
   }
 }
-var CORPO = { min: 0.55, max: 0.92, ombrosRun: 0.05 };
-var VIS_POS = 0.5;
+setTimeout(() => loadModel(() => {
+}).catch(() => {
+}), 1500);
+var CORPO = { min: 0.55, max: 0.92, ombrosMin: 0.07, ombrosMax: 0.42, ombrosRun: 0.05 };
+var VIS_POS = 0.4;
 var VIS_RUN = 0.25;
 var FOLGA_MS = 3e3;
 var MANTER_POSE_MS = 800;
+var POSICAO_MS = 600;
+var TOLERA_FALHA_MS = 400;
+var REINICIAR_MS = 700;
 var dicaAberta = false;
 var estadoAtual = "";
 function estado(tipo) {
@@ -2797,6 +2803,10 @@ async function startWorkout() {
   $("goalbar").hidden = goal.type === "free";
   $("goalfill").style.width = "0";
   const msg = (t) => $("hMsg").textContent = t;
+  const modelo = loadModel(() => {
+  });
+  modelo.catch(() => {
+  });
   try {
     msg("Abrindo a c\xE2mera\u2026");
     W.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
@@ -2813,8 +2823,9 @@ async function startWorkout() {
     return;
   }
   let lmk;
+  if (!landmarker) msg("Carregando o detector de movimento\u2026");
   try {
-    lmk = await loadModel(msg);
+    lmk = await modelo;
   } catch (e) {
     console.error(e);
     endWorkout(true);
@@ -2830,6 +2841,27 @@ async function startWorkout() {
   let phase = "position", okSince = 0, ultimaComida = "", ultimoMarco = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
   let t0 = 0, active = 0, lastTick = 0, lastSeen = 0, lastJumpAt = 0, lastVT = -1, paused = false;
+  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reiniciando = false, lmUlt = null, lmUltT = 0;
+  let quadroNovo = true;
+  if (video.requestVideoFrameCallback) {
+    const marca = () => {
+      quadroNovo = true;
+      if (W.running) video.requestVideoFrameCallback(marca);
+    };
+    video.requestVideoFrameCallback(marca);
+  }
+  const reiniciarRastreio = (now) => {
+    if (reiniciando || now - ultimoReinicio < 1500) return;
+    reiniciando = true;
+    ultimoReinicio = now;
+    lmUlt = null;
+    const fim = () => {
+      reiniciando = false;
+    };
+    Promise.resolve().then(() => lmk.setOptions({ runningMode: "VIDEO" })).catch(() => {
+    }).finally(fim);
+    setTimeout(fim, 1e3);
+  };
   const counted = () => counter.count;
   W.running = true;
   W.end = null;
@@ -2849,15 +2881,19 @@ async function startWorkout() {
     if (!vw) return;
     const sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
     const now = performance.now();
-    let lm = null;
-    if (video.currentTime !== lastVT) {
+    let lm = null, novo = false;
+    if (!reiniciando && (video.requestVideoFrameCallback ? quadroNovo : video.currentTime !== lastVT)) {
+      quadroNovo = false;
       lastVT = video.currentTime;
+      novo = true;
       try {
         const r = lmk.detectForVideo(video, now);
-        lm = r.landmarks && r.landmarks[0];
+        lm = r.landmarks && r.landmarks[0] || null;
       } catch {
       }
-    }
+      lmUlt = lm;
+      lmUltT = now;
+    } else if (lmUlt && now - lmUltT < 150) lm = lmUlt;
     ctx.save();
     ctx.clearRect(0, 0, cw, ch);
     ctx.translate(cw, 0);
@@ -2870,15 +2906,21 @@ async function startWorkout() {
     const hipOk = !!lm && [L.lh, L.rh].every((i) => vis(lm, i) > visMin);
     const sw = shOk ? Math.hypot((lm[L.ls].x - lm[L.rs].x) * vw, (lm[L.ls].y - lm[L.rs].y) * vh) / vh : 0;
     let longe = false, perto = false, torsoOk, semPes = false;
-    if (run) torsoOk = shOk && sw > CORPO.ombrosRun && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.03 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.97;
+    if (run) torsoOk = shOk && sw > CORPO.ombrosRun && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.01 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.99;
     else {
-      const todos = !!lm && [0, L.ls, L.rs, L.lh, L.rh, L.la, L.ra].every((i) => vis(lm, i) > VIS_POS);
-      const alt = todos ? (lm[L.la].y + lm[L.ra].y) / 2 - lm[0].y : 0;
-      const dentro = todos && lm[0].y > 0.01 && Math.max(lm[L.la].y, lm[L.ra].y) < 0.985;
-      longe = todos && alt < CORPO.min;
-      perto = todos && (alt > CORPO.max || !dentro);
-      semPes = shOk && !todos;
-      torsoOk = todos && !longe && !perto;
+      const corpo = shOk && hipOk;
+      const pes = corpo && [0, L.la, L.ra].every((i) => vis(lm, i) > VIS_POS);
+      if (pes) {
+        const alt = (lm[L.la].y + lm[L.ra].y) / 2 - lm[0].y;
+        longe = alt < CORPO.min;
+        perto = alt > CORPO.max || lm[0].y < 0.01 || Math.max(lm[L.la].y, lm[L.ra].y) > 0.985;
+      } else if (corpo) {
+        longe = sw < CORPO.ombrosMin;
+        perto = sw > CORPO.ombrosMax;
+      }
+      semPes = shOk && !hipOk;
+      const dentro = corpo && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.02 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.98;
+      torsoOk = corpo && dentro && !longe && !perto;
     }
     if (torsoOk) {
       const want = hipOk ? "tronco" : "ombros";
@@ -2887,7 +2929,7 @@ async function startWorkout() {
         modeSince = 0;
       } else if (want !== mode) {
         if (!modeSince) modeSince = now;
-        if (now - modeSince > 1500) {
+        if (now - modeSince > 600) {
           mode = want;
           modeSince = 0;
           counter.rebase();
@@ -2900,20 +2942,32 @@ async function startWorkout() {
     }
     const lmD = torsoOk ? lm : run && boa && now - boaT < MANTER_POSE_MS ? boa : null, swD = torsoOk ? sw : swBoa;
     const P = (i) => [ox + lmD[i].x * vw * sc, oy + lmD[i].y * vh * sc];
+    if (novo) {
+      if (torsoOk) semCorpoDesde = 0;
+      else {
+        if (!semCorpoDesde) semCorpoDesde = now;
+        if (now - semCorpoDesde > REINICIAR_MS) reiniciarRastreio(now);
+      }
+    }
     if (phase === "position") {
       if (dicaAberta) {
         okSince = 0;
+        ruimDesde = 0;
         msg("");
       } else if (torsoOk) {
         if (!okSince) okSince = now;
+        ruimDesde = 0;
         msg("");
-      } else {
-        okSince = 0;
-        msg(!lm ? "Procurando voc\xEA\u2026 fique de frente para a c\xE2mera" : semPes ? "Afaste-se at\xE9 aparecer o corpo todo, da cabe\xE7a aos p\xE9s" : longe ? "Chegue um pouco mais perto: o corpo deve ocupar a maior parte da tela" : perto ? "Afaste s\xF3 um pouquinho" : "Mostre o corpo todo, da cabe\xE7a aos p\xE9s");
+      } else if (okSince) {
+        if (!ruimDesde) ruimDesde = now;
+        if (now - ruimDesde >= TOLERA_FALHA_MS) okSince = ruimDesde = 0;
+      }
+      if (!dicaAberta && !okSince) {
+        msg(!lm ? "Procurando voc\xEA\u2026 fique de frente para a c\xE2mera" : semPes ? "Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura" : longe ? "Chegue um pouco mais perto" : perto ? "Afaste s\xF3 um pouquinho" : "Fique no meio da tela, de frente para a c\xE2mera");
       }
       if (dicaAberta) estado("oculto");
-      else estado(torsoOk ? "pronto" : "fora");
-      if (okSince && now - okSince > 800) {
+      else estado(okSince ? "pronto" : "fora");
+      if (okSince && torsoOk && now - okSince > POSICAO_MS) {
         phase = "run";
         $("stop").hidden = false;
         t0 = lastTick = lastSeen = now;
@@ -2964,7 +3018,7 @@ async function startWorkout() {
           scale = sw * 1.3;
         }
       }
-      if (scale > 0) {
+      if (scale > 0 && novo) {
         const r = counter.update(y, scale, now);
         ultimoH = r.h;
         if (r.jumped) {
