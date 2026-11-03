@@ -124,6 +124,10 @@ details.sec summary{color:var(--yellow)}
 #dica svg{display:block;width:100%;height:auto;max-height:150px;margin:2px 0 6px}
 #dica ol{margin:6px 0 4px;padding-left:20px;font-size:15px;color:#e6e0d4}#dica li{margin:5px 0}
 #dica .btn{margin-top:10px}
+#pausa{position:absolute;inset:0;z-index:7;display:flex;align-items:flex-end;background:#000b;padding:40px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#pausa .sheet{width:100%;max-width:440px;margin:0 auto;background:#141414f2;border:1px solid var(--mid);border-radius:22px;padding:18px}
+#pausa h2{font:900 30px/1 var(--disp);text-transform:uppercase;color:var(--yellow);margin:0 0 8px}
+.pausaInfo{margin:0 0 6px;font-size:17px;color:var(--bone)}
 .distChips{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:14px;color:var(--muted)}
 .distChips button{flex:1;border:1.5px solid var(--mid);background:var(--char);border-radius:999px;padding:10px 6px;font-weight:700;color:var(--bone);cursor:pointer;min-height:44px}
 .distChips button[aria-checked=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}

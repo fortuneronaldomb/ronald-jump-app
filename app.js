@@ -24,6 +24,9 @@ var JumpCounter = class {
     this.h = 0;
     this.low = 0;
     this.lg = 0;
+    this.sc = 0;
+    this.sc0 = null;
+    this.altoDesde = 0;
   }
   rebase() {
     this.ema = null;
@@ -33,6 +36,8 @@ var JumpCounter = class {
     this.v = 0;
     this.pt = null;
     this.peak = 0;
+    this.sc0 = null;
+    this.altoDesde = 0;
   }
   decolar(t, h) {
     this.state = "air";
@@ -57,17 +62,32 @@ var JumpCounter = class {
       this.base = y;
       this.pt = null;
       this.glitch = 0;
+      this.sc0 = null;
+      this.altoDesde = 0;
+    }
+    this.sc = this.sc ? this.sc + 0.3 * (scale - this.sc) : scale;
+    if (!this.sc0) this.sc0 = this.sc;
+    else if (Math.abs(this.sc / this.sc0 - 1) > 0.25) {
+      this.rebase();
+      this.sc = scale;
+      return this.update(y, scale, t);
     }
     if (Math.abs(y - this.ema) > 0.7 * scale && this.glitch < 3) {
       this.glitch++;
       return { jumped, count: this.count, state: this.state, h: this.h };
     }
     this.glitch = 0;
-    if (this.state === "air" && t - this.lastTake > 1500) {
-      this.state = "ground";
-      this.armed = false;
-      this.peak = 0;
+    if (this.state === "air" && t - this.lastTake > 1e3) {
+      this.rebase();
+      return this.update(y, scale, t);
     }
+    if (this.state === "ground" && (this.base - this.ema) / scale > this.up && Math.abs(this.v) < 0.2) {
+      if (!this.altoDesde) this.altoDesde = t;
+      else if (t - this.altoDesde > 600) {
+        this.rebase();
+        return this.update(y, scale, t);
+      }
+    } else this.altoDesde = 0;
     const prev = this.ema;
     this.ema += 0.6 * (y - this.ema);
     if (this.pt !== null && t > this.pt) {
@@ -2280,7 +2300,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 20;
+var VERSAO = 21;
 var MEU_BUILD = (() => {
   try {
     return new URL(import.meta.url).searchParams.get("v") || "";
@@ -2838,7 +2858,7 @@ async function startWorkout() {
   }
   const counter = new JumpCounter({ up: { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05 });
   let mode = "tronco", modeSince = 0;
-  let phase = "position", okSince = 0, ultimaComida = "", ultimoMarco = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
+  let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
   let t0 = 0, active = 0, lastTick = 0, lastSeen = 0, lastJumpAt = 0, lastVT = -1, paused = false;
   let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reiniciando = false, lmUlt = null, lmUltT = 0;
@@ -2864,6 +2884,7 @@ async function startWorkout() {
   };
   const counted = () => counter.count;
   W.running = true;
+  W.pausa = false;
   W.end = null;
   W.premios = [];
   W.tempos = [];
@@ -2948,6 +2969,11 @@ async function startWorkout() {
         if (!semCorpoDesde) semCorpoDesde = now;
         if (now - semCorpoDesde > REINICIAR_MS) reiniciarRastreio(now);
       }
+    }
+    if (W.pausa) {
+      lastTick = lastSeen = now;
+      ctx.restore();
+      return;
     }
     if (phase === "position") {
       if (dicaAberta) {
@@ -3035,6 +3061,8 @@ async function startWorkout() {
             saveProfile();
             renderProfile();
             celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound, premio: pr });
+            const k50 = kcal(active, profile.kg), cf50 = comida(k50);
+            kcalPop(`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
           }
           $("hCount").textContent = counter.count;
           $("hCount").classList.remove("pop");
@@ -3044,22 +3072,6 @@ async function startWorkout() {
       }
       const k = kcal(active, profile.kg);
       $("hTime").textContent = mmss(active);
-      $("hKcal").textContent = num(k, 1);
-      $("hKcalBig").textContent = num(k, 1);
-      const cf = comida(k), chave = cf ? cf.emoji + cf.n : "";
-      if (chave !== ultimaComida) {
-        ultimaComida = chave;
-        $("hFood").textContent = cf ? `${cf.emoji} ${cf.texto}` : "Continue pulando\u2026";
-        const f = $("hFood");
-        f.classList.remove("pop");
-        void f.offsetWidth;
-        f.classList.add("pop");
-      }
-      const marco = Math.floor(k / 10);
-      if (marco > ultimoMarco) {
-        ultimoMarco = marco;
-        kcalPop(`\u{1F525} ${marco * 10} kcal queimadas!`, cf ? cf.texto : "");
-      }
       if (goal.type !== "free") {
         const frac = goal.type === "time" ? active / goal.v : goal.type === "kcal" ? k / goal.v : counter.count / goal.v;
         $("goalfill").style.width = Math.min(100, frac * 100) + "%";
@@ -3236,6 +3248,8 @@ function endWorkout(silent) {
   abrirDica(false);
   estado("oculto");
   $("kcalPop").hidden = true;
+  $("pausa").hidden = true;
+  W.pausa = false;
   W.running = false;
   cancelAnimationFrame(W.raf);
   if (W.stream) W.stream.getTracks().forEach((t) => t.stop());
@@ -3310,7 +3324,22 @@ async function flush() {
 }
 $("start").addEventListener("click", startWorkout);
 $("cancel").addEventListener("click", () => endWorkout());
-$("stop").addEventListener("click", finish);
+$("stop").addEventListener("click", () => {
+  if (!W.running) return;
+  const e = W.end || { jumps: 0, secs: 0 };
+  W.pausa = true;
+  $("pausaInfo").textContent = `${num(e.jumps)} saltos \xB7 ${mmss(e.secs)}`;
+  $("pausa").hidden = false;
+});
+$("pContinuar").addEventListener("click", () => {
+  W.pausa = false;
+  $("pausa").hidden = true;
+});
+$("pEncerrar").addEventListener("click", finish);
+$("rDeNovo").addEventListener("click", () => {
+  $("result").hidden = true;
+  startWorkout();
+});
 $("rClose").addEventListener("click", () => {
   $("result").hidden = true;
   show("home");

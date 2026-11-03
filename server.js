@@ -48,9 +48,9 @@ function infoBuild() { // muda sempre que qualquer arquivo do app mudar; serve p
 }
 const PORT = process.env.PORT || 3000;
 const FLAT = !fs.existsSync(PUB); // sem pasta public/ = modo "plano" (upload sem pastas no site do GitHub)
-const VERSAO_APP = 20;
+const VERSAO_APP = 21;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Encontra você bem mais rápido para começar o treino', 'Se você sair um pouco da câmera, volta a contar sozinho assim que aparecer de novo'];
+const NOVIDADES = ['Continua contando quando você chega mais perto ou vai mais longe da câmera', 'Botão Pausar: continue o treino ou encerre', 'Tela mais limpa: as calorias aparecem a cada 50 saltos'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
