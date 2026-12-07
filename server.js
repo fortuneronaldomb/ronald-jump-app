@@ -48,9 +48,9 @@ function infoBuild() { // muda sempre que qualquer arquivo do app mudar; serve p
 }
 const PORT = process.env.PORT || 3000;
 const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.html = modo "plano" (upload sem pastas no site do GitHub). Não basta olhar a pasta: o modelo é baixado em public/model/, que continua lá quando o servidor reinicia
-const VERSAO_APP = 22;
+const VERSAO_APP = 23;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Câmera mais confiável: se ela não abrir ou travar, o app tenta de novo sozinho', 'Treinar de novo sem pedir a permissão da câmera outra vez', 'Primeiro treino mais rápido depois das atualizações', 'Ranking mais rápido e marcando você certinho'];
+const NOVIDADES = ['Esqueci minha senha: receba um link no e-mail para criar uma nova', 'Confirmação de e-mail e aviso quando a senha for trocada', 'Câmera mais confiável: se ela não abrir ou travar, o app tenta de novo sozinho', 'Ranking mais rápido e marcando você certinho'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -115,6 +115,8 @@ const arqFoto = u => path.join(FOTOS, u.id + '.jpg');
 let scores = load('scores.json', []);   // {id: userId, secs, jumps, ts, pub}
 let users = load('users.json', []);     // {id,email,name,country,kg,salt,hash,created}
 let sessions = load('sessions.json', {}); // sha256(token) -> {uid, exp}
+let compras = load('compras.json', {});   // e-mail do comprador -> {transacao, produto, status, tipo, ate, evento, atualizado} (vem da Hotmart)
+const saveCompras = () => persist('compras.json', () => compras);
 // Toda mudança passa por saveScores/saveUsers: o número de versão avisa os índices abaixo que precisam ser refeitos.
 let verS = 0, verU = 0;
 const saveScores = () => { verS++; persist('scores.json', () => scores); };
@@ -139,7 +141,7 @@ function backupDiario() {
     if (!users.length && !scores.length) return;
     const dia = new Date().toISOString().slice(0, 10), pasta = path.join(BACKUPS, dia);
     fs.mkdirSync(pasta, { recursive: true });
-    for (const n of ['users.json', 'scores.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
+    for (const n of ['users.json', 'scores.json', 'compras.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
     for (const velho of fs.readdirSync(BACKUPS).sort().slice(0, -14)) fs.rmSync(path.join(BACKUPS, velho), { recursive: true, force: true });
   } catch (e) { console.error('Backup diário falhou:', e.message); }
 }
@@ -179,7 +181,87 @@ function seguranca(res, https) {
 
 const pidMemo = new Map();
 const pidDe = u => { let v = pidMemo.get(u.id); if (!v) { v = sha('pid:' + u.id).slice(0, 16); pidMemo.set(u.id, v); } return v; }; // identificador público (não revela o id interno)
-const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking });
+// ---- venda pela Hotmart (acesso pago)
+// COBRANCA_ATIVA=1 no Railway liga a cobrança: só quem comprou (ou ganhou cortesia) consegue treinar e entrar no ranking.
+// Sem essa variável o app continua grátis para todos, como hoje.
+const COBRANCA_ATIVA = process.env.COBRANCA_ATIVA === '1';
+const HOTMART_HOTTOK = process.env.HOTMART_HOTTOK || '';               // "Hottok" do painel da Hotmart (Ferramentas > Webhook)
+const HOTMART_PRODUTOS = new Set((process.env.HOTMART_PRODUTO || '').split(',').map(x => x.trim()).filter(Boolean)); // id(s) do produto; vazio = aceita qualquer
+const COMPRAR_URL = /^https:\/\//.test(process.env.COMPRAR_URL || '') ? process.env.COMPRAR_URL : ''; // link do checkout da Hotmart
+const LIBERA = new Set(['PURCHASE_APPROVED', 'PURCHASE_COMPLETE']);
+const CORTA = new Set(['PURCHASE_CANCELED', 'PURCHASE_REFUNDED', 'PURCHASE_CHARGEBACK', 'PURCHASE_EXPIRED', 'PURCHASE_PROTEST']);
+function temAcesso(u) {
+  if (!COBRANCA_ATIVA) return true;
+  if (!u) return false;
+  if (u.cortesia) return true;
+  const c = compras[u.email];
+  return !!c && c.status === 'ativo' && (c.ate == null || c.ate > Date.now());
+}
+const eventosVistos = new Set(load('hotmart-eventos.json', []));
+function processarHotmart(ev) { // devolve o que foi feito (texto curto) ou null se ignorado
+  const nome = String(ev && ev.event || ''), d = (ev && ev.data) || {};
+  const idEv = clean(ev && ev.id, 80);
+  if (idEv && eventosVistos.has(idEv)) return 'repetido';
+  const produto = String((d.product && d.product.id) ?? '');
+  if (HOTMART_PRODUTOS.size && !HOTMART_PRODUTOS.has(produto)) return null;
+  const pessoa = d.buyer || d.subscriber || (d.subscription && d.subscription.subscriber) || {};
+  const email = clean(pessoa.email, 120).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return null;
+  const compra = d.purchase || {}, transacao = clean(compra.transaction, 60), agora = Date.now();
+  const assinatura = !!(d.subscription && (d.subscription.subscriber || d.subscription.plan)) || +compra.recurrence_number > 0;
+  const atual = compras[email];
+  let feito = null;
+  if (LIBERA.has(nome)) {
+    // pagamento único = vitalício (ate: null). Assinatura = até a próxima cobrança + 3 dias de folga.
+    const prox = +compra.date_next_charge || +(d.subscription && d.subscription.date_next_charge) || 0;
+    const ate = assinatura ? (prox > agora ? prox : agora + 32 * 864e5) + 3 * 864e5 : null;
+    compras[email] = { transacao, produto, status: 'ativo', tipo: assinatura ? 'assinatura' : 'unico', ate, evento: nome, atualizado: agora };
+    feito = 'liberado';
+  } else if (CORTA.has(nome)) {
+    if (atual && atual.transacao && transacao && atual.transacao !== transacao) return 'outra_transacao'; // reembolso de uma compra antiga não corta a compra nova
+    compras[email] = { ...(atual || {}), transacao: transacao || (atual && atual.transacao) || '', produto, status: 'cortado', ate: agora, evento: nome, atualizado: agora };
+    feito = 'cortado';
+  } else if (nome === 'SUBSCRIPTION_CANCELLATION') { // assinatura cancelada: usa até o fim do período já pago
+    if (!atual) return null;
+    const fim = +d.date_next_charge || +(d.subscription && d.subscription.date_next_charge) || agora;
+    compras[email] = { ...atual, ate: Math.min(atual.ate == null ? fim : atual.ate, fim), evento: nome, atualizado: agora };
+    feito = 'assinatura_cancelada';
+  } else return null;
+  saveCompras();
+  if (idEv) { eventosVistos.add(idEv); if (eventosVistos.size > 5000) eventosVistos.delete(eventosVistos.values().next().value); persist('hotmart-eventos.json', () => [...eventosVistos]); }
+  return feito;
+}
+const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking, emailOk: !!u.emailOk, acesso: temAcesso(u) });
+// ---- e-mails (esqueci a senha, confirmação de e-mail, aviso de senha trocada)
+// Usa o serviço Resend (resend.com). Configure no Railway (Variables): RESEND_API_KEY e EMAIL_FROM (ex.: "Ronald Jump <nao-responda@seudominio.com.br>").
+// Sem essas variáveis, o app funciona normalmente e apenas esconde "Esqueci minha senha".
+const EMAIL_TESTE = process.env.EMAIL_TESTE_ARQUIVO || ''; // só para os testes automáticos: grava os e-mails num arquivo em vez de enviar
+const EMAIL_ATIVO = !!EMAIL_TESTE || (!!process.env.RESEND_API_KEY && !!process.env.EMAIL_FROM);
+// Endereço dos links enviados por e-mail. Nunca usa o endereço que veio na requisição (alguém poderia forjar e roubar o link).
+const APP_URL = (process.env.APP_URL || (process.env.RAILWAY_PUBLIC_DOMAIN ? 'https://' + process.env.RAILWAY_PUBLIC_DOMAIN : 'http://localhost:' + PORT)).replace(/\/+$/, '');
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function enviarEmail(para, assunto, linhas, botao) {
+  if (!EMAIL_ATIVO) return false;
+  const texto = linhas.join('\n\n') + (botao ? '\n\n' + botao.url : '') + '\n\nRonald Jump';
+  const html = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#1c1c1c"><h2 style="color:#d4511a">Ronald Jump</h2>' + linhas.map(l => '<p>' + escHtml(l) + '</p>').join('') +
+    (botao ? '<p><a href="' + escHtml(botao.url) + '" style="display:inline-block;background:#e8c231;color:#0a0a0a;padding:14px 22px;border-radius:999px;font-weight:bold;text-decoration:none">' + escHtml(botao.texto) + '</a></p><p style="font-size:12px;color:#777">Se o botão não abrir, copie este endereço: ' + escHtml(botao.url) + '</p>' : '') + '</div>';
+  try {
+    if (EMAIL_TESTE) { fs.appendFileSync(EMAIL_TESTE, JSON.stringify({ para, assunto, texto }) + '\n'); return true; }
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [para], subject: assunto, text: texto, html }) });
+    if (!r.ok) { console.error('E-mail não enviado (Resend respondeu ' + r.status + ')'); return false; }
+    return true;
+  } catch (e) { console.error('E-mail não enviado:', e.message); return false; }
+}
+// Código de uso único: só o "resumo" (sha256) fica guardado, igual às sessões. Quem lê o arquivo não consegue usar o link.
+function novoCodigo(u, campo, minutos) { const c = crypto.randomBytes(32).toString('hex'); u[campo] = { h: sha(c), exp: Date.now() + minutos * 6e4 }; saveUsers(); return c; }
+function donoDoCodigo(campo, c) {
+  if (!/^[a-f0-9]{64}$/.test(String(c || ''))) return null;
+  const h = sha(c); return users.find(u => u[campo] && u[campo].h === h && u[campo].exp > Date.now()) || null;
+}
+function enviarConfirmacao(u) {
+  const c = novoCodigo(u, 'confirma', 7 * 24 * 60);
+  return enviarEmail(u.email, 'Confirme seu e-mail no Ronald Jump', ['Olá, ' + u.name + '!', 'Toque no botão abaixo para confirmar que este e-mail é seu. Isso protege sua conta e permite recuperar a senha se você esquecer.'], { texto: 'Confirmar meu e-mail', url: APP_URL + '/entrar.html#confirmar=' + c });
+}
 function authUser(req) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '');
   if (!m) return null;
@@ -255,6 +337,17 @@ async function api(req, res, url, ip) {
     });
   }
 
+  if (p === '/api/hotmart/webhook' && m === 'POST') { // a Hotmart avisa aqui cada compra, reembolso, cancelamento
+    if (HOTMART_HOTTOK.length < 8) return json(res, 404, { erro: 'Não encontrado' });
+    if (limited('hotmart:' + ip, 600, 36e5)) return json(res, 429, { erro: 'Muitos avisos.' });
+    const a = Buffer.from(String(req.headers['x-hotmart-hottok'] || '')), b2 = Buffer.from(HOTMART_HOTTOK);
+    if (a.length !== b2.length || !crypto.timingSafeEqual(a, b2)) { log('hotmart_recusado', ip); return json(res, 401, { erro: 'Não autorizado.' }); }
+    let ev; try { ev = await readBody(req, 64000); } catch { return json(res, 400, { erro: 'Corpo inválido.' }); }
+    const feito = processarHotmart(ev);
+    log('hotmart', ip, String(ev && ev.event || '') + ':' + (feito || 'ignorado'));
+    return json(res, 200, { ok: true });
+  }
+
   if (p === '/api/register' && m === 'POST') {
     if (!DURAVEL) return json(res, 503, { erro: 'Cadastros temporariamente pausados: o servidor está sendo configurado para guardar as contas com segurança. Tente de novo mais tarde.' });
     if (limited('reg:' + ip, 40, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
@@ -267,7 +360,7 @@ async function api(req, res, url, ip) {
     if (idxU().byEmail.has(email)) return json(res, 409, { erro: 'Este e-mail já está cadastrado. Entre com sua senha.' });
     const salt = crypto.randomBytes(16).toString('hex'), hash = (await scrypt(pw, salt)).toString('hex');
     const u = { id: crypto.randomUUID(), email, name: clean(b.name, 20), country: clean(b.country, 2).toUpperCase(), kg: +b.kg, salt, hash, created: Date.now() };
-    users.push(u); saveUsers(); log('register', ip);
+    users.push(u); saveUsers(); log('register', ip); enviarConfirmacao(u);
     return json(res, 200, { token: newSession(u.id), user: pub(u) });
   }
 
@@ -279,18 +372,56 @@ async function api(req, res, url, ip) {
     return json(res, 200, { token: newSession(u.id), user: pub(u) });
   }
 
+  if (p === '/api/senha/esqueci' && m === 'POST') { // sempre responde igual, exista ou não a conta (não revela quem é cliente)
+    const b = await readBody(req), email = clean(b.email, 120).toLowerCase();
+    if (!EMAIL_ATIVO) return json(res, 503, { erro: 'A recuperação de senha ainda não está ativada. Fale com o suporte do Ronald Jump.' });
+    if (limited('esq:' + ip, 10, 36e5) || limited('esqE:' + email, 3, 36e5)) return json(res, 429, { erro: 'Muitos pedidos. Tente de novo em uma hora.' });
+    const u = idxU().byEmail.get(email);
+    if (u) {
+      const c = novoCodigo(u, 'reset', 30);
+      enviarEmail(u.email, 'Criar uma nova senha no Ronald Jump', ['Recebemos um pedido para criar uma nova senha para sua conta.', 'O link vale por 30 minutos e só funciona uma vez. Se não foi você, ignore este e-mail: sua senha continua a mesma.'], { texto: 'Criar nova senha', url: APP_URL + '/entrar.html#redefinir=' + c });
+      log('senha_esqueci', ip);
+    }
+    return json(res, 200, { ok: true });
+  }
+  if (p === '/api/senha/redefinir' && m === 'POST') {
+    if (limited('redef:' + ip, 10, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
+    const b = await readBody(req), u = donoDoCodigo('reset', b.codigo), nova = String(b.novaSenha ?? '');
+    if (!u) return json(res, 400, { erro: 'Este link expirou ou já foi usado. Peça um novo em "Esqueci minha senha".' });
+    const fraca = senhaFraca(nova, u.email); if (fraca) return json(res, 400, { erro: fraca });
+    u.salt = crypto.randomBytes(16).toString('hex'); u.hash = (await scrypt(nova, u.salt)).toString('hex');
+    delete u.reset; u.emailOk = true; // quem recebeu o link no e-mail provou que o e-mail é dele
+    for (const k in sessions) if (sessions[k].uid === u.id) delete sessions[k]; // derruba todos os aparelhos
+    saveUsers(); log('senha_redefinida', ip);
+    enviarEmail(u.email, 'Sua senha do Ronald Jump foi trocada', ['A senha da sua conta acabou de ser trocada. Se foi você, está tudo certo.', 'Se não foi você, use "Esqueci minha senha" agora para criar outra.']);
+    return json(res, 200, { token: newSession(u.id), user: pub(u) });
+  }
+  if (p === '/api/email/confirmar' && m === 'POST') {
+    if (limited('conf:' + ip, 20, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
+    const b = await readBody(req), u = donoDoCodigo('confirma', b.codigo);
+    if (!u) return json(res, 400, { erro: 'Este link expirou ou já foi usado. No app, vá em Perfil e peça um novo.' });
+    u.emailOk = true; delete u.confirma; saveUsers(); log('email_confirmado', ip);
+    return json(res, 200, { ok: true });
+  }
+
   if (p.startsWith('/api/admin/')) { // só com o ADMIN_TOKEN configurado no Railway (Variables)
     const tk = process.env.ADMIN_TOKEN || '', recebido = (req.headers.authorization || '').replace(/^Bearer /, '');
     if (tk.length < 24) return json(res, 404, { erro: 'Não encontrado' });
     if (limited('admin:' + ip, 10, 9e5)) return json(res, 429, { erro: 'Muitas tentativas.' });
     const a = Buffer.from(recebido), b2 = Buffer.from(tk);
     if (a.length !== b2.length || !crypto.timingSafeEqual(a, b2)) { log('admin_recusado', ip); return json(res, 401, { erro: 'Não autorizado.' }); }
-    if (p === '/api/admin/estado' && m === 'GET') return json(res, 200, { contas: users.length, treinos: scores.length, fotos: users.filter(x => x.foto).length, disco: espacoDisco(), dados: ONDE, duravel: DURAVEL, pasta: DATA_DIR, versao: VERSAO_APP });
+    if (p === '/api/admin/acesso' && m === 'POST') { // dar ou tirar acesso de cortesia: {"email": "...", "liberar": true}
+      const b = await readBody(req), alvo = idxU().byEmail.get(clean(b.email, 120).toLowerCase());
+      if (!alvo) return json(res, 404, { erro: 'Conta não encontrada.' });
+      alvo.cortesia = b.liberar === true; saveUsers(); log('admin_acesso', ip, b.liberar === true ? 'liberou' : 'tirou');
+      return json(res, 200, { ok: true, email: alvo.email, acesso: temAcesso(alvo), cortesia: !!alvo.cortesia, compra: compras[alvo.email] || null });
+    }
+    if (p === '/api/admin/estado' && m === 'GET') return json(res, 200, { cobrancaAtiva: COBRANCA_ATIVA, compras: Object.values(compras).filter(c => c.status === 'ativo').length, contas: users.length, treinos: scores.length, fotos: users.filter(x => x.foto).length, disco: espacoDisco(), dados: ONDE, duravel: DURAVEL, pasta: DATA_DIR, versao: VERSAO_APP });
     if (p === '/api/admin/backup' && m === 'GET') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="backup-ronald-jump-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
       const comFoto = users.filter(x => x.foto).map(x => x.id), us = users.slice(), sc = scores.slice(); // cópia do momento: o resto do servidor continua funcionando enquanto envia
       const escrever = t => new Promise(ok => { if (res.write(t)) ok(); else res.once('drain', ok); });
-      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"fotos":{');
+      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"fotos":{');
       let primeira = true;
       for (const id of comFoto) {
         let buf; try { buf = await fs.promises.readFile(path.join(FOTOS, id + '.jpg')); } catch { continue; }
@@ -305,7 +436,7 @@ async function api(req, res, url, ip) {
       for (const x of b.users) {
         if (!x || typeof x.id !== 'string' || typeof x.email !== 'string' || typeof x.hash !== 'string' || typeof x.salt !== 'string') continue;
         if (users.some(y => y.id === x.id || y.email === x.email)) continue;
-        users.push({ id: x.id, email: clean(x.email, 120).toLowerCase(), name: clean(x.name, 20), country: clean(x.country, 2).toUpperCase(), kg: +x.kg || 70, salt: x.salt, hash: x.hash, created: +x.created || Date.now(), foto: false, fotoV: 0, fotoRanking: !!x.fotoRanking }); novas++;
+        users.push({ id: x.id, email: clean(x.email, 120).toLowerCase(), name: clean(x.name, 20), country: clean(x.country, 2).toUpperCase(), kg: +x.kg || 70, salt: x.salt, hash: x.hash, created: +x.created || Date.now(), emailOk: !!x.emailOk, foto: false, fotoV: 0, fotoRanking: !!x.fotoRanking }); novas++;
       }
       for (const x of b.scores) {
         if (!x || !users.some(y => y.id === x.id) || !(+x.jumps >= 1) || !(+x.secs >= 5)) continue;
@@ -318,6 +449,7 @@ async function api(req, res, url, ip) {
         if (buf.length > 100000 || !(buf[0] === 0xff && buf[1] === 0xd8)) continue;
         fs.writeFileSync(arqFoto(u2), buf, { mode: 0o600 }); u2.foto = true; u2.fotoV = Date.now(); fotosOk++;
       }
+      if (b.compras && typeof b.compras === 'object') { for (const [em, c] of Object.entries(b.compras)) if (!compras[em] && c && typeof c === 'object') compras[em] = c; saveCompras(); }
       saveUsers(); saveScores(); log('admin_restaurar', ip, novas + ' contas');
       return json(res, 200, { ok: true, contasRestauradas: novas, treinosRestaurados: treinos, fotosRestauradas: fotosOk });
     }
@@ -332,7 +464,7 @@ async function api(req, res, url, ip) {
   }
   if (p === '/api/me' && m === 'GET') {
     const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
-    return json(res, 200, { user: pub(u), workouts });
+    return json(res, 200, { user: pub(u), workouts, emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL });
   }
   if (p === '/api/me' && m === 'PATCH') {
     const b = await readBody(req), merged = { name: b.name ?? u.name, country: b.country ?? u.country, kg: b.kg ?? u.kg };
@@ -373,6 +505,12 @@ async function api(req, res, url, ip) {
     u.foto = false; u.fotoV = 0; u.fotoRanking = false; saveUsers();
     return json(res, 200, { user: pub(u) });
   }
+  if (p === '/api/email/reenviar' && m === 'POST') {
+    if (u.emailOk) return json(res, 200, { ok: true, jaConfirmado: true });
+    if (!EMAIL_ATIVO) return json(res, 503, { erro: 'O envio de e-mails ainda não está ativado.' });
+    if (limited('reenv:' + u.id, 3, 36e5)) return json(res, 429, { erro: 'Já enviamos há pouco. Confira sua caixa de entrada e o spam.' });
+    await enviarConfirmacao(u); return json(res, 200, { ok: true });
+  }
   if (p === '/api/logout-all' && m === 'POST') {
     for (const k in sessions) if (sessions[k].uid === u.id) delete sessions[k];
     saveSessions(); log('logout_all', ip); return json(res, 200, { ok: true });
@@ -385,15 +523,18 @@ async function api(req, res, url, ip) {
     u.salt = crypto.randomBytes(16).toString('hex'); u.hash = (await scrypt(nova, u.salt)).toString('hex'); saveUsers();
     const atual = sha((req.headers.authorization || '').slice(7));
     for (const k in sessions) if (sessions[k].uid === u.id && k !== atual) delete sessions[k]; // derruba os outros aparelhos
-    saveSessions(); log('password_change', ip); return json(res, 200, { ok: true });
+    saveSessions(); log('password_change', ip);
+    enviarEmail(u.email, 'Sua senha do Ronald Jump foi trocada', ['A senha da sua conta acabou de ser trocada. Se foi você, está tudo certo.', 'Se não foi você, use "Esqueci minha senha" agora para criar outra.']);
+    return json(res, 200, { ok: true });
   }
   if (p === '/api/export' && m === 'GET') {
     const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).map(s => ({ data: new Date(s.ts).toISOString(), saltos: s.jumps, segundos: s.secs, noRanking: s.pub !== false }));
     let foto = null; try { if (u.foto) foto = 'data:image/jpeg;base64,' + fs.readFileSync(arqFoto(u)).toString('base64'); } catch {}
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="meus-dados-ronald-jump.json"', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), fotoVisivelNoRanking: !!u.fotoRanking }, foto, treinos: workouts }, null, 2));
+    return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
   }
   if (p === '/api/score' && m === 'POST') {
+    if (!temAcesso(u)) return json(res, 402, { erro: 'Seu acesso ainda não está liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.', semAcesso: true });
     if (limited('score:' + u.id, 60, 36e5)) return json(res, 429, { erro: 'Muitos envios. Tente mais tarde.' });
     const b = await readBody(req), jumps = Math.floor(+b.jumps), secs = Math.floor(+b.secs), now = Date.now();
     if (!(secs >= 5 && secs <= 3600) || !(jumps >= 1 && jumps <= 5000) || jumps > secs * 5) return json(res, 400, { erro: 'Resultado fora do limite.' });
@@ -431,7 +572,7 @@ const srv = http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
+    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, email: EMAIL_ATIVO, cobranca: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
     if (limited('api:' + ip, 600, 6e4)) return json(res, 429, { erro: 'Muitas requisições. Aguarde um instante.' });
     try { return await api(req, res, url, ip); }
     catch (e) { return json(res, e && e.message === 'grande' ? 413 : 400, { erro: 'Requisição inválida.' }); }
@@ -439,13 +580,17 @@ const srv = http.createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { erro: 'Método não permitido' });
   let p = decodeURIComponent(url.pathname);
   if (p === '/entrar') p = '/entrar.html';
+  if (p === '/conheca' || p === '/comprar') p = '/conheca.html';
+  if (p === '/bem-vindo') p = '/bem-vindo.html';
+  if (p === '/excluir-conta') p = '/excluir-conta.html';
+  if (p === '/privacidade' || p === '/termos') p = '/privacidade.html';
   if (p === '/status') p = '/status.html';
   if (p === '/estavel') p = '/estavel/';
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB)) return json(res, 403, { erro: 'Proibido' });
   const base = path.basename(p);
-  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json']);
+  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json']);
   const candidates = [file];
   if (FLAT && !base.startsWith('.') && !PRIVADOS.has(base.toLowerCase())) { // modo plano: arquivos soltos na raiz; a versão estável usa o prefixo estavel-
     if (p.startsWith('/estavel/')) candidates.push(path.join(ROOT, 'estavel-' + p.slice(9)));

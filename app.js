@@ -2300,7 +2300,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 22;
+var VERSAO = 23;
 var MEU_BUILD = (() => {
   try {
     return new URL(import.meta.url).searchParams.get("v") || "";
@@ -2874,6 +2874,7 @@ function fit() {
 }
 var vis = (lm, i) => lm[i] ? lm[i].visibility ?? 1 : 0;
 async function startWorkout() {
+  if (precisaComprar()) return mostrarPaywall();
   if (!$("workout").hidden) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -3447,7 +3448,7 @@ async function flush() {
       if (ok) {
         last = d;
         pending = pending.filter((x) => x !== it);
-      } else if (status >= 400 && status < 500 && status !== 401 && status !== 429) pending = pending.filter((x) => x !== it);
+      } else if (status >= 400 && status < 500 && status !== 401 && status !== 402 && status !== 429) pending = pending.filter((x) => x !== it);
       else break;
     } catch {
       break;
@@ -3634,10 +3635,66 @@ function aplicarUsuario(u) {
   $("pEmailTopo").textContent = u.email;
   renderProfile();
   carregarMinhaFoto();
+  mostrarEmail();
 }
+var emailAtivo = false;
+function mostrarEmail() {
+  const ok = !!(user && user.emailOk);
+  $("pEmailSelo").hidden = !(user && (ok || emailAtivo));
+  $("pEmailSelo").textContent = ok ? "\u2713 E-mail confirmado" : "E-mail n\xE3o confirmado";
+  $("pEmailSelo").className = "selo " + (ok ? "ok" : "pend");
+  $("pConfirma").hidden = !(user && !ok && emailAtivo);
+  $("pConfirmaEmail").textContent = user ? user.email : "";
+}
+$("pConfirmaBtn").addEventListener("click", async () => {
+  const r = await api("/api/email/reenviar", { method: "POST" }).catch(() => null);
+  if (r && r.ok) {
+    if (r.d.jaConfirmado && user) {
+      user.emailOk = true;
+      store.set("rj.user", user);
+      mostrarEmail();
+      return toast("Seu e-mail j\xE1 est\xE1 confirmado.");
+    }
+    toast("Link enviado. Confira sua caixa de entrada e o spam.");
+  } else toast(r && r.d.erro || "N\xE3o foi poss\xEDvel enviar agora.");
+});
+var cobranca = { ativa: false, url: "" };
+function precisaComprar() {
+  return cobranca.ativa && !!user && user.acesso === false;
+}
+function mostrarPaywall() {
+  $("pwEmail").textContent = user ? user.email : "";
+  $("pwComprar").href = cobranca.url || "/conheca.html";
+  $("paywall").hidden = false;
+}
+$("pwJa").addEventListener("click", async () => {
+  $("pwJa").disabled = true;
+  const r = await api("/api/me").catch(() => null);
+  $("pwJa").disabled = false;
+  if (!r || !r.ok) return toast(r && r.d.erro || "Sem conex\xE3o. Tente de novo.");
+  aplicarUsuario(r.d.user);
+  if (precisaComprar()) return toast("Ainda n\xE3o encontramos sua compra. Confira se usou o mesmo e-mail.");
+  $("paywall").hidden = true;
+  toast("Acesso liberado! Bom treino.");
+  if (!profile.boas) abrirBoas();
+  flush();
+});
+$("pwSair").addEventListener("click", async () => {
+  await api("/api/logout", { method: "POST" }).catch(() => null);
+  sairLocal();
+  irParaEntrar();
+});
 async function iniciar() {
   if (!token) {
     if (store.get("rj.guest", false)) {
+      try {
+        const h = await (await fetch(API + "/api/health", { cache: "no-store" })).json();
+        if (h && h.cobranca) {
+          store.set("rj.guest", false);
+          return irParaEntrar();
+        }
+      } catch {
+      }
       entrar();
       return;
     }
@@ -3664,7 +3721,10 @@ async function iniciar() {
     } else abrirAuth();
     return;
   }
+  emailAtivo = !!r.d.emailAtivo;
+  cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
+  if (precisaComprar()) mostrarPaywall();
   const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) }));
   const ts = new Set(srv.map((x) => x.t));
   history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ t: p.t, jumps: p.jumps, secs: p.secs, kcal: +kcal(p.secs, profile.kg).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
@@ -3678,7 +3738,7 @@ function entrar() {
   renderGoals();
   renderProfile();
   show("home");
-  if (!profile.boas) abrirBoas();
+  if (!profile.boas && $("paywall").hidden) abrirBoas();
 }
 var boasI = 0;
 function abrirBoas() {

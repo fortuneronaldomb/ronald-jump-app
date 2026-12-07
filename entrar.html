@@ -34,9 +34,9 @@ label{display:block;margin:14px 0;font-size:14px;color:var(--muted)}
 input[type=text],input[type=email],input[type=password],input[type=number],select{display:block;width:100%;margin-top:6px;background:var(--char);border:1.5px solid var(--mid);border-radius:12px;padding:14px;font-size:16px;color:var(--bone);min-height:50px}
 .chk{display:flex;gap:12px;align-items:flex-start;font-size:14px}
 .chk input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--orange)}
-#regras{list-style:none;margin:-6px 0 8px;padding:0;font-size:13px;color:var(--muted)}
-#regras li::before{content:"○ ";color:var(--muted)}
-#regras li.ok{color:var(--bone)}#regras li.ok::before{content:"✓ ";color:var(--yellow)}
+#regras,.regras{list-style:none;margin:-6px 0 8px;padding:0;font-size:13px;color:var(--muted)}
+#regras li::before,.regras li::before{content:"○ ";color:var(--muted)}
+#regras li.ok,.regras li.ok{color:var(--bone)}#regras li.ok::before,.regras li.ok::before{content:"✓ ";color:var(--yellow)}
 .go{display:flex;width:100%;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font:900 26px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:18px;margin-top:10px;cursor:pointer;min-height:56px}
 .go:disabled{opacity:.6}
 #erro{color:#ff8a65;font-weight:700;min-height:1.5em;margin:12px 0 0;text-align:center}
@@ -56,6 +56,12 @@ input[type=text],input[type=email],input[type=password],input[type=number],selec
 .aviso button{margin-top:8px;border:0;border-radius:999px;padding:10px 14px;background:var(--orange);color:var(--bone);font-weight:700;cursor:pointer;min-height:44px}
 .ig-qr{text-align:center;margin:14px 0 6px}.ig-qr svg{width:190px;height:190px;border-radius:12px;background:#fff}.ig-qr small{display:block;color:#a49f95;font-size:13px;margin-top:6px}
 .box .ig-copiar,.box .copiar{margin-top:10px;border:2px solid var(--yellow);border-radius:999px;background:transparent;color:var(--yellow);font-weight:700;padding:10px 14px;cursor:pointer;min-height:44px}
+/* esqueci a senha / confirmar e-mail */
+.link{background:none;border:0;color:var(--yellow);font-weight:700;cursor:pointer;padding:10px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.painel{background:#ffffff0d;border:1px solid #ffffff17;border-radius:22px;padding:18px;text-align:left;margin-top:6px}
+.painel h2{font:900 30px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;margin:0 0 6px}
+.painel p{color:#d8d3c8;font-size:15px;margin:6px 0}
+.okmsg{color:#7ee39a;font-weight:700}
 </style>
 </head>
 <body>
@@ -72,6 +78,7 @@ input[type=text],input[type=email],input[type=password],input[type=number],selec
     <button class="x2" id="ctaFechar" type="button" aria-label="Agora não">×</button>
   </div>
 
+  <div id="areaLogin">
   <div class="tabs" role="tablist" aria-label="Entrar ou criar conta">
     <button id="tLogin" class="on" type="button" role="tab" aria-selected="true">Entrar</button>
     <button id="tReg" type="button" role="tab" aria-selected="false">Criar conta</button>
@@ -91,14 +98,50 @@ input[type=text],input[type=email],input[type=password],input[type=number],selec
     <label class="chk" data-reg hidden><input type="checkbox" id="ok"><span>Tenho 18 anos ou mais e aceito a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade e os Termos de Uso</a>, inclusive o uso do meu peso para calcular calorias.</span></label>
     <button class="go" id="go" type="submit">Entrar</button>
     <p id="erro" role="alert"></p>
+    <p style="text-align:center;margin:0"><button class="link" id="esqueciLink" type="button" hidden>Esqueci minha senha</button></p>
   </form>
+  </div>
+
+  <section class="painel" id="pEsqueci" hidden>
+    <h2>Esqueci a senha</h2>
+    <p>Digite o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova (vale por 30 minutos).</p>
+    <form id="fEsqueci" novalidate>
+      <label>E-mail<input id="eEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off"></label>
+      <button class="go" id="eGo" type="submit">Enviar link</button>
+      <p id="eMsg" role="status" style="text-align:center;min-height:1.5em;margin:12px 0 0"></p>
+    </form>
+    <p style="text-align:center;margin:0"><button class="link" id="eVoltar" type="button">Voltar para entrar</button></p>
+  </section>
+
+  <section class="painel" id="pNova" hidden>
+    <h2>Nova senha</h2>
+    <p>Crie uma senha nova para sua conta. Por segurança, todos os aparelhos conectados vão sair da conta.</p>
+    <form id="fNova" novalidate>
+      <label>Nova senha<input id="nSenha" type="password" autocomplete="new-password" placeholder="Crie uma senha"></label>
+      <ul id="nRegras" class="regras">
+        <li id="n1">8 caracteres ou mais</li>
+        <li id="n2">letras e números</li>
+        <li id="n3">sem sequências (1234, abcd) nem repetições (aaaa)</li>
+      </ul>
+      <button class="go" id="nGo" type="submit">Salvar e entrar</button>
+      <p id="nMsg" role="alert" style="color:#ff8a65;font-weight:700;text-align:center;min-height:1.5em;margin:12px 0 0"></p>
+    </form>
+  </section>
+
+  <section class="painel" id="pConf" hidden aria-live="polite">
+    <h2>Confirmar e-mail</h2>
+    <p id="cMsg">Confirmando…</p>
+    <a class="go" id="cGo" href="/" style="text-decoration:none" hidden>Abrir o app</a>
+  </section>
 
   <section class="box" id="guia" hidden aria-live="polite"></section>
   <p class="peq" id="guiaNota" hidden></p>
 
+  <div id="areaSemConta">
   <button class="semconta" id="semConta" type="button">Usar sem conta</button>
   <p class="peq">Sem conta você usa o app neste celular, mas não entra no ranking.</p>
   <p class="peq"><a href="/estavel/">Versão estável (sem conta)</a></p>
+  </div>
 </main>
 <script src="/config.js?v=__V__"></script>
 <script src="/entrar.js?v=__V__"></script>

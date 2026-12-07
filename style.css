@@ -215,3 +215,17 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 #instGuia ol{margin:8px 0;padding-left:22px;color:#e6e0d4;font-size:15px}#instGuia li{margin:6px 0}
 .ig-qr{text-align:center;margin:14px 0 6px}.ig-qr svg{width:190px;height:190px;border-radius:12px;background:#fff}.ig-qr small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 .ig-copiar{margin:8px 0 4px;border:2px solid var(--yellow);border-radius:999px;background:transparent;color:var(--yellow);font-weight:700;padding:10px 16px;cursor:pointer;min-height:44px}
+/* confirmação de e-mail */
+.selo{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}
+.selo.ok{background:#1f3d27;color:#7ee39a}.selo.pend{background:#3d2a12;color:#ffc27a}
+.cartao-email{border:1px solid #ff8a3c66;background:#ff8a3c14;border-radius:16px;padding:14px 16px;margin:12px 0}
+.alerta b{display:block;color:#ffcf9a}.alerta span{display:block;font-size:14px;color:#e8dccb;margin:4px 0 10px}.alerta i{font-style:normal;font-weight:700}
+.alerta .btn{width:auto}
+/* acesso pago (Hotmart) */
+#paywall{position:fixed;inset:0;z-index:90;background:var(--ink);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px calc(30px + env(safe-area-inset-bottom,0px))}
+#paywall .card{max-width:420px;margin:0 auto;text-align:center}
+#paywall img{border-radius:50%}
+#paywall h1{margin:10px 0 12px}
+#paywall .btn{display:block;text-decoration:none;margin:12px 0 0}
+#paywall .pw-dica{font-size:14px;margin-top:18px}
+.link-sair{background:none;border:0;color:var(--muted);text-decoration:underline;padding:12px;min-height:44px;cursor:pointer;font:inherit}
