@@ -48,9 +48,9 @@ function infoBuild() { // muda sempre que qualquer arquivo do app mudar; serve p
 }
 const PORT = process.env.PORT || 3000;
 const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.html = modo "plano" (upload sem pastas no site do GitHub). Não basta olhar a pasta: o modelo é baixado em public/model/, que continua lá quando o servidor reinicia
-const VERSAO_APP = 21;
+const VERSAO_APP = 22;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Continua contando quando você chega mais perto ou vai mais longe da câmera', 'Botão Pausar: continue o treino ou encerre', 'Tela mais limpa: as calorias aparecem a cada 50 saltos'];
+const NOVIDADES = ['Câmera mais confiável: se ela não abrir ou travar, o app tenta de novo sozinho', 'Treinar de novo sem pedir a permissão da câmera outra vez', 'Primeiro treino mais rápido depois das atualizações', 'Ranking mais rápido e marcando você certinho'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -83,6 +83,11 @@ else console.log('Dados em: ' + DATA_DIR + ' (' + ONDE + ')');
 if (DATA_DIR_IGNORADO) console.warn('Aviso: DATA_DIR apontava para fora do volume; usando o volume ' + VOLUME + ' para não perder contas.');
 
 const BACKUPS = path.join(DATA_DIR, 'backups');
+function espacoDisco() { // quanto do disco dos dados (volume) já está ocupado
+  try { const st = fs.statfsSync(DATA_DIR), total = st.blocks * st.bsize, livre = st.bavail * st.bsize; return { livreMB: Math.round(livre / 1048576), totalMB: Math.round(total / 1048576), usadoPct: total ? Math.round((1 - livre / total) * 100) : 0 }; }
+  catch { return null; }
+}
+setInterval(() => { const d = espacoDisco(); if (d && d.usadoPct >= 85) console.error('!!! ATENÇÃO: o disco dos dados está ' + d.usadoPct + '% cheio (' + d.livreMB + ' MB livres). Aumente o Volume no Railway.'); }, 36e5).unref();
 const carregarArquivo = (alvo) => JSON.parse(fs.readFileSync(alvo, 'utf8'));
 function load(n, d) {
   const alvo = path.join(DATA_DIR, n);
@@ -110,8 +115,22 @@ const arqFoto = u => path.join(FOTOS, u.id + '.jpg');
 let scores = load('scores.json', []);   // {id: userId, secs, jumps, ts, pub}
 let users = load('users.json', []);     // {id,email,name,country,kg,salt,hash,created}
 let sessions = load('sessions.json', {}); // sha256(token) -> {uid, exp}
-const saveScores = () => persist('scores.json', () => scores);
-const saveUsers = () => persist('users.json', () => users);
+// Toda mudança passa por saveScores/saveUsers: o número de versão avisa os índices abaixo que precisam ser refeitos.
+let verS = 0, verU = 0;
+const saveScores = () => { verS++; persist('scores.json', () => scores); };
+const saveUsers = () => { verU++; persist('users.json', () => users); };
+// Índices em memória: achar uma conta ou os treinos de alguém sem percorrer a lista inteira a cada pedido (importante com muitos usuários).
+let iu = { v: -1 }, is = { v: -1, m: new Map() };
+function idxU() {
+  if (iu.v !== verU) { const byId = new Map(), byPid = new Map(), byEmail = new Map(); for (const u of users) { byId.set(u.id, u); byPid.set(pidDe(u), u); byEmail.set(u.email, u); } iu = { v: verU, byId, byPid, byEmail }; }
+  return iu;
+}
+function idxS() {
+  if (is.v !== verS) { const m = new Map(); for (const x of scores) { let a = m.get(x.id); if (!a) m.set(x.id, a = []); a.push(x); } is = { v: verS, m }; }
+  return is.m;
+}
+const treinosDe = uid => idxS().get(uid) || [];
+function addScore(x) { const m = idxS(); scores.push(x); saveScores(); let a = m.get(x.id); if (!a) m.set(x.id, a = []); a.push(x); is.v = verS; }
 const saveSessions = () => persist('sessions.json', () => { const n = Date.now(); for (const k in sessions) if (sessions[k].exp < n) delete sessions[k]; return sessions; });
 
 // Cópia diária dos dados (guarda 14 dias) dentro do mesmo disco. Protege contra erro e arquivo corrompido.
@@ -158,14 +177,15 @@ function seguranca(res, https) {
   if (https) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 }
 
-const pidDe = u => sha('pid:' + u.id).slice(0, 16); // identificador público (não revela o id interno)
+const pidMemo = new Map();
+const pidDe = u => { let v = pidMemo.get(u.id); if (!v) { v = sha('pid:' + u.id).slice(0, 16); pidMemo.set(u.id, v); } return v; }; // identificador público (não revela o id interno)
 const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking });
 function authUser(req) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization || '');
   if (!m) return null;
   const s = sessions[sha(m[1])];
   if (!s || s.exp < Date.now()) return null;
-  return users.find(u => u.id === s.uid) || null;
+  return idxU().byId.get(s.uid) || null;
 }
 function newSession(uid) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -186,14 +206,22 @@ const okProfile = b => {
   return null;
 };
 
+// O ranking fica pronto e só é refeito quando algo mudou, no máximo a cada 2 s (e pelo menos a cada 5 min, para a semana "andar"):
+// com muita gente abrindo a aba ao mesmo tempo, o servidor não refaz a conta a cada pedido.
+const rankCache = {};
 function ranking(period) {
+  const c = rankCache[period], n = Date.now(), v = verS + ':' + verU;
+  if (c && n - c.t < 3e5 && (c.v === v || n - c.t < 2000)) return c.r;
+  const r = calcRanking(period); rankCache[period] = { t: n, v, r }; return r;
+}
+function calcRanking(period) {
   const since = period === 'week' ? Date.now() - 7 * 864e5 : 0;
   const byId = new Map(users.map(u => [u.id, u]));
   const per = new Map(), countries = new Map();
   for (const s of scores) {
     const u = byId.get(s.id);
     if (!u || s.pub === false || s.ts < since) continue;
-    const r = per.get(u.id) || { name: u.name, country: u.country, jumps: 0, secs: 0, ...(u.foto && u.fotoRanking ? { pid: pidDe(u), fv: u.fotoV || 0 } : {}) };
+    const r = per.get(u.id) || { r: pidDe(u), name: u.name, country: u.country, jumps: 0, secs: 0, ...(u.foto && u.fotoRanking ? { pid: pidDe(u), fv: u.fotoV || 0 } : {}) };
     r.jumps += s.jumps; r.secs += s.secs; per.set(u.id, r);
     countries.set(u.country, (countries.get(u.country) || 0) + s.jumps);
   }
@@ -219,7 +247,7 @@ async function api(req, res, url, ip) {
   if (p === '/api/ranking' && m === 'GET') return json(res, 200, ranking(url.searchParams.get('period') === 'all' ? 'all' : 'week'));
 
   if (p.startsWith('/api/foto/') && m === 'GET') { // foto só aparece para outras pessoas se o dono ativou "mostrar no ranking"
-    const dono = users.find(x => pidDe(x) === p.slice(10));
+    const dono = idxU().byPid.get(p.slice(10));
     if (!dono || !dono.foto || !dono.fotoRanking) return json(res, 404, { erro: 'Não encontrado' });
     return fs.readFile(arqFoto(dono), (e, buf) => {
       if (e) return json(res, 404, { erro: 'Não encontrado' });
@@ -229,14 +257,14 @@ async function api(req, res, url, ip) {
 
   if (p === '/api/register' && m === 'POST') {
     if (!DURAVEL) return json(res, 503, { erro: 'Cadastros temporariamente pausados: o servidor está sendo configurado para guardar as contas com segurança. Tente de novo mais tarde.' });
-    if (limited('reg:' + ip, 10, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
+    if (limited('reg:' + ip, 40, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
     const b = await readBody(req);
     const email = clean(b.email, 120).toLowerCase(), pw = String(b.password ?? '');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(res, 400, { erro: 'E-mail inválido.' });
     const fraca = senhaFraca(pw, email); if (fraca) return json(res, 400, { erro: fraca });
     const bad = okProfile(b); if (bad) return json(res, 400, { erro: bad });
     if (b.consent !== true) return json(res, 400, { erro: 'É preciso aceitar a Política de Privacidade para criar a conta.' });
-    if (users.some(u => u.email === email)) return json(res, 409, { erro: 'Este e-mail já está cadastrado. Entre com sua senha.' });
+    if (idxU().byEmail.has(email)) return json(res, 409, { erro: 'Este e-mail já está cadastrado. Entre com sua senha.' });
     const salt = crypto.randomBytes(16).toString('hex'), hash = (await scrypt(pw, salt)).toString('hex');
     const u = { id: crypto.randomUUID(), email, name: clean(b.name, 20), country: clean(b.country, 2).toUpperCase(), kg: +b.kg, salt, hash, created: Date.now() };
     users.push(u); saveUsers(); log('register', ip);
@@ -245,8 +273,8 @@ async function api(req, res, url, ip) {
 
   if (p === '/api/login' && m === 'POST') {
     const b = await readBody(req), email = clean(b.email, 120).toLowerCase();
-    if (limited('login:' + ip, 20, 9e5) || limited('loginE:' + email, 5, 9e5)) return json(res, 429, { erro: 'Muitas tentativas. Aguarde alguns minutos.' });
-    const u = users.find(x => x.email === email);
+    if (limited('login:' + ip, 60, 9e5) || limited('loginE:' + email, 5, 9e5)) return json(res, 429, { erro: 'Muitas tentativas. Aguarde alguns minutos.' });
+    const u = idxU().byEmail.get(email);
     if (!(await checkPw(u, b.password))) { log('login_fail', ip, sha(email).slice(0, 8)); return json(res, 401, { erro: 'E-mail ou senha incorretos.' }); }
     return json(res, 200, { token: newSession(u.id), user: pub(u) });
   }
@@ -257,11 +285,18 @@ async function api(req, res, url, ip) {
     if (limited('admin:' + ip, 10, 9e5)) return json(res, 429, { erro: 'Muitas tentativas.' });
     const a = Buffer.from(recebido), b2 = Buffer.from(tk);
     if (a.length !== b2.length || !crypto.timingSafeEqual(a, b2)) { log('admin_recusado', ip); return json(res, 401, { erro: 'Não autorizado.' }); }
-    if (p === '/api/admin/estado' && m === 'GET') return json(res, 200, { contas: users.length, treinos: scores.length, fotos: users.filter(x => x.foto).length, dados: ONDE, duravel: DURAVEL, pasta: DATA_DIR, versao: VERSAO_APP });
+    if (p === '/api/admin/estado' && m === 'GET') return json(res, 200, { contas: users.length, treinos: scores.length, fotos: users.filter(x => x.foto).length, disco: espacoDisco(), dados: ONDE, duravel: DURAVEL, pasta: DATA_DIR, versao: VERSAO_APP });
     if (p === '/api/admin/backup' && m === 'GET') {
-      const fotos = {}; for (const x of users) if (x.foto) { try { fotos[x.id] = 'data:image/jpeg;base64,' + fs.readFileSync(arqFoto(x)).toString('base64'); } catch {} }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="backup-ronald-jump-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
-      return res.end(JSON.stringify({ tipo: 'ronald-jump-backup', versao: VERSAO_APP, geradoEm: new Date().toISOString(), users, scores, fotos }));
+      const comFoto = users.filter(x => x.foto).map(x => x.id), us = users.slice(), sc = scores.slice(); // cópia do momento: o resto do servidor continua funcionando enquanto envia
+      const escrever = t => new Promise(ok => { if (res.write(t)) ok(); else res.once('drain', ok); });
+      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"fotos":{');
+      let primeira = true;
+      for (const id of comFoto) {
+        let buf; try { buf = await fs.promises.readFile(path.join(FOTOS, id + '.jpg')); } catch { continue; }
+        await escrever((primeira ? '' : ',') + JSON.stringify(id) + ':"data:image/jpeg;base64,' + buf.toString('base64') + '"'); primeira = false;
+      }
+      return res.end('}}');
     }
     if (p === '/api/admin/restaurar' && m === 'POST') { // junta o backup com o que já existe (não apaga contas novas)
       const b = await readBody(req, 40e6);
@@ -296,7 +331,7 @@ async function api(req, res, url, ip) {
     const t = (req.headers.authorization || '').slice(7); delete sessions[sha(t)]; saveSessions(); return json(res, 200, { ok: true });
   }
   if (p === '/api/me' && m === 'GET') {
-    const workouts = scores.filter(s => s.id === u.id).sort((a, b) => b.ts - a.ts).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
+    const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
     return json(res, 200, { user: pub(u), workouts });
   }
   if (p === '/api/me' && m === 'PATCH') {
@@ -353,7 +388,7 @@ async function api(req, res, url, ip) {
     saveSessions(); log('password_change', ip); return json(res, 200, { ok: true });
   }
   if (p === '/api/export' && m === 'GET') {
-    const workouts = scores.filter(s => s.id === u.id).sort((a, b) => b.ts - a.ts).map(s => ({ data: new Date(s.ts).toISOString(), saltos: s.jumps, segundos: s.secs, noRanking: s.pub !== false }));
+    const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).map(s => ({ data: new Date(s.ts).toISOString(), saltos: s.jumps, segundos: s.secs, noRanking: s.pub !== false }));
     let foto = null; try { if (u.foto) foto = 'data:image/jpeg;base64,' + fs.readFileSync(arqFoto(u)).toString('base64'); } catch {}
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="meus-dados-ronald-jump.json"', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), fotoVisivelNoRanking: !!u.fotoRanking }, foto, treinos: workouts }, null, 2));
@@ -363,11 +398,19 @@ async function api(req, res, url, ip) {
     const b = await readBody(req), jumps = Math.floor(+b.jumps), secs = Math.floor(+b.secs), now = Date.now();
     if (!(secs >= 5 && secs <= 3600) || !(jumps >= 1 && jumps <= 5000) || jumps > secs * 5) return json(res, 400, { erro: 'Resultado fora do limite.' });
     const t = Number.isFinite(+b.t) && +b.t > now - 7 * 864e5 && +b.t < now + 3e5 ? Math.floor(+b.t) : now;
-    if (scores.some(s => s.id === u.id && s.ts === t && s.jumps === jumps)) return json(res, 200, { ok: true, ts: t, posicao: null });
-    const day = scores.filter(s => s.id === u.id && s.ts > now - 864e5).reduce((a, s) => a + s.jumps, 0);
+    const meus = treinosDe(u.id);
+    if (meus.some(s => s.ts === t && s.jumps === jumps)) return json(res, 200, { ok: true, ts: t, posicao: null });
+    const day = meus.filter(s => s.ts > now - 864e5).reduce((a, s) => a + s.jumps, 0);
     if (day + jumps > 60000) return json(res, 400, { erro: 'Limite diário atingido.' });
-    scores.push({ id: u.id, jumps, secs, ts: t, pub: b.pub !== false }); saveScores();
-    const pos = b.pub === false ? 0 : ranking('week').users.findIndex(x => x.name === u.name && x.country === u.country) + 1;
+    addScore({ id: u.id, jumps, secs, ts: t, pub: b.pub !== false });
+    // posição na semana: soma os saltos da própria pessoa agora e compara com o ranking pronto (sem refazer a conta de todo mundo)
+    let pos = 0;
+    if (b.pub !== false) {
+      const desde = now - 7 * 864e5, minha = treinosDe(u.id).reduce((a, s) => a + (s.pub !== false && s.ts >= desde ? s.jumps : 0), 0), eu = pidDe(u);
+      const outros = ranking('week').users.filter(x => x.r !== eu);
+      const acima = outros.filter(x => x.jumps > minha).length;
+      pos = acima < 50 ? acima + 1 : 0;
+    }
     return json(res, 200, { ok: true, ts: t, posicao: pos || null });
   }
   return json(res, 404, { erro: 'Não encontrado' });
@@ -388,8 +431,8 @@ const srv = http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, noArDesde: NO_AR_DESDE, release: RELEASE });
-    if (limited('api:' + ip, 300, 6e4)) return json(res, 429, { erro: 'Muitas requisições. Aguarde um instante.' });
+    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
+    if (limited('api:' + ip, 600, 6e4)) return json(res, 429, { erro: 'Muitas requisições. Aguarde um instante.' });
     try { return await api(req, res, url, ip); }
     catch (e) { return json(res, e && e.message === 'grande' ? 413 : 400, { erro: 'Requisição inválida.' }); }
   }

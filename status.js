@@ -9,7 +9,7 @@
     fetch('/api/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (h) {
       var cria = h.discoCriadoEm ? new Date(h.discoCriadoEm).getTime() : 0, desde = h.noArDesde ? new Date(h.noArDesde).getTime() : 0;
       var recente = cria && desde && Math.abs(desde - cria) < 120000;
-      linhas([['Versão do app', String(h.versao || '?')], ['Versão do servidor', h.release || '(antiga)'], ['Servidor no ar desde', quando(h.noArDesde)], ['Dados guardados desde', quando(h.discoCriadoEm)], ['Onde ficam os dados', h.dados || '?'], ['Volume encontrado', h.volumeEncontrado ? 'sim' : 'não']]);
+      linhas([['Versão do app', String(h.versao || '?')], ['Versão do servidor', h.release || '(antiga)'], ['Servidor no ar desde', quando(h.noArDesde)], ['Dados guardados desde', quando(h.discoCriadoEm)], ['Onde ficam os dados', h.dados || '?'], ['Volume encontrado', h.volumeEncontrado ? 'sim' : 'não'], ['Espaço do disco', h.disco ? h.disco.usadoPct + '% ocupado (' + h.disco.livreMB + ' MB livres de ' + h.disco.totalMB + ' MB)' : '—']]);
       if (h.dados === undefined) {
         caixa('aviso', 'Servidor com versão antiga', 'Este servidor ainda não tem a proteção de dados. Envie o arquivo server.js novo ao GitHub (Add file, Upload files, Commit changes) e espere o Railway terminar de publicar.');
         passos([]);
@@ -20,6 +20,10 @@
         caixa('ok', 'ARMAZENAMENTO SEGURO', 'As contas e treinos ficam guardados e não são apagados nas atualizações.' + (recente ? ' Os dados foram criados junto com este deploy: é normal na primeira vez com o volume. Se isso se repetir depois de CADA atualização, eles estão sendo apagados: me avise.' : ''));
         passos([]);
         if (recente) $('resultado').className = 'card aviso';
+      }
+      if (h.disco && h.disco.usadoPct >= 85 && h.duravel !== false) {
+        caixa('aviso', 'DISCO QUASE CHEIO', 'O disco onde ficam as contas, treinos e fotos está ' + h.disco.usadoPct + '% ocupado. Quando encher, o app não consegue mais guardar treinos novos.');
+        passos(['Abra o <b>Railway</b>, entre no serviço do Ronald Jump e clique no <b>Volume</b>.', 'Em <b>Settings</b>, aumente o tamanho do volume.', 'Volte aqui e toque em <b>Verificar de novo</b>.']);
       }
       if (h.arquivosDesatualizados && h.duravel !== false && h.dados !== undefined) {
         caixa('aviso', 'ARQUIVOS DE VERSÕES DIFERENTES', 'O servidor.js é da versão ' + h.versaoServidor + ', mas o app (app.js) é da versão ' + h.versao + '. Alguns arquivos não foram enviados ao GitHub, e por isso a atualização do app pode não chegar.');

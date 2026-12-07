@@ -2300,7 +2300,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 21;
+var VERSAO = 22;
 var MEU_BUILD = (() => {
   try {
     return new URL(import.meta.url).searchParams.get("v") || "";
@@ -2514,7 +2514,7 @@ async function loadRank() {
     if (!r.ok) throw 0;
     const d = await r.json();
     $("rankMsg").textContent = d.users.length ? "" : "Ningu\xE9m no ranking ainda. Fa\xE7a um treino e seja o primeiro.";
-    $("rankUsers").innerHTML = d.users.map((u) => `<li class="${u.name === profile.name && u.country === profile.country ? "me" : ""}"><i class="avatar">${avatarHtml(u.name, u.pid ? API + "/api/foto/" + u.pid + "?v=" + (u.fv || 0) : "")}</i><span>${flag(u.country)} ${esc(u.name)}</span><b>${num(u.jumps)}</b></li>`).join("");
+    $("rankUsers").innerHTML = d.users.map((u) => `<li class="${(u.r && user && user.pid ? u.r === user.pid : u.name === profile.name && u.country === profile.country) ? "me" : ""}"><i class="avatar">${avatarHtml(u.name, u.pid ? API + "/api/foto/" + u.pid + "?v=" + (u.fv || 0) : "")}</i><span>${flag(u.country)} ${esc(u.name)}</span><b>${num(u.jumps)}</b></li>`).join("");
     $("rankCountries").innerHTML = d.countries.map((c) => `<li><span>${flag(c.country)} ${esc(PAISES[c.country] || c.country)}</span><b>${num(c.jumps)}</b></li>`).join("");
   } catch {
     $("rankMsg").textContent = "Sem conex\xE3o com o ranking. Confira a internet e abra a aba de novo.";
@@ -2706,6 +2706,14 @@ var buzz = (ms) => {
 };
 var landmarker = null;
 var loading = null;
+var delegateAtual = "";
+var soCPU = (() => {
+  try {
+    return localStorage.getItem("rj.cpu") === "1";
+  } catch {
+    return false;
+  }
+})();
 async function loadModel(onStatus) {
   if (landmarker) return landmarker;
   if (loading) return loading;
@@ -2721,10 +2729,16 @@ async function loadModel(onStatus) {
       url = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task";
     }
     const opts = (d) => ({ baseOptions: { modelAssetPath: url, delegate: d }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.5 });
-    try {
-      landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU"));
-    } catch {
+    if (!soCPU) {
+      try {
+        landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU"));
+        delegateAtual = "GPU";
+      } catch {
+      }
+    }
+    if (!landmarker) {
       landmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU"));
+      delegateAtual = "CPU";
     }
     return landmarker;
   })();
@@ -2737,6 +2751,20 @@ async function loadModel(onStatus) {
 setTimeout(() => loadModel(() => {
 }).catch(() => {
 }), 1500);
+function trocarParaCPU() {
+  soCPU = true;
+  try {
+    localStorage.setItem("rj.cpu", "1");
+  } catch {
+  }
+  try {
+    landmarker && landmarker.close && landmarker.close();
+  } catch {
+  }
+  landmarker = null;
+  return loadModel(() => {
+  });
+}
 var CORPO = { min: 0.55, max: 0.92, ombrosMin: 0.07, ombrosMax: 0.42, ombrosRun: 0.05 };
 var VIS_POS = 0.4;
 var VIS_RUN = 0.25;
@@ -2787,7 +2815,47 @@ function cueArea(tipo) {
   if (profile.sound) beep(880, 90, 0.1);
   return true;
 }
-var W = { running: false, raf: 0, stream: null, lock: null };
+var W = { running: false, raf: 0, stream: null, lock: null, sess: 0, soltarT: 0 };
+var DPR_CAM = () => Math.min(devicePixelRatio || 1, 1.5);
+var cameraViva = () => !!W.stream && W.stream.getVideoTracks().some((t) => t.readyState === "live");
+function pararCamera() {
+  clearTimeout(W.soltarT);
+  if (W.stream) W.stream.getTracks().forEach((t) => t.stop());
+  W.stream = null;
+  video.srcObject = null;
+}
+var esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function temImagem(ms) {
+  const fim = performance.now() + ms;
+  while (performance.now() < fim) {
+    if (video.readyState >= 2 && video.videoWidth > 0) return true;
+    await esperar(100);
+  }
+  return false;
+}
+async function abrirCamera(sess, tentativas = 2) {
+  clearTimeout(W.soltarT);
+  for (let i = 0; i < tentativas; i++) {
+    if (!cameraViva()) {
+      pararCamera();
+      if (i > 0) await esperar(400);
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      if (sess !== W.sess) {
+        s.getTracks().forEach((t) => t.stop());
+        return false;
+      }
+      W.stream = s;
+    }
+    if (video.srcObject !== W.stream) video.srcObject = W.stream;
+    await Promise.race([video.play().catch(() => {
+    }), esperar(4e3)]);
+    if (sess !== W.sess) return false;
+    if (await temImagem(3500)) return true;
+    if (sess !== W.sess) return false;
+    pararCamera();
+  }
+  throw Object.assign(new Error("sem imagem"), { name: "SemImagem" });
+}
 var video = document.createElement("video");
 video.playsInline = true;
 video.muted = true;
@@ -2798,7 +2866,7 @@ var cv = $("cv");
 var ctx = cv.getContext("2d");
 var L = { nose: 0, ls: 11, rs: 12, lw: 15, rw: 16, lh: 23, rh: 24, lk: 25, rk: 26, la: 27, ra: 28 };
 function fit() {
-  const dpr = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  const dpr = DPR_CAM(), w = innerWidth, h = innerHeight;
   cv.width = w * dpr;
   cv.height = h * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2823,38 +2891,50 @@ async function startWorkout() {
   $("goalbar").hidden = goal.type === "free";
   $("goalfill").style.width = "0";
   const msg = (t) => $("hMsg").textContent = t;
+  const sess = ++W.sess;
   const modelo = loadModel(() => {
   });
   modelo.catch(() => {
   });
   try {
     msg("Abrindo a c\xE2mera\u2026");
-    W.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-    video.srcObject = W.stream;
-    await video.play();
+    if (!await abrirCamera(sess)) return;
     if (profile.dicas < 2) {
       profile.dicas++;
       saveProfile();
       abrirDica(true);
     }
   } catch (e) {
+    if (sess !== W.sess) return;
     endWorkout(true);
-    toast(e && e.name === "NotAllowedError" ? "Permita o uso da c\xE2mera nas configura\xE7\xF5es do navegador e tente de novo." : "N\xE3o consegui abrir a c\xE2mera neste aparelho.");
+    const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    toast(e && e.name === "NotAllowedError" ? iphone ? "Permita a c\xE2mera: no iPhone, abra Ajustes > Apps > Safari > C\xE2mera e escolha Permitir." : "Permita o uso da c\xE2mera nas configura\xE7\xF5es do navegador e tente de novo." : e && (e.name === "NotReadableError" || e.name === "SemImagem") ? "A c\xE2mera n\xE3o mandou imagem. Feche outros apps que usam a c\xE2mera e tente de novo." : "N\xE3o consegui abrir a c\xE2mera neste aparelho.");
     return;
   }
   let lmk;
+  if (sess !== W.sess) return;
   if (!landmarker) msg("Carregando o detector de movimento\u2026");
   try {
-    lmk = await modelo;
+    lmk = await Promise.race([modelo, new Promise((_, no) => setTimeout(() => no(new Error("demorou")), 45e3))]);
   } catch (e) {
     console.error(e);
+    if (sess !== W.sess) return;
     endWorkout(true);
     toast("N\xE3o consegui carregar o detector. Verifique a internet e tente de novo.");
     return;
   }
+  if (sess !== W.sess) return;
   try {
     W.lock = await navigator.wakeLock?.request("screen");
   } catch {
+  }
+  if (sess !== W.sess) {
+    try {
+      W.lock && W.lock.release();
+    } catch {
+    }
+    W.lock = null;
+    return;
   }
   const counter = new JumpCounter({ up: { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05 });
   let mode = "tronco", modeSince = 0;
@@ -2862,14 +2942,43 @@ async function startWorkout() {
   cordaAnc = null;
   let t0 = 0, active = 0, lastTick = 0, lastSeen = 0, lastJumpAt = 0, lastVT = -1, paused = false;
   let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reiniciando = false, lmUlt = null, lmUltT = 0;
-  let quadroNovo = true;
-  if (video.requestVideoFrameCallback) {
+  let quadroNovo = true, ultimoQuadroT = performance.now(), reconectando = false, reconexoes = 0, errosSeguidos = 0, trocandoCPU = false, proxDet = 0, msDet = 30;
+  const vigiarQuadros = () => {
+    if (!video.requestVideoFrameCallback) return;
+    const gen = W.rvfc = (W.rvfc || 0) + 1;
     const marca = () => {
+      if (gen !== W.rvfc || sess !== W.sess) return;
       quadroNovo = true;
-      if (W.running) video.requestVideoFrameCallback(marca);
+      ultimoQuadroT = performance.now();
+      video.requestVideoFrameCallback(marca);
     };
     video.requestVideoFrameCallback(marca);
-  }
+  };
+  vigiarQuadros();
+  const reconectarCamera = async () => {
+    if (reconectando || sess !== W.sess) return;
+    reconectando = true;
+    reconexoes++;
+    msg("Reconectando a c\xE2mera\u2026");
+    try {
+      pararCamera();
+      if (reconexoes > 3 || !await abrirCamera(sess)) throw 0;
+      vigiarQuadros();
+      W.stream.getVideoTracks().forEach((t) => t.addEventListener("ended", aoTerminarTrilha));
+      ultimoQuadroT = performance.now();
+      msg("");
+    } catch {
+      if (sess !== W.sess) return;
+      toast("A c\xE2mera parou de mandar imagem. Seu treino foi salvo at\xE9 aqui.");
+      finish();
+    } finally {
+      reconectando = false;
+    }
+  };
+  const aoTerminarTrilha = () => {
+    if (sess === W.sess && W.running) reconectarCamera();
+  };
+  if (W.stream) W.stream.getVideoTracks().forEach((t) => t.addEventListener("ended", aoTerminarTrilha));
   const reiniciarRastreio = (now) => {
     if (reiniciando || now - ultimoReinicio < 1500) return;
     reiniciando = true;
@@ -2894,24 +3003,47 @@ async function startWorkout() {
   let ultimoH = 0;
   msg("Fique de frente, com a cabe\xE7a e os ombros na tela");
   const loop = () => {
-    if (!W.running) return;
+    if (!W.running || sess !== W.sess) return;
     W.raf = requestAnimationFrame(loop);
     const [cw, ch] = [innerWidth, innerHeight];
-    if (cv.width !== Math.round(cw * Math.min(devicePixelRatio || 1, 2))) fit();
-    const vw = video.videoWidth, vh = video.videoHeight;
-    if (!vw) return;
-    const sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
+    if (cv.width !== Math.round(cw * DPR_CAM()) || cv.height !== Math.round(ch * DPR_CAM())) fit();
     const now = performance.now();
+    const trilhaMuda = !!W.stream && W.stream.getVideoTracks().every((t) => t.muted);
+    if (video.currentTime !== lastVT && !trilhaMuda) ultimoQuadroT = now;
+    if (!reconectando && (!cameraViva() || !W.pausa && now - ultimoQuadroT > 2500)) reconectarCamera();
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || reconectando) return;
+    const sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
     let lm = null, novo = false;
-    if (!reiniciando && (video.requestVideoFrameCallback ? quadroNovo : video.currentTime !== lastVT)) {
+    if (!reiniciando && !trocandoCPU && now >= proxDet && (quadroNovo || video.currentTime !== lastVT)) {
       quadroNovo = false;
       lastVT = video.currentTime;
       novo = true;
       try {
         const r = lmk.detectForVideo(video, now);
         lm = r.landmarks && r.landmarks[0] || null;
-      } catch {
+        errosSeguidos = 0;
+      } catch (e) {
+        if (++errosSeguidos >= 15 && delegateAtual === "GPU") {
+          trocandoCPU = true;
+          msg("Ajustando o detector para este celular\u2026");
+          trocarParaCPU().then((m) => {
+            lmk = m;
+            msg("");
+          }).catch(() => {
+            if (sess === W.sess) {
+              endWorkout(true);
+              toast("N\xE3o consegui carregar o detector. Tente de novo.");
+            }
+          }).finally(() => {
+            trocandoCPU = false;
+            errosSeguidos = 0;
+          });
+        }
       }
+      const gasto = performance.now() - now;
+      msDet = msDet * 0.8 + gasto * 0.2;
+      proxDet = now + Math.max(25, msDet + Math.max(15, msDet * 0.5));
       lmUlt = lm;
       lmUltT = now;
     } else if (lmUlt && now - lmUltT < 150) lm = lmUlt;
@@ -3244,17 +3376,19 @@ function kcalPop(t1, t2, tent = 0) {
     el.hidden = true;
   }, 3400);
 }
-function endWorkout(silent) {
+function endWorkout(silent, manterCamera) {
   abrirDica(false);
   estado("oculto");
   $("kcalPop").hidden = true;
   $("pausa").hidden = true;
   W.pausa = false;
+  W.sess++;
   W.running = false;
   cancelAnimationFrame(W.raf);
-  if (W.stream) W.stream.getTracks().forEach((t) => t.stop());
-  W.stream = null;
-  video.srcObject = null;
+  if (manterCamera && cameraViva()) {
+    clearTimeout(W.soltarT);
+    W.soltarT = setTimeout(pararCamera, 3e4);
+  } else pararCamera();
   try {
     W.lock && W.lock.release();
   } catch {
@@ -3265,7 +3399,7 @@ function endWorkout(silent) {
 }
 function finish() {
   const e = W.end || { jumps: 0, secs: 0 };
-  endWorkout();
+  endWorkout(false, true);
   if (e.jumps < 1 || e.secs < 3) {
     toast("Treino muito curto, nada foi salvo.");
     return;
@@ -3341,6 +3475,7 @@ $("rDeNovo").addEventListener("click", () => {
   startWorkout();
 });
 $("rClose").addEventListener("click", () => {
+  pararCamera();
   $("result").hidden = true;
   show("home");
 });
@@ -3379,7 +3514,10 @@ $("rShare").addEventListener("click", async () => {
   }
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && W.running) finish();
+  if (!document.hidden) return;
+  if (W.running) finish();
+  else if (!$("workout").hidden) endWorkout(true);
+  pararCamera();
 });
 var modo = "login";
 function irParaEntrar() {
