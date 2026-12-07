@@ -1840,8 +1840,18 @@
         return "";
       }
     }
+    var hashM = /^#(redefinir|confirmar)=([a-f0-9]{64})$/.exec(location.hash || ""), linkEmail = hashM ? { tipo: hashM[1], codigo: hashM[2] } : null;
+    if (hashM) {
+      try {
+        history.replaceState(null, "", location.pathname);
+      } catch (e) {
+      }
+    }
+    window.addEventListener("hashchange", function() {
+      if (/^#(redefinir|confirmar)=/.test(location.hash)) location.reload();
+    });
     try {
-      if (JSON.parse(localStorage.getItem("rj.token"))) {
+      if (!linkEmail && JSON.parse(localStorage.getItem("rj.token"))) {
         location.replace("/");
         return;
       }
@@ -1993,8 +2003,127 @@
       return r.json();
     }).then(function(h) {
       if (h && h.duravel === false) $("avisoDados").hidden = false;
+      if (h && h.email) $("esqueciLink").hidden = false;
+      if (h && h.cobranca) {
+        semContaOff = true;
+        $("areaSemConta").hidden = true;
+        localStorage.removeItem("rj.guest");
+      }
     }).catch(function() {
     });
     setModo("login");
+    var semContaOff = false;
+    function painel(nome) {
+      $("areaLogin").hidden = !!nome;
+      $("areaSemConta").hidden = !!nome || semContaOff;
+      if (nome) {
+        $("cta").hidden = true;
+        $("guia").hidden = true;
+      }
+      $("pEsqueci").hidden = nome !== "esqueci";
+      $("pNova").hidden = nome !== "nova";
+      $("pConf").hidden = nome !== "conf";
+    }
+    function postar(rota, body) {
+      return fetch(API + rota, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function(r) {
+        return r.json().catch(function() {
+          return {};
+        }).then(function(d) {
+          return { ok: r.ok, d };
+        });
+      });
+    }
+    $("esqueciLink").addEventListener("click", function() {
+      $("eEmail").value = $("email").value.trim();
+      $("eMsg").textContent = "";
+      painel("esqueci");
+      $("eEmail").focus();
+    });
+    $("eVoltar").addEventListener("click", function() {
+      painel("");
+    });
+    $("fEsqueci").addEventListener("submit", function(ev) {
+      ev.preventDefault();
+      var email = $("eEmail").value.trim(), msg = $("eMsg");
+      msg.className = "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        msg.textContent = "Digite um e-mail v\xE1lido.";
+        return;
+      }
+      $("eGo").disabled = true;
+      $("eGo").textContent = "Enviando\u2026";
+      postar("/api/senha/esqueci", { email }).then(function(res) {
+        if (!res.ok) {
+          msg.textContent = res.d.erro || "N\xE3o foi poss\xEDvel enviar agora.";
+          return;
+        }
+        msg.className = "okmsg";
+        msg.textContent = "Pronto! Se existir uma conta com esse e-mail, o link chega em instantes. Confira tamb\xE9m o spam.";
+      }).catch(function() {
+        msg.textContent = "Sem conex\xE3o. Confira a internet e tente de novo.";
+      }).then(function() {
+        $("eGo").disabled = false;
+        $("eGo").textContent = "Enviar link";
+      });
+    });
+    function regrasNova() {
+      var c = checaSenha($("nSenha").value);
+      $("n1").className = c.r1 ? "ok" : "";
+      $("n2").className = c.r2 ? "ok" : "";
+      $("n3").className = c.r3 ? "ok" : "";
+      return c.r1 && c.r2 && c.r3;
+    }
+    $("nSenha").addEventListener("input", regrasNova);
+    $("fNova").addEventListener("submit", function(ev) {
+      ev.preventDefault();
+      $("nMsg").textContent = "";
+      if (!regrasNova()) {
+        $("nMsg").textContent = "A senha precisa seguir as tr\xEAs regras da lista.";
+        return;
+      }
+      $("nGo").disabled = true;
+      $("nGo").textContent = "Salvando\u2026";
+      postar("/api/senha/redefinir", { codigo: linkEmail && linkEmail.codigo, novaSenha: $("nSenha").value }).then(function(res) {
+        if (!res.ok) {
+          $("nMsg").textContent = res.d.erro || "N\xE3o foi poss\xEDvel salvar agora.";
+          return;
+        }
+        localStorage.setItem("rj.token", JSON.stringify(res.d.token));
+        localStorage.setItem("rj.user", JSON.stringify(res.d.user));
+        localStorage.removeItem("rj.guest");
+        location.replace("/");
+      }).catch(function() {
+        $("nMsg").textContent = "Sem conex\xE3o. Confira a internet e tente de novo.";
+      }).then(function() {
+        $("nGo").disabled = false;
+        $("nGo").textContent = "Salvar e entrar";
+      });
+    });
+    if (linkEmail && linkEmail.tipo === "redefinir") {
+      painel("nova");
+      regrasNova();
+    }
+    if (linkEmail && linkEmail.tipo === "confirmar") {
+      painel("conf");
+      postar("/api/email/confirmar", { codigo: linkEmail.codigo }).then(function(res) {
+        $("cMsg").className = res.ok ? "okmsg" : "";
+        $("cMsg").textContent = res.ok ? "\u2713 E-mail confirmado! Sua conta est\xE1 mais protegida." : res.d.erro || "N\xE3o foi poss\xEDvel confirmar agora.";
+        if (res.ok) {
+          try {
+            var u = JSON.parse(localStorage.getItem("rj.user"));
+            if (u) {
+              u.emailOk = true;
+              localStorage.setItem("rj.user", JSON.stringify(u));
+            }
+          } catch (e) {
+          }
+        }
+        $("cGo").hidden = false;
+        $("cGo").textContent = localStorage.getItem("rj.token") ? "Abrir o app" : "Entrar";
+        if (!localStorage.getItem("rj.token")) $("cGo").href = "/entrar.html";
+      }).catch(function() {
+        $("cMsg").textContent = "Sem conex\xE3o. Abra o link de novo quando estiver com internet.";
+      });
+    }
   })();
 })();
