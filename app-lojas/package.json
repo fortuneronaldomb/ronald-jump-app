@@ -1,0 +1,24 @@
+{
+  "name": "ronald-jump-app-lojas",
+  "version": "1.22.0",
+  "private": true,
+  "description": "Ronald Jump para App Store e Google Play (Capacitor). NÃO é usado pelo servidor do Railway.",
+  "type": "module",
+  "scripts": {
+    "montar": "node montar-www.mjs",
+    "icones": "capacitor-assets generate --android --ios --iconBackgroundColor '#0a0a0a' --iconBackgroundColorDark '#0a0a0a' --splashBackgroundColor '#0a0a0a' --splashBackgroundColorDark '#0a0a0a'",
+    "preparar": "npm run montar && npx cap sync",
+    "android": "npm run preparar && npx cap open android",
+    "ios": "npm run preparar && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/ios": "^9.1.1",
+    "@capacitor/splash-screen": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1"
+  }
+}
