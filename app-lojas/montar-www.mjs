@@ -80,10 +80,24 @@ trocar('entrar.js', 'fetch("/api/health"', 'fetch((window.RJ_API_BASE || "") + "
 trocar('app.js', 'url: location.origin', 'url: window.RJ_SITE || location.origin', { obrigatorio: false });
 trocar('entrar.js', 'var link = location.origin + "/entrar.html"', 'var link = (window.RJ_SITE || location.origin) + "/entrar.html"', { obrigatorio: false });
 
+// 4) Apple Saúde / Health Connect e relógio (só no app das lojas): ponte + opção no Perfil + avisos do treino
+fs.copyFileSync(path.join(aqui, 'nativo', 'saude-relogio.js'), path.join(www, 'saude-relogio.js'));
+trocar('index.html', '<script src="/config.js"></script>', '<script src="/config.js"></script>\n<script src="/saude-relogio.js" defer></script>');
+trocar('index.html', '<label class="switch so-conta"><input type="checkbox" id="pRank"><span>Aparecer no ranking mundial</span></label>',
+  '<label class="switch so-conta"><input type="checkbox" id="pRank"><span>Aparecer no ranking mundial</span></label>\n' +
+  '    <label class="switch" id="pSaudeLbl" hidden><input type="checkbox" id="pSaude"><span id="pSaudeTxt">Salvar meus treinos no app de saúde</span></label>\n' +
+  '    <p class="muted" id="pSaudeMsg" role="status" hidden></p>\n' +
+  '    <p class="muted" id="pRelogio" hidden></p>');
+const RJ = 'window.RJSaude && window.RJSaude.';
+trocar('app.js', '  $("workout").hidden = false;\n  $("stop").hidden = true;', '  $("workout").hidden = false;\n  ' + RJ + 'inicio();\n  $("stop").hidden = true;');
+trocar('app.js', '      const k = kcal(active, profile.kg);\n      $("hTime").textContent = mmss(active);', '      const k = kcal(active, profile.kg);\n      ' + RJ + 'aoVivo(counter.count, active, k);\n      $("hTime").textContent = mmss(active);');
+trocar('app.js', '  W.running = false;\n  cancelAnimationFrame(W.raf);', '  W.running = false;\n  ' + RJ + 'fim();\n  cancelAnimationFrame(W.raf);');
+trocar('app.js', 'history.unshift(item);', 'history.unshift(item);\n  ' + RJ + 'treinoFeito(item);');
+
 if (faltam.length) { console.error('Não consegui montar o app. Ajustes que não encaixaram (o código do app mudou):\n - ' + faltam.join('\n - ')); process.exit(1); }
 for (const a of avisos) console.warn('Aviso (sem problema): ' + a);
 
-// 4) modelo de detecção do corpo dentro do app (funciona sem internet e abre mais rápido)
+// 5) modelo de detecção do corpo dentro do app (funciona sem internet e abre mais rápido)
 const modeloDest = path.join(www, 'model', 'pose_landmarker_lite.task');
 const modeloCache = path.join(aqui, 'cache', 'pose_landmarker_lite.task');
 const MODELO = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';

@@ -1,7 +1,11 @@
 # Checklist para publicar o Ronald Jump nas lojas
 
 Situação em 10/12/2026: o app está **montado e pronto para compilar**, mas
-**nada foi enviado** à App Store nem à Google Play. Abaixo, o que ainda falta,
+**nada foi enviado** à App Store nem à Google Play.
+
+Atualização em 15/12/2026: entrou a **fase 1 de saúde e relógios** (Apple Saúde,
+Health Connect, app do Apple Watch e app do Wear OS). Isso traz itens novos,
+marcados com 🆕 e reunidos no item 9. Abaixo, o que ainda falta,
 separado por quem faz.
 
 Legenda: ✅ pronto · ⬜ falta fazer · ⚠️ precisa de decisão
@@ -133,12 +137,99 @@ Rascunho dos textos em [loja/textos-da-loja.md](loja/textos-da-loja.md).
 
 ---
 
+## 9. Saúde e relógios (fase 1) 🆕
+
+O que o app faz agora (só no app das lojas, não no site):
+- **Perfil > "Salvar meus treinos no Apple Saúde"** (iPhone) ou **"no Health Connect"**
+  (Android). Vem **desligado**; quando a pessoa liga, o celular pede permissão.
+  Depois, cada treino salvo no app também é gravado lá: "Pular corda", hora de
+  início e fim, calorias e número de pulos. O app **só grava**, não lê nada.
+  No Android o Health Connect repassa para Samsung Health, Google Fit, Fitbit etc.
+- **Relógio como tela extra:** com o app do relógio aberto, ele mostra pulos,
+  tempo e calorias ao vivo enquanto o celular conta pela câmera, e vibra a cada
+  50 pulos. O relógio **não conta sozinho** (isso é a fase 2).
+  - Apple Watch: app que vai **dentro** do app do iPhone (instala junto).
+  - Wear OS (Samsung Galaxy Watch 4 ou mais novo, Pixel Watch e outros): app
+    separado (`android/relogio/`), mas na **mesma página** da Google Play.
+
+### Apple (App Store)
+- ⬜ No site da Apple Developer, no identificador `br.com.ronaldjump.app`, ligar a
+  capacidade **HealthKit** (o Xcode faz isso sozinho com "Automatically manage
+  signing", já está no arquivo `App.entitlements`).
+- ⬜ O app do relógio usa o identificador `br.com.ronaldjump.app.watchkitapp`
+  (o Xcode cria junto). No Xcode, escolher a mesma equipe (Team) também no alvo
+  **RelogioWatch**.
+- ✅ Textos de permissão do app Saúde em português (Info.plist).
+- ⬜ **Política de Privacidade** precisa citar o Apple Saúde (a Apple recusa sem
+  isso). Texto sugerido abaixo.
+- ⬜ Na descrição da loja e nas capturas, mostrar a integração com o app Saúde
+  (regra da Apple: o app precisa deixar claro para que usa o HealthKit).
+- ⬜ Capturas de tela do **Apple Watch** (a App Store pede quando o app tem
+  versão para relógio).
+- ⬜ Nas notas para revisão, acrescentar: "Para testar o Apple Saúde: Perfil >
+  Salvar meus treinos no Apple Saúde. Para o Apple Watch: abra o Ronald Jump no
+  relógio e comece um treino no iPhone; a contagem aparece no relógio."
+- ℹ️ Regra da Apple: dados do Apple Saúde não podem ir para anúncios nem para o
+  iCloud. O Ronald Jump não faz nenhum dos dois.
+
+### Google (Google Play)
+- ⬜ **Formulário "Apps de saúde"** (Play Console > Conteúdo do app): marcar
+  "Atividade e condicionamento físico" e justificar cada permissão:
+  - *Exercício (gravar):* "Salvar no Health Connect cada treino de pular corda
+    feito no app (horário, duração e número de pulos), quando o usuário ativa
+    essa opção no Perfil."
+  - *Calorias ativas queimadas (gravar):* "Salvar a estimativa de calorias de
+    cada treino, para o usuário ver junto com os outros dados de atividade."
+  ([como declarar](https://developer.android.com/health-and-fitness/health-connect/publish))
+- ⬜ A mesma Política de Privacidade da loja é a que abre pelo Health Connect
+  (já ligado no app). Ela precisa citar o Health Connect (texto abaixo).
+- ⬜ Atualizar a "Segurança dos dados" (ver `loja/privacidade-respostas.md`).
+- ⬜ **App do relógio:** na Play Console, em "Configurações avançadas > Formatos",
+  adicionar **Wear OS**, enviar o `.aab` do módulo `relogio` numa faixa
+  "Somente Wear OS" e mandar capturas de tela do relógio (redondas, 384×384 ou
+  maiores). O app do relógio passa por uma revisão de qualidade própria do Wear OS.
+- ⬜ Os dois `.aab` (celular e relógio) têm que ser assinados com a **mesma chave**
+  e ter números de versão diferentes (relógio começa em 1000001).
+- ℹ️ O Health Connect **não tem** o tipo "pular corda": o treino entra como
+  "outro exercício" com o título "Pular corda" e os pulos na anotação.
+
+### Texto sugerido para a Política de Privacidade (site)
+> **Apple Saúde e Health Connect.** Se você ativar a opção no Perfil, o app grava
+> no Apple Saúde (iPhone) ou no Health Connect (Android) os treinos feitos no
+> Ronald Jump: horário, duração, calorias estimadas e número de pulos. O app não
+> lê nenhum dado desses serviços. Esses dados ficam no seu celular, sob o
+> controle do Apple Saúde / Health Connect, e não são usados para publicidade
+> nem vendidos. Você pode desligar a opção a qualquer momento no Perfil e apagar
+> os treinos pelo app Saúde ou pelo Health Connect.
+>
+> **Relógio.** Durante o treino, o celular envia ao seu relógio (Apple Watch ou
+> Wear OS) a contagem de pulos, o tempo e as calorias, direto entre os
+> aparelhos, para mostrar na tela do relógio. Nada disso é guardado no relógio.
+
+### Testes que só dá para fazer com os aparelhos na mão
+- ⬜ iPhone: ligar a opção, fazer um treino curto e conferir no app Saúde >
+  Atividade > Exercícios (deve aparecer "Pular corda").
+- ⬜ Apple Watch: abrir o app no relógio, começar o treino no iPhone e ver a
+  contagem mudar; terminar e ver "Treino final".
+- ⬜ Android 14 ou mais novo: ligar a opção (abre a tela do Health Connect),
+  fazer um treino e conferir no Health Connect e no Samsung Health / Fitbit.
+- ⬜ Android 13: conferir que pede para instalar o Health Connect pela Play Store.
+- ⬜ Galaxy Watch / Pixel Watch: instalar o app do relógio (pelo Android Studio,
+  enquanto não está na loja), abrir e ver a contagem ao vivo.
+
+### Fase 2 (depois)
+- Relógio contando sozinho pelo movimento do pulso (sem câmera).
+- Abrir o app do relógio automaticamente quando o treino começa no celular e
+  gravar batimentos cardíacos do relógio junto com o treino.
+
+---
+
 ## Ordem sugerida
 
 1. Decidir o item 1 (como cobrar).
 2. Abrir as contas de desenvolvedor (item 2).
 3. Mandar o logo em alta resolução e os dados da empresa.
-4. Compilar e testar em celulares reais (item 3 e 4).
+4. Compilar e testar em celulares e relógios reais (itens 3, 4 e 9).
 5. Preparar capturas de tela e textos (item 5).
 6. Enviar primeiro para **teste interno/fechado** (TestFlight na Apple, teste
    fechado no Google) — ainda sem publicar para o público.

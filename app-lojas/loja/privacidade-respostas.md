@@ -25,6 +25,11 @@ Não coletado: localização, contatos, histórico de navegação, dados de comp
 Observação: o vídeo da câmera **não** conta como coletado, porque nunca sai do
 aparelho.
 
+Apple Saúde (desde 15/12/2026): o app **grava** treinos no app Saúde, mas isso
+acontece dentro do próprio iPhone e não é enviado ao servidor, então **não muda**
+a tabela acima. O app não lê nada do app Saúde. O mesmo vale para a contagem
+enviada ao Apple Watch (vai direto do iPhone para o relógio).
+
 ## Google Play: "Segurança dos dados"
 
 - O app coleta ou compartilha dados? **Sim, coleta.** Não compartilha com terceiros.
@@ -41,6 +46,12 @@ aparelho.
 | Fotos e vídeos | Fotos (foto de perfil) | Opcional | Funcionalidade do app |
 
 Usar sem conta: os treinos ficam só no celular e nada é enviado.
+
+Health Connect (desde 15/12/2026): o app grava treinos e calorias no Health
+Connect, dentro do próprio celular; nada disso vai para o servidor, então a
+tabela acima não muda. Mas é obrigatório preencher também o formulário
+**"Apps de saúde"** (ver item 9 do CHECKLIST-PUBLICACAO.md). A contagem enviada
+ao relógio Wear OS vai direto do celular para o relógio.
 
 **Permissão de câmera (declaração):** usada para contar saltos em tempo real no
 aparelho; nenhuma imagem é guardada ou transmitida.

@@ -1,3 +1,5 @@
 include ':app'
+// app do relógio (Wear OS: Samsung Galaxy Watch, Pixel Watch e outros)
+include ':relogio'
 
 apply from: 'capacitor.settings.gradle'

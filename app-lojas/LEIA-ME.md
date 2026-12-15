@@ -23,13 +23,27 @@ treinos salvos e ranking, no servidor `https://app.ronaldjump.com.br`.
 | iPhone/iPad | Só iPhone (menos telas para revisar e fotografar) |
 | Backup do Android | Desligado para não copiar o login para outro aparelho |
 | Servidor | Já aceita chamadas do app (CORS para `capacitor://localhost` e `https://localhost`) |
+| Apple Saúde (iPhone) | Opção no Perfil; grava cada treino como "Pular corda" (`ios/App/App/RJSaudePlugin.swift`) |
+| Health Connect (Android) | Opção no Perfil; grava treino + calorias (`android/app/.../RJSaudePlugin.kt`) |
+| Apple Watch | App do relógio que mostra a contagem ao vivo (`ios/App/RelogioWatch/`, alvo RelogioWatch no Xcode) |
+| Wear OS (Galaxy Watch, Pixel Watch) | App do relógio que mostra a contagem ao vivo (`android/relogio/`) |
 
 Diferenças do app das lojas em relação ao site (feitas automaticamente pelo `montar-www.mjs`):
 - some o aviso "Adicione à tela inicial" e o guia de instalação;
 - some o aviso "Nova versão disponível" (no app, a atualização vem pela loja);
 - some o link "Versão estável (sem conta)";
 - a Política de Privacidade abre dentro do app, com botão "Voltar";
-- o modelo de detecção vem dentro do app (abre mais rápido e funciona sem internet).
+- o modelo de detecção vem dentro do app (abre mais rápido e funciona sem internet);
+- entra a ponte `nativo/saude-relogio.js`: a opção "Salvar meus treinos no Apple Saúde /
+  Health Connect" no Perfil e o envio da contagem ao vivo para o relógio.
+
+### Relógios
+- **Apple Watch:** o Xcode compila o app do relógio junto com o do iPhone (alvo
+  `RelogioWatch`, embutido no app). Para testar, rode o alvo `RelogioWatch` num
+  relógio pareado ou no simulador de iPhone + Watch.
+- **Wear OS:** no Android Studio, escolha o módulo `relogio` e rode num relógio
+  (ou emulador Wear OS pareado). Para a loja, gere o `.aab` de `relogio` à parte
+  (Build > Generate Signed App Bundle > módulo relogio), com a mesma chave do app.
 
 ## Como gerar o app (para quem for compilar)
 
@@ -51,8 +65,9 @@ npm run ios       # monta o app e abre no Xcode (no Mac)
 
 ### Sempre que o site ganhar uma versão nova
 1. Atualize os arquivos soltos na raiz do repositório (como já é feito hoje).
-2. Aumente a versão: `versionCode` e `versionName` em `android/app/build.gradle`;
-   `MARKETING_VERSION` e `CURRENT_PROJECT_VERSION` no Xcode.
+2. Aumente a versão: `versionCode` e `versionName` em `android/app/build.gradle`
+   e em `android/relogio/build.gradle`; `MARKETING_VERSION` e
+   `CURRENT_PROJECT_VERSION` no Xcode (nos alvos App e RelogioWatch).
 3. `npm run preparar`, gere o pacote e envie à loja.
 
 Veja também o [CHECKLIST-PUBLICACAO.md](CHECKLIST-PUBLICACAO.md) com tudo o
