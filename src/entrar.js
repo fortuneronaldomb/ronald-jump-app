@@ -1,3 +1,5 @@
+import { t, traduzirPagina } from "./i18n.js";
+traduzirPagina();
 import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js";
 
 (function() {
@@ -6,7 +8,7 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
   };
   var API = window.RJ_API_BASE || "";
   var modo = "login";
-  var PAISES = { BR: "Brasil", PT: "Portugal", US: "Estados Unidos", AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: "Col\xF4mbia", MX: "M\xE9xico", ES: "Espanha", IT: "It\xE1lia", FR: "Fran\xE7a", DE: "Alemanha", GB: "Reino Unido", JP: "Jap\xE3o", AO: "Angola", MZ: "Mo\xE7ambique" };
+  var PAISES = { BR: "Brasil", PT: "Portugal", US: t("Estados Unidos"), AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: t("Col\xF4mbia"), MX: t("M\xE9xico"), ES: "Espanha", IT: t("It\xE1lia"), FR: t("Fran\xE7a"), DE: "Alemanha", GB: t("Reino Unido"), JP: t("Jap\xE3o"), AO: "Angola", MZ: t("Mo\xE7ambique") };
   function flag(c) {
     try {
       return String.fromCodePoint.apply(null, c.split("").map(function(x) {
@@ -54,9 +56,9 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     Array.prototype.forEach.call(document.querySelectorAll("[data-reg]"), function(el) {
       el.hidden = m !== "reg";
     });
-    $("go").textContent = m === "login" ? "Entrar" : "Criar conta";
+    $("go").textContent = m === "login" ? t("Entrar") : t("Criar conta");
     $("senha").autocomplete = m === "login" ? "current-password" : "new-password";
-    $("senha").placeholder = m === "login" ? "Sua senha" : "Crie uma senha";
+    $("senha").placeholder = m === "login" ? t("Sua senha") : t("Crie uma senha");
     regras();
   }
   $("tLogin").addEventListener("click", function() {
@@ -80,30 +82,31 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     ev.preventDefault();
     erro("");
     var email = $("email").value.trim(), senha = $("senha").value;
-    if (!email || !senha) return erro("Preencha o e-mail e a senha.");
+    if (!email || !senha) return erro(t("Preencha o e-mail e a senha."));
     var body = { email, password: senha };
     if (modo === "reg") {
       body.name = $("nome").value.trim();
       body.country = $("pais").value;
       body.kg = Number(String($("kg").value).replace(",", "."));
       body.consent = $("ok").checked;
-      if (!body.name) return erro("Escolha um nome para o ranking.");
+      if (!body.name) return erro(t("Escolha um nome para o ranking."));
       var c = checaSenha(senha);
-      if (!(c.r1 && c.r2 && c.r3)) return erro("A senha precisa seguir as tr\xEAs regras da lista.");
-      if (!(body.kg >= 30 && body.kg <= 250)) return erro("O peso deve estar entre 30 e 250 kg.");
-      if (!body.consent) return erro("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade.");
+      if (!(c.r1 && c.r2 && c.r3)) return erro(t("A senha precisa seguir as tr\xEAs regras da lista."));
+      if (!(body.kg >= 30 && body.kg <= 250)) return erro(t("O peso deve estar entre 30 e 250 kg."));
+      if (!body.consent) return erro(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
     }
     $("go").disabled = true;
-    $("go").textContent = "Aguarde\u2026";
+    $("go").textContent = t("Aguarde\u2026");
     fetch(API + (modo === "reg" ? "/api/register" : "/api/login"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function(r) {
       return r.json().catch(function() {
         return {};
       }).then(function(d) {
+        if (d && typeof d.erro === "string") d.erro = t(d.erro);
         return { ok: r.ok, d };
       });
     }).then(function(res) {
       if (!res.ok) {
-        erro(res.d.erro || "N\xE3o foi poss\xEDvel continuar. Tente de novo.");
+        erro(res.d.erro || t("N\xE3o foi poss\xEDvel continuar. Tente de novo."));
         return;
       }
       localStorage.setItem("rj.token", JSON.stringify(res.d.token));
@@ -111,10 +114,10 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
       localStorage.removeItem("rj.guest");
       location.replace("/");
     }).catch(function() {
-      erro("Sem conex\xE3o com o servidor. Confira a internet e tente de novo.");
+      erro(t("Sem conex\xE3o com o servidor. Confira a internet e tente de novo."));
     }).then(function() {
       $("go").disabled = false;
-      $("go").textContent = modo === "login" ? "Entrar" : "Criar conta";
+      $("go").textContent = modo === "login" ? t("Entrar") : t("Criar conta");
     });
   });
   $("semConta").addEventListener("click", function() {
@@ -131,12 +134,12 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     var b = $("copiarAviso");
     try {
       navigator.clipboard.writeText(link).then(function() {
-        b.textContent = "Link copiado!";
+        b.textContent = t("Link copiado!");
       }, function() {
-        prompt("Copie o link:", link);
+        prompt(t("Copie o link:"), link);
       });
     } catch (e) {
-      prompt("Copie o link:", link);
+      prompt(t("Copie o link:"), link);
     }
   });
   function mostrarCta() {
@@ -145,7 +148,7 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
   if (!inf.standalone) {
     if (inf.dentroDeApp) $("avisoApp").hidden = false;
     mostrarCta();
-    if (inf.desktop) $("ctaTxt").textContent = "Instale no computador ou use no celular com um c\xF3digo QR.";
+    if (inf.desktop) $("ctaTxt").textContent = t("Instale no computador ou use no celular com um c\xF3digo QR.");
   }
   $("btnApp").addEventListener("click", function() {
     instalarAgora(link).then(function(g) {
@@ -205,6 +208,7 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
       return r.json().catch(function() {
         return {};
       }).then(function(d) {
+        if (d && typeof d.erro === "string") d.erro = t(d.erro);
         return { ok: r.ok, d };
       });
     });
@@ -223,23 +227,23 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     var email = $("eEmail").value.trim(), msg = $("eMsg");
     msg.className = "";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      msg.textContent = "Digite um e-mail v\xE1lido.";
+      msg.textContent = t("Digite um e-mail v\xE1lido.");
       return;
     }
     $("eGo").disabled = true;
-    $("eGo").textContent = "Enviando\u2026";
+    $("eGo").textContent = t("Enviando\u2026");
     postar("/api/senha/esqueci", { email }).then(function(res) {
       if (!res.ok) {
-        msg.textContent = res.d.erro || "N\xE3o foi poss\xEDvel enviar agora.";
+        msg.textContent = res.d.erro || t("N\xE3o foi poss\xEDvel enviar agora.");
         return;
       }
       msg.className = "okmsg";
-      msg.textContent = "Pronto! Se existir uma conta com esse e-mail, o link chega em instantes. Confira tamb\xE9m o spam.";
+      msg.textContent = t("Pronto! Se existir uma conta com esse e-mail, o link chega em instantes. Confira tamb\xE9m o spam.");
     }).catch(function() {
-      msg.textContent = "Sem conex\xE3o. Confira a internet e tente de novo.";
+      msg.textContent = t("Sem conex\xE3o. Confira a internet e tente de novo.");
     }).then(function() {
       $("eGo").disabled = false;
-      $("eGo").textContent = "Enviar link";
+      $("eGo").textContent = t("Enviar link");
     });
   });
   function regrasNova() {
@@ -254,14 +258,14 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     ev.preventDefault();
     $("nMsg").textContent = "";
     if (!regrasNova()) {
-      $("nMsg").textContent = "A senha precisa seguir as tr\xEAs regras da lista.";
+      $("nMsg").textContent = t("A senha precisa seguir as tr\xEAs regras da lista.");
       return;
     }
     $("nGo").disabled = true;
-    $("nGo").textContent = "Salvando\u2026";
+    $("nGo").textContent = t("Salvando\u2026");
     postar("/api/senha/redefinir", { codigo: linkEmail && linkEmail.codigo, novaSenha: $("nSenha").value }).then(function(res) {
       if (!res.ok) {
-        $("nMsg").textContent = res.d.erro || "N\xE3o foi poss\xEDvel salvar agora.";
+        $("nMsg").textContent = res.d.erro || t("N\xE3o foi poss\xEDvel salvar agora.");
         return;
       }
       localStorage.setItem("rj.token", JSON.stringify(res.d.token));
@@ -269,10 +273,10 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
       localStorage.removeItem("rj.guest");
       location.replace("/");
     }).catch(function() {
-      $("nMsg").textContent = "Sem conex\xE3o. Confira a internet e tente de novo.";
+      $("nMsg").textContent = t("Sem conex\xE3o. Confira a internet e tente de novo.");
     }).then(function() {
       $("nGo").disabled = false;
-      $("nGo").textContent = "Salvar e entrar";
+      $("nGo").textContent = t("Salvar e entrar");
     });
   });
   if (linkEmail && linkEmail.tipo === "redefinir") {
@@ -283,7 +287,7 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     painel("conf");
     postar("/api/email/confirmar", { codigo: linkEmail.codigo }).then(function(res) {
       $("cMsg").className = res.ok ? "okmsg" : "";
-      $("cMsg").textContent = res.ok ? "\u2713 E-mail confirmado! Sua conta est\xE1 mais protegida." : res.d.erro || "N\xE3o foi poss\xEDvel confirmar agora.";
+      $("cMsg").textContent = res.ok ? t("\u2713 E-mail confirmado! Sua conta est\xE1 mais protegida.") : res.d.erro || t("N\xE3o foi poss\xEDvel confirmar agora.");
       if (res.ok) {
         try {
           var u = JSON.parse(localStorage.getItem("rj.user"));
@@ -295,10 +299,10 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
         }
       }
       $("cGo").hidden = false;
-      $("cGo").textContent = localStorage.getItem("rj.token") ? "Abrir o app" : "Entrar";
+      $("cGo").textContent = localStorage.getItem("rj.token") ? t("Abrir o app") : t("Entrar");
       if (!localStorage.getItem("rj.token")) $("cGo").href = "/entrar.html";
     }).catch(function() {
-      $("cMsg").textContent = "Sem conex\xE3o. Abra o link de novo quando estiver com internet.";
+      $("cMsg").textContent = t("Sem conex\xE3o. Abra o link de novo quando estiver com internet.");
     });
   }
 })();

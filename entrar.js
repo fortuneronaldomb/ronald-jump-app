@@ -1,5 +1,447 @@
 /* ARQUIVO GERADO por "npm run montar". Não edite aqui: edite os arquivos em src/. */
 (() => {
+  // src/en.json
+  var en_default = {
+    "Estados Unidos": "United States",
+    Col\u00F4mbia: "Colombia",
+    M\u00E9xico: "Mexico",
+    It\u00E1lia: "Italy",
+    Fran\u00E7a: "France",
+    "Reino Unido": "United Kingdom",
+    Jap\u00E3o: "Japan",
+    Mo\u00E7ambique: "Mozambique",
+    "1 min": "1 min",
+    "3 min": "3 min",
+    "5 min": "5 min",
+    "10 min": "10 min",
+    "50 kcal": "50 kcal",
+    "100 kcal": "100 kcal",
+    "Digite uma meta entre 10 e 5.000 saltos.": "Enter a goal between 10 and 5,000 jumps.",
+    "Meta definida: {0} saltos.": "Goal set: {0} jumps.",
+    "meta de {0} batida! \u{1F389}": "{0} goal reached! \u{1F389}",
+    "de {0} saltos hoje": "of {0} jumps today",
+    "Comece sua sequ\xEAncia hoje": "Start your streak today",
+    "{0} treinos, {1} saltos no total.": "{0} workouts, {1} jumps in total.",
+    "Seus treinos aparecem aqui depois do primeiro salto.": "Your workouts show up here after your first jump.",
+    "Carregando\u2026": "Loading\u2026",
+    "Ningu\xE9m no ranking ainda. Fa\xE7a um treino e seja o primeiro.": "Nobody on the leaderboard yet. Do a workout and be the first.",
+    "Sem conex\xE3o com o ranking. Confira a internet e abra a aba de novo.": "Can't reach the leaderboard. Check your internet and open this tab again.",
+    "\u{1F3C5} Pr\xEAmios conquistados: {0}": "\u{1F3C5} Rewards earned: {0}",
+    "Trocar foto": "Change photo",
+    "Escolher foto": "Choose photo",
+    "Escolha uma imagem.": "Choose an image.",
+    "N\xE3o foi poss\xEDvel salvar a foto.": "Couldn't save the photo.",
+    "Foto atualizada.": "Photo updated.",
+    "N\xE3o consegui usar essa foto. Tente outra.": "Couldn't use that photo. Try another one.",
+    "Foto removida.": "Photo removed.",
+    "N\xE3o foi poss\xEDvel remover agora.": "Couldn't remove it right now.",
+    "N\xE3o foi poss\xEDvel salvar agora.": "Couldn't save right now.",
+    "Carregando o detector de movimento\u2026": "Loading the motion detector\u2026",
+    "PODE COME\xC7AR": "GO!",
+    "FORA DA POSI\xC7\xC3O": "OUT OF POSITION",
+    "FORA DA \xC1REA \xB7 N\xC3O EST\xC1 CONTANDO": "OUT OF FRAME \xB7 NOT COUNTING",
+    "sem imagem": "no image",
+    "Continue pulando\u2026": "Keep jumping\u2026",
+    "Abrindo a c\xE2mera\u2026": "Opening the camera\u2026",
+    "Permita a c\xE2mera: no iPhone, abra Ajustes > Apps > Safari > C\xE2mera e escolha Permitir.": "Allow the camera: on iPhone, open Settings > Apps > Safari > Camera and choose Allow.",
+    "Permita o uso da c\xE2mera nas configura\xE7\xF5es do navegador e tente de novo.": "Allow camera access in your browser settings and try again.",
+    "A c\xE2mera n\xE3o mandou imagem. Feche outros apps que usam a c\xE2mera e tente de novo.": "The camera isn't sending video. Close other apps using the camera and try again.",
+    "N\xE3o consegui abrir a c\xE2mera neste aparelho.": "Couldn't open the camera on this device.",
+    "N\xE3o consegui carregar o detector. Verifique a internet e tente de novo.": "Couldn't load the detector. Check your internet and try again.",
+    "Reconectando a c\xE2mera\u2026": "Reconnecting the camera\u2026",
+    "A c\xE2mera parou de mandar imagem. Seu treino foi salvo at\xE9 aqui.": "The camera stopped sending video. Your workout was saved up to this point.",
+    "Fique de frente, com a cabe\xE7a e os ombros na tela": "Face the camera with your head and shoulders in view",
+    "Ajustando o detector para este celular\u2026": "Tuning the detector for this phone\u2026",
+    "N\xE3o consegui carregar o detector. Tente de novo.": "Couldn't load the detector. Try again.",
+    "Procurando voc\xEA\u2026 fique de frente para a c\xE2mera": "Looking for you\u2026 face the camera",
+    "Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura": "Step back until you're visible from head to waist",
+    "Chegue um pouco mais perto": "Come a little closer",
+    "Afaste s\xF3 um pouquinho": "Step back just a little",
+    "Fique no meio da tela, de frente para a c\xE2mera": "Stand in the middle of the screen, facing the camera",
+    "Pausado: n\xE3o estou te vendo. Volte para o enquadramento.": "Paused: I can't see you. Step back into the frame.",
+    "\u{1F525} {0} kcal queimadas": "\u{1F525} {0} kcal burned",
+    "Treino muito curto, nada foi salvo.": "Workout too short, nothing was saved.",
+    "Voc\xEA queimou {0} kcal": "You burned {0} kcal",
+    "Pr\xEAmios deste treino: ": "Rewards this workout: ",
+    "Ritmo est\xE1vel: {0}% \xB7 cad\xEAncia m\xE9dia: {1} saltos/min": "Steady rhythm: {0}% \xB7 average pace: {1} jumps/min",
+    "Ritmo est\xE1vel {0}% \xB7 {1} saltos/min": "Steady rhythm {0}% \xB7 {1} jumps/min",
+    "Treino salvo neste celular. Crie uma conta para entrar no ranking.": "Workout saved on this phone. Create an account to join the leaderboard.",
+    "Enviando\u2026": "Sending\u2026",
+    "Voc\xEA est\xE1 em {0}\xBA no ranking da semana.": "You're #{0} on this week's leaderboard.",
+    "Treino salvo na sua conta.": "Workout saved to your account.",
+    "Sem conex\xE3o: o treino ser\xE1 enviado quando a internet voltar.": "Offline: your workout will be sent when you're back online.",
+    "{0} saltos \xB7 {1}": "{0} jumps \xB7 {1}",
+    "Fiz {0} saltos em {1} no Ronald Jump e queimei {2} kcal. Venha saltar tamb\xE9m!": "I did {0} jumps in {1} on Ronald Jump and burned {2} kcal. Come jump with me!",
+    "Imagem salva. Poste nos seus Stories!": "Image saved. Post it to your Stories!",
+    "Texto copiado.": "Text copied.",
+    "Criar conta": "Create account",
+    "Preencha e-mail e senha.": "Enter your email and password.",
+    "Escolha um nome para o ranking.": "Choose a leaderboard name.",
+    "A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros.": "Your password needs at least 8 characters, with letters and numbers.",
+    "Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade.": "Confirm you're 18 or older and accept the Privacy Policy.",
+    "N\xE3o foi poss\xEDvel continuar.": "Couldn't continue.",
+    "Sem conex\xE3o. Tente de novo.": "No connection. Try again.",
+    "Senha alterada. Os outros aparelhos foram desconectados.": "Password changed. Your other devices were signed out.",
+    "N\xE3o foi poss\xEDvel alterar agora.": "Couldn't change it right now.",
+    "Voc\xEA saiu de todos os aparelhos.": "You signed out of all devices.",
+    "N\xE3o foi poss\xEDvel baixar seus dados agora.": "Couldn't download your data right now.",
+    "Sair da conta neste celular?": "Sign out on this phone?",
+    "Digite sua senha para confirmar.": "Enter your password to confirm.",
+    "Conta exclu\xEDda.": "Account deleted.",
+    "N\xE3o foi poss\xEDvel excluir agora.": "Couldn't delete it right now.",
+    "\u2713 E-mail confirmado": "\u2713 Email confirmed",
+    "E-mail n\xE3o confirmado": "Email not confirmed",
+    "Seu e-mail j\xE1 est\xE1 confirmado.": "Your email is already confirmed.",
+    "Link enviado. Confira sua caixa de entrada e o spam.": "Link sent. Check your inbox and spam folder.",
+    "N\xE3o foi poss\xEDvel enviar agora.": "Couldn't send right now.",
+    "Ainda n\xE3o encontramos sua compra. Confira se usou o mesmo e-mail.": "We haven't found your purchase yet. Make sure you used the same email.",
+    "Acesso liberado! Bom treino.": "Access unlocked! Enjoy your workout.",
+    "Servidor indispon\xEDvel agora. Tente de novo em instantes.": "Server unavailable right now. Try again in a moment.",
+    Come\u00E7ar: "Start",
+    Pr\u00F3ximo: "Next",
+    "\u2705 App instalado neste aparelho": "\u2705 App installed on this device",
+    "No computador ou no celular (com c\xF3digo QR)": "On your computer or phone (with a QR code)",
+    "\xCDcone na tela inicial, abre como app": "Home screen icon, opens like an app",
+    "Instale no computador ou escaneie o QR para usar no celular.": "Install on your computer or scan the QR code to use it on your phone.",
+    "Abre como app, sem digitar o endere\xE7o.": "Opens like an app, no need to type the address.",
+    "Instalando\u2026": "Installing\u2026",
+    "App instalado! Abra pelo \xEDcone.": "App installed! Open it from the icon.",
+    "Vers\xE3o ": "Version ",
+    "H\xE1 uma vers\xE3o nova ({0}). Voc\xEA continua logado.": "A new version is available ({0}). You'll stay signed in.",
+    "Sem internet: n\xE3o consegui verificar.": "No internet: couldn't check.",
+    "Verificando\u2026": "Checking\u2026",
+    "\u2705 Voc\xEA est\xE1 na \xFAltima vers\xE3o.": "\u2705 You're on the latest version.",
+    "Atualizar agora": "Update now",
+    "Verificar atualiza\xE7\xE3o": "Check for updates",
+    "Termine o treino antes de atualizar.": "Finish your workout before updating.",
+    "Atualizando\u2026": "Updating\u2026",
+    "Atualizado! Voc\xEA est\xE1 na vers\xE3o {0}.": "Updated! You're on version {0}.",
+    "A vers\xE3o nova ainda n\xE3o chegou neste aparelho. Feche o app por completo e abra de novo.": "The new version hasn't reached this device yet. Fully close the app and open it again.",
+    "Voc\xEA j\xE1 est\xE1 na \xFAltima vers\xE3o.": "You're already on the latest version.",
+    "KCAL QUEIMADAS": "KCAL BURNED",
+    "Salte tamb\xE9m: ": "Jump with me: ",
+    "Salte tamb\xE9m no Ronald Jump": "Jump with me on Ronald Jump",
+    "Sua senha": "Your password",
+    "Crie uma senha": "Create a password",
+    "Preencha o e-mail e a senha.": "Enter your email and password.",
+    "A senha precisa seguir as tr\xEAs regras da lista.": "Your password must meet the three rules in the list.",
+    "O peso deve estar entre 30 e 250 kg.": "Weight must be between 30 and 250 kg.",
+    "Aguarde\u2026": "Please wait\u2026",
+    "N\xE3o foi poss\xEDvel continuar. Tente de novo.": "Couldn't continue. Try again.",
+    "Sem conex\xE3o com o servidor. Confira a internet e tente de novo.": "Can't reach the server. Check your internet and try again.",
+    "Link copiado!": "Link copied!",
+    "Copie o link:": "Copy the link:",
+    "Instale no computador ou use no celular com um c\xF3digo QR.": "Install on your computer or use it on your phone with a QR code.",
+    "Digite um e-mail v\xE1lido.": "Enter a valid email.",
+    "Pronto! Se existir uma conta com esse e-mail, o link chega em instantes. Confira tamb\xE9m o spam.": "Done! If an account exists with that email, the link will arrive shortly. Check your spam folder too.",
+    "Sem conex\xE3o. Confira a internet e tente de novo.": "No connection. Check your internet and try again.",
+    "Enviar link": "Send link",
+    "Salvando\u2026": "Saving\u2026",
+    "Salvar e entrar": "Save and sign in",
+    "\u2713 E-mail confirmado! Sua conta est\xE1 mais protegida.": "\u2713 Email confirmed! Your account is now more secure.",
+    "N\xE3o foi poss\xEDvel confirmar agora.": "Couldn't confirm right now.",
+    "Abrir o app": "Open the app",
+    "Sem conex\xE3o. Abra o link de novo quando estiver com internet.": "No connection. Open the link again when you're online.",
+    "Abra no navegador": "Open in your browser",
+    "Toque em <b>\u22EF</b> (ou <b>\u22EE</b>) no canto da tela.": "Tap <b>\u22EF</b> (or <b>\u22EE</b>) in the corner of the screen.",
+    "Escolha <b>Abrir no Safari</b>.": "Choose <b>Open in Safari</b>.",
+    "Escolha <b>Abrir no Chrome</b> (ou <b>Abrir no navegador</b>).": "Choose <b>Open in Chrome</b> (or <b>Open in browser</b>).",
+    "L\xE1, toque em <b>Transformar em app</b> de novo.": "There, tap <b>Add to Home Screen</b> again.",
+    "Adicionar \xE0 tela inicial": "Add to Home Screen",
+    "Toque em Compartilhar": "Tap Share",
+    "Toque no bot\xE3o <b>Compartilhar</b> (o quadrado com uma seta para cima).": "Tap the <b>Share</b> button (the square with an arrow pointing up).",
+    "Role a lista e toque em <b>Adicionar \xE0 Tela de In\xEDcio</b>.": "Scroll down and tap <b>Add to Home Screen</b>.",
+    "Toque em <b>Adicionar</b>.": "Tap <b>Add</b>.",
+    "Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial.": "Open <b>Ronald Jump</b> from the icon on your home screen.",
+    "Toque no bot\xE3o <b>Compartilhar</b> (quadrado com uma seta) na barra de endere\xE7o, no alto da tela.": "Tap the <b>Share</b> button (square with an arrow) in the address bar at the top of the screen.",
+    "Escolha <b>Adicionar \xE0 Tela de In\xEDcio</b> e toque em <b>Adicionar</b>.": "Choose <b>Add to Home Screen</b> and tap <b>Add</b>.",
+    "Se essa op\xE7\xE3o n\xE3o aparecer neste navegador, abra o link no <b>Safari</b> (use <b>Copiar link</b>) e repita.": "If that option doesn't show up in this browser, open the link in <b>Safari</b> (use <b>Copy link</b>) and repeat.",
+    "Toque no menu \u2261": "Tap the \u2261 menu",
+    "Toque no menu \u22EE": "Tap the \u22EE menu",
+    "Toque no menu <b>\u2261</b>, no canto de baixo da tela.": "Tap the <b>\u2261</b> menu at the bottom of the screen.",
+    "Toque no menu <b>\u22EE</b> (tr\xEAs pontinhos), no canto de cima da tela.": "Tap the <b>\u22EE</b> menu (three dots) at the top of the screen.",
+    "Escolha <b>Adicionar p\xE1gina a</b> e depois <b>Tela inicial</b>.": "Choose <b>Add page to</b> and then <b>Home screen</b>.",
+    "Escolha <b>Adicionar \xE0 tela inicial</b> (ou <b>Instalar app</b>).": "Choose <b>Add to Home screen</b> (or <b>Install app</b>).",
+    "Confirme em <b>Adicionar</b>.": "Confirm with <b>Add</b>.",
+    "Na barra de endere\xE7o, clique no \xEDcone de <b>instalar</b> (um monitor com uma seta).": "In the address bar, click the <b>install</b> icon (a monitor with an arrow).",
+    "Ou abra o menu <b>\u22EF</b>, escolha <b>Aplicativos</b> e depois <b>Instalar este site como um aplicativo</b>.": "Or open the <b>\u22EF</b> menu, choose <b>Apps</b> and then <b>Install this site as an app</b>.",
+    "Ou abra o menu <b>\u22EE</b> e escolha <b>Instalar Ronald Jump</b>.": "Or open the <b>\u22EE</b> menu and choose <b>Install Ronald Jump</b>.",
+    "No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock</b>.": "In the <b>File</b> menu, choose <b>Add to Dock</b>.",
+    "Este navegador n\xE3o instala sites como app no computador. Use o <b>Chrome</b> ou o <b>Edge</b>, ou instale pelo celular (c\xF3digo ao lado).": "This browser can't install sites as apps on a computer. Use <b>Chrome</b> or <b>Edge</b>, or install it on your phone (code beside this).",
+    "Instalar no computador ou no celular": "Install on your computer or phone",
+    "Toque aqui": "Tap here",
+    "(toque na tela para fechar)": "(tap the screen to close)",
+    "Quer instalar tamb\xE9m no celular?": "Want it on your phone too?",
+    "Abra a c\xE2mera do celular e aponte para o c\xF3digo.": "Open your phone's camera and point it at the code.",
+    "Adicione o Ronald Jump \xE0 tela inicial": "Add Ronald Jump to your home screen",
+    "Aponte a c\xE2mera do celular para o c\xF3digo": "Point your phone's camera at the code",
+    "Abrir o menu Compartilhar": "Open the Share menu",
+    "Copiar link": "Copy link",
+    "p\xE3o de queijo": "cheese bread",
+    "D\xE1 para {0} {1} {2}!": "That's {1} {2}!",
+    "Medalha de Bronze": "Bronze Medal",
+    "Medalha de Prata": "Silver Medal",
+    "Medalha de Ouro": "Gold Medal",
+    Trof\u00E9u: "Trophy",
+    "Coroa de Lenda": "Legend Crown",
+    "+1 estrela": "+1 star",
+    "\u{1F504} Nova vers\xE3o dispon\xEDvel. Voc\xEA continua logado.": "\u{1F504} New version available. You'll stay signed in.",
+    "Adicione \xE0 tela inicial": "Add to your home screen",
+    "Salte. A c\xE2mera conta.": "Jump. The camera counts.",
+    "Apoie o celular em p\xE9 no ch\xE3o com a c\xE2mera frontal. Pode ficar de perto, a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, ou mais longe, com o corpo inteiro.": "Stand your phone upright on the floor with the front camera facing you. You can stay close, about 3 feet (1 m) away, with your head and shoulders in view, or farther back with your whole body in view.",
+    "Meta do treino": "Workout goal",
+    "Mostrar corda virtual": "Show virtual rope",
+    "Come\xE7ar treino": "Start workout",
+    "de 300 saltos hoje": "of 300 jumps today",
+    "saltos hoje": "jumps today",
+    "kcal hoje": "kcal today",
+    "dias seguidos": "day streak",
+    "\xDAltimos 7 dias": "Last 7 days",
+    Hist\u00F3rico: "History",
+    "Ranking mundial": "Global leaderboard",
+    Pa\u00EDses: "Countries",
+    "Quer aparecer no ranking?": "Want to be on the leaderboard?",
+    "Crie uma conta gr\xE1tis.": "Create a free account.",
+    "Remover foto": "Remove photo",
+    "Mostrar minha foto no ranking (outras pessoas poder\xE3o ver)": "Show my photo on the leaderboard (other people will see it)",
+    "Sair da conta": "Sign out",
+    "Confirme seu e-mail": "Confirm your email",
+    "Enviamos um link para": "We sent a link to",
+    "Reenviar link": "Resend link",
+    "Voc\xEA est\xE1 usando sem conta.": "You're using the app without an account.",
+    "Seus treinos ficam s\xF3 neste celular. Crie uma conta para entrar no ranking e guardar tudo na nuvem.": "Your workouts stay on this phone only. Create an account to join the leaderboard and back everything up to the cloud.",
+    "Entrar ou criar conta": "Sign in or create an account",
+    "Seu nome no ranking": "Your leaderboard name",
+    "Peso (kg), para estimar calorias": "Weight (kg), to estimate calories",
+    Pa\u00EDs: "Country",
+    "Meta di\xE1ria de saltos": "Daily jump goal",
+    "Sensibilidade da contagem": "Counting sensitivity",
+    "Alta (saltos pequenos)": "High (small jumps)",
+    "Baixa (evita contar sem pular)": "Low (avoids counting without jumping)",
+    "Som da corda a cada salto": "Rope sound on every jump",
+    "Som e vibra\xE7\xE3o (inclui as comemora\xE7\xF5es)": "Sound and vibration (includes celebrations)",
+    "Aparecer no ranking mundial": "Show me on the global leaderboard",
+    "Instalar o app": "Install the app",
+    "No iPhone: toque em Compartilhar e depois em Adicionar \xE0 Tela de In\xEDcio.": "On iPhone: tap Share, then Add to Home Screen.",
+    "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo n\xE3o \xE9 gravado nem enviado. Guardamos seu e-mail, nome, pa\xEDs, peso e os treinos.": "The camera is only used to detect your movements, right on your phone. Video is never recorded or uploaded. We store your email, name, country, weight and workouts.",
+    "Pol\xEDtica de Privacidade": "Privacy Policy",
+    "As calorias s\xE3o uma estimativa (10 METs \xD7 peso \xD7 tempo) e n\xE3o substituem orienta\xE7\xE3o profissional.": "Calories are an estimate (10 METs \xD7 weight \xD7 time) and are not a substitute for professional advice.",
+    "Seguran\xE7a e meus dados": "Security and my data",
+    "Senha atual": "Current password",
+    "Nova senha": "New password",
+    "Alterar senha": "Change password",
+    "Sair de todos os aparelhos": "Sign out of all devices",
+    "Baixar meus dados": "Download my data",
+    "Abrir a vers\xE3o est\xE1vel (sem conta)": "Open the stable version (no account)",
+    "Excluir minha conta": "Delete my account",
+    "Apaga sua conta, seus treinos e seu lugar no ranking. N\xE3o d\xE1 para desfazer.": "Deletes your account, your workouts and your leaderboard spot. This can't be undone.",
+    "Confirme sua senha": "Confirm your password",
+    "Excluir para sempre": "Delete forever",
+    "O app": "The app",
+    "Vers\xE3o 19": "Version 19",
+    "kcal queimadas": "kcal burned",
+    "Pausar / Finalizar": "Pause / Finish",
+    "Treino pausado": "Workout paused",
+    "Continuar treino": "Resume workout",
+    "Encerrar treino": "End workout",
+    "Posicione o celular": "Position your phone",
+    "cerca de 2 a 2,5 metros": "about 6 to 8 feet (2 to 2.5 m)",
+    "Apoie o celular": "Stand your phone",
+    "em p\xE9 no ch\xE3o": "upright on the floor",
+    ", encostado numa parede ou m\xF3vel, com a": ", leaning against a wall or furniture, with the",
+    "c\xE2mera da frente": "front camera",
+    "virada para voc\xEA.": "facing you.",
+    "D\xEA alguns passos para tr\xE1s (cerca de": "Take a few steps back (about",
+    "2 a 2,5 metros": "6 to 8 feet",
+    ") at\xE9 aparecer o": ") until your",
+    "corpo todo, da cabe\xE7a aos p\xE9s": "whole body, head to toe,",
+    "Encaixe o": "Fit your",
+    "corpo no contorno": "body inside the",
+    "tracejado (ele fica verde quando est\xE1 certo).": "dashed outline (it turns green when you're in place).",
+    "Use boa luz e deixe espa\xE7o livre para saltar.": "Use good lighting and leave room to jump.",
+    "Treino conclu\xEDdo": "Workout complete",
+    "\u{1F3AF} Meta batida!": "\u{1F3AF} Goal reached!",
+    "Treinar de novo": "Train again",
+    "Voltar ao in\xEDcio": "Back to home",
+    "Libere seu Ronald Jump": "Unlock Ronald Jump",
+    "Sua conta": "Your account",
+    "ainda n\xE3o tem o acesso liberado.": "doesn't have access yet.",
+    "Compre uma vez e use para sempre: contador de saltos pela c\xE2mera, metas, calorias e ranking mundial.": "Buy once and use it forever: camera jump counter, goals, calories and the global leaderboard.",
+    "Comprar agora": "Buy now",
+    "J\xE1 comprei, verificar de novo": "I already bought it, check again",
+    "Use na compra o": "At checkout, use the",
+    "mesmo e-mail": "same email",
+    "da sua conta. A libera\xE7\xE3o leva at\xE9 2 minutos depois do pagamento aprovado. Comprou com outro e-mail? Fale com a gente pelo contato do produtor na sua compra da Hotmart.": "as your account. Access is unlocked within 2 minutes after payment is approved. Bought with a different email? Contact us through the seller contact in your Hotmart purchase.",
+    "Sair desta conta": "Sign out of this account",
+    "Nome no ranking": "Leaderboard name",
+    "Tenho 18 anos ou mais e aceito a": "I'm 18 or older and I accept the",
+    "Pol\xEDtica de Privacidade e os Termos de Uso": "Privacy Policy and Terms of Use",
+    ", inclusive o uso do meu peso para calcular calorias.": ", including the use of my weight to calculate calories.",
+    "Problemas para entrar? Use a vers\xE3o est\xE1vel (sem conta)": "Trouble signing in? Use the stable version (no account)",
+    "Poucos minutos, alta intensidade. O Ronald Jump conta seus saltos, calcula as calorias e d\xE1 pr\xEAmios a cada 50.": "A few minutes, high intensity. Ronald Jump counts your jumps, calculates calories and gives you rewards every 50.",
+    "Apoie o celular em p\xE9 no ch\xE3o, com a c\xE2mera da frente para voc\xEA. D\xEA passos para tr\xE1s at\xE9 aparecer o": "Stand your phone upright on the floor with the front camera facing you. Step back until you see the",
+    "\u25B6 verde": "green \u25B6",
+    ", a c\xE2mera n\xE3o est\xE1 vendo voc\xEA direito.": ", the camera can't see you properly.",
+    "Suba no ranking": "Climb the leaderboard",
+    "Conquiste medalhas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: a c\xE2mera s\xF3 serve para contar os saltos.": "Earn medals, hit goals and compare yourself with the world. Your video never leaves your phone: the camera is only used to count jumps.",
+    "Conte seus saltos pela c\xE2mera, veja as calorias e entre no ranking.": "Count your jumps with the camera, see your calories and join the leaderboard.",
+    "Agora n\xE3o": "Not now",
+    "Logo Ronald Jump": "Ronald Jump logo",
+    "Outra meta de saltos (ex.: 750)": "Other jump goal (e.g. 750)",
+    "Outra meta de saltos": "Other jump goal",
+    "Saltos por dia nos \xFAltimos 7 dias": "Jumps per day over the last 7 days",
+    "Ex.: Ronald": "e.g. Ronald",
+    "Letras e n\xFAmeros, m\xEDnimo 8": "Letters and numbers, at least 8",
+    Navega\u00E7\u00E3o: "Navigation",
+    "Sair do treino": "Exit workout",
+    "Como posicionar o celular": "How to position your phone",
+    "Celular em p\xE9 no ch\xE3o, encostado na parede, e a pessoa a cerca de 1 metro": "Phone upright on the floor, against a wall, with the person about 3 feet (1 m) away",
+    "Como voc\xEA quer aparecer": "How you want to appear",
+    "M\xEDnimo de 8 caracteres": "At least 8 characters",
+    "Boas-vindas ao Ronald Jump": "Welcome to Ronald Jump",
+    "Entrar \u2014 Ronald Jump": "Sign in \u2014 Ronald Jump",
+    "Poucos minutos. Alta intensidade. Vida em movimento.": "A few minutes. High intensity. Life in motion.",
+    "Voc\xEA abriu o link dentro de outro app (Instagram, Facebook etc.). Para instalar o Ronald Jump, abra no": "You opened this link inside another app (Instagram, Facebook, etc.). To install Ronald Jump, open it in",
+    ": toque em": ": tap",
+    "e escolha": "and choose",
+    "Abrir no navegador": "Open in browser",
+    "Cadastros pausados.": "Sign-ups paused.",
+    "O servidor ainda est\xE1 sendo configurado para guardar as contas com seguran\xE7a. Tente de novo mais tarde.": "The server is still being set up to store accounts securely. Please try again later.",
+    "8 caracteres ou mais": "8 characters or more",
+    "letras e n\xFAmeros": "letters and numbers",
+    "sem sequ\xEAncias (1234, abcd) nem repeti\xE7\xF5es (aaaa)": "no sequences (1234, abcd) or repeats (aaaa)",
+    "Esqueci minha senha": "Forgot my password",
+    "Esqueci a senha": "Forgot password",
+    "Digite o e-mail da sua conta. Vamos enviar um link para voc\xEA criar uma senha nova (vale por 30 minutos).": "Enter your account email. We'll send you a link to create a new password (valid for 30 minutes).",
+    "Voltar para entrar": "Back to sign in",
+    "Crie uma senha nova para sua conta. Por seguran\xE7a, todos os aparelhos conectados v\xE3o sair da conta.": "Create a new password for your account. For security, all connected devices will be signed out.",
+    "Confirmar e-mail": "Confirm email",
+    "Confirmando\u2026": "Confirming\u2026",
+    "Usar sem conta": "Use without an account",
+    "Sem conta voc\xEA usa o app neste celular, mas n\xE3o entra no ranking.": "Without an account you can use the app on this phone, but you won't be on the leaderboard.",
+    "Vers\xE3o est\xE1vel (sem conta)": "Stable version (no account)",
+    Tempo: "Time",
+    Livre: "Free",
+    Saltos: "Jumps",
+    Calorias: "Calories",
+    "1.000": "1,000",
+    Brasil: "Brazil",
+    Portugal: "Portugal",
+    Argentina: "Argentina",
+    Uruguai: "Uruguay",
+    Paraguai: "Paraguay",
+    Chile: "Chile",
+    Espanha: "Spain",
+    Alemanha: "Germany",
+    Angola: "Angola",
+    Diamante: "Diamond",
+    Entrar: "Sign in",
+    Adicionar: "Add",
+    Atualizar: "Update",
+    Compartilhar: "Share",
+    Definir: "Set",
+    Entendi: "Got it",
+    Fechar: "Close",
+    Normal: "Normal",
+    Perfil: "Profile",
+    Pessoas: "People",
+    Privacidade: "Privacy",
+    Pular: "Skip",
+    Semana: "Week",
+    Sempre: "All time",
+    Senha: "Password",
+    Treinar: "Train",
+    saltos: "jumps",
+    "saltos/min": "jumps/min",
+    tempo: "time",
+    vermelho: "red",
+    ou: "or",
+    "A foto deve ter no m\xE1ximo 100 KB.": "Photos can be at most 100 KB.",
+    "A recupera\xE7\xE3o de senha ainda n\xE3o est\xE1 ativada. Fale com o suporte do Ronald Jump.": "Password recovery isn't enabled yet. Contact Ronald Jump support.",
+    "Arquivo de imagem inv\xE1lido.": "Invalid image file.",
+    "Cadastros temporariamente pausados: o servidor est\xE1 sendo configurado para guardar as contas com seguran\xE7a. Tente de novo mais tarde.": "Sign-ups are temporarily paused: the server is being set up to store accounts securely. Please try again later.",
+    "Conta n\xE3o encontrada.": "Account not found.",
+    "E-mail inv\xE1lido.": "Invalid email.",
+    "E-mail ou senha incorretos.": "Incorrect email or password.",
+    "Envie uma imagem JPEG.": "Please upload a JPEG image.",
+    "Este e-mail j\xE1 est\xE1 cadastrado. Entre com sua senha.": "This email is already registered. Sign in with your password.",
+    "Este link expirou ou j\xE1 foi usado. No app, v\xE1 em Perfil e pe\xE7a um novo.": "This link has expired or was already used. In the app, go to Profile and request a new one.",
+    'Este link expirou ou j\xE1 foi usado. Pe\xE7a um novo em "Esqueci minha senha".': 'This link has expired or was already used. Request a new one under "Forgot my password".',
+    "Fa\xE7a login para continuar.": "Sign in to continue.",
+    "J\xE1 enviamos h\xE1 pouco. Confira sua caixa de entrada e o spam.": "We just sent one. Check your inbox and spam folder.",
+    "Limite di\xE1rio atingido.": "Daily limit reached.",
+    "Muitas requisi\xE7\xF5es. Aguarde um instante.": "Too many requests. Please wait a moment.",
+    "Muitas tentativas. Aguarde alguns minutos.": "Too many attempts. Please wait a few minutes.",
+    "Muitas tentativas. Tente mais tarde.": "Too many attempts. Try again later.",
+    "Muitas tentativas.": "Too many attempts.",
+    "Muitas trocas de foto. Tente mais tarde.": "Too many photo changes. Try again later.",
+    "Muitos envios. Tente mais tarde.": "Too many uploads. Try again later.",
+    "Muitos pedidos. Tente de novo em uma hora.": "Too many requests. Try again in an hour.",
+    "N\xE3o autorizado.": "Not authorized.",
+    "O envio de e-mails ainda n\xE3o est\xE1 ativado.": "Email sending isn't enabled yet.",
+    "Resultado fora do limite.": "Result out of range.",
+    "Senha atual incorreta.": "Current password is incorrect.",
+    "Senha incorreta.": "Incorrect password.",
+    "Seu acesso ainda n\xE3o est\xE1 liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.": "Your access isn't unlocked yet. Buy Ronald Jump to save workouts and join the leaderboard.",
+    "\xC9 preciso aceitar a Pol\xEDtica de Privacidade para criar a conta.": "You need to accept the Privacy Policy to create an account.",
+    "A senha precisa ter de 8 a 128 caracteres.": "Your password needs 8 to 128 characters.",
+    "A senha precisa ter letras e n\xFAmeros.": "Your password needs letters and numbers.",
+    "Evite sequ\xEAncias (1234, abcd) e caracteres repetidos.": "Avoid sequences (1234, abcd) and repeated characters.",
+    "Escolha uma senha menos \xF3bvia (n\xE3o use e-mail, sequ\xEAncias ou senhas comuns).": "Choose a less obvious password (don't use your email, sequences or common passwords).",
+    "Informe um nome (at\xE9 20 letras).": "Enter a name (up to 20 letters).",
+    "Pa\xEDs inv\xE1lido.": "Invalid country.",
+    "Peso deve estar entre 30 e 250 kg.": "Weight must be between 30 and 250 kg.",
+    ". Ele protege sua conta e permite recuperar a senha.": ". It protects your account and lets you recover your password.",
+    "E-mail": "Email"
+  };
+
+  // src/i18n.js
+  var CHAVE = "rj.lang";
+  function escolher() {
+    try {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q === "en" || q === "pt") localStorage.setItem(CHAVE, q);
+    } catch {
+    }
+    let salvo = "";
+    try {
+      salvo = localStorage.getItem(CHAVE) || "";
+    } catch {
+    }
+    if (salvo === "en" || salvo === "pt") return salvo;
+    const l = navigator.languages && navigator.languages[0] || navigator.language || "pt";
+    return /^pt\b/i.test(l) ? "pt" : "en";
+  }
+  var LANG = escolher();
+  var DIC = LANG === "en" ? en_default : null;
+  var t = (s) => DIC && typeof s === "string" && DIC[s] || s;
+  function traduzirPagina(raiz = document) {
+    try {
+      document.documentElement.lang = LANG === "en" ? "en" : "pt-BR";
+    } catch {
+    }
+    if (!DIC) return;
+    if (raiz === document && document.title) document.title = t(document.title);
+    const andar = document.createTreeWalker(raiz.body || raiz, NodeFilter.SHOW_TEXT);
+    const nos = [];
+    while (andar.nextNode()) nos.push(andar.currentNode);
+    for (const n of nos) {
+      const p = n.parentNode && n.parentNode.nodeName;
+      if (p === "SCRIPT" || p === "STYLE") continue;
+      const txt = n.nodeValue, limpo = txt.trim();
+      if (!limpo || !DIC[limpo]) continue;
+      n.nodeValue = txt.replace(limpo, DIC[limpo]);
+    }
+    for (const el of (raiz.body || raiz).querySelectorAll("[placeholder],[aria-label],[alt],[title]")) {
+      for (const a of ["placeholder", "aria-label", "alt", "title"]) {
+        const v = el.getAttribute(a);
+        if (v && DIC[v.trim()]) el.setAttribute(a, DIC[v.trim()]);
+      }
+    }
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc && DIC[desc.content]) desc.content = DIC[desc.content];
+  }
+
   // node_modules/qrcode-generator/dist/qrcode.mjs
   var qrcode = function(typeNumber, errorCorrectionLevel) {
     const PAD0 = 236;
@@ -1649,42 +2091,42 @@
     if (inf.standalone) return null;
     if (inf.dentroDeApp) return {
       tipo: "guia",
-      titulo: "Abra no navegador",
+      titulo: t("Abra no navegador"),
       copiar: true,
       qr: false,
-      passos: ["Toque em <b>\u22EF</b> (ou <b>\u22EE</b>) no canto da tela.", inf.ios ? "Escolha <b>Abrir no Safari</b>." : "Escolha <b>Abrir no Chrome</b> (ou <b>Abrir no navegador</b>).", "L\xE1, toque em <b>Transformar em app</b> de novo."]
+      passos: [t("Toque em <b>\u22EF</b> (ou <b>\u22EE</b>) no canto da tela."), inf.ios ? t("Escolha <b>Abrir no Safari</b>.") : t("Escolha <b>Abrir no Chrome</b> (ou <b>Abrir no navegador</b>)."), t("L\xE1, toque em <b>Transformar em app</b> de novo.")]
     };
-    if (pronto) return { tipo: "nativo", titulo: "Instalando\u2026", passos: [], copiar: false, qr: inf.desktop };
+    if (pronto) return { tipo: "nativo", titulo: t("Instalando\u2026"), passos: [], copiar: false, qr: inf.desktop };
     if (inf.ios && inf.safari) return {
       tipo: "guia",
-      titulo: "Adicionar \xE0 tela inicial",
+      titulo: t("Adicionar \xE0 tela inicial"),
       abrirCompartilhar: true,
       seta: inf.ipad ? "cima-direita" : "baixo",
-      legenda: "Toque em Compartilhar",
+      legenda: t("Toque em Compartilhar"),
       copiar: false,
       qr: false,
-      passos: ["Toque no bot\xE3o <b>Compartilhar</b> (o quadrado com uma seta para cima).", "Role a lista e toque em <b>Adicionar \xE0 Tela de In\xEDcio</b>.", "Toque em <b>Adicionar</b>.", "Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial."]
+      passos: [t("Toque no bot\xE3o <b>Compartilhar</b> (o quadrado com uma seta para cima)."), t("Role a lista e toque em <b>Adicionar \xE0 Tela de In\xEDcio</b>."), t("Toque em <b>Adicionar</b>."), t("Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial.")]
     };
     if (inf.ios) return {
       tipo: "guia",
-      titulo: "Adicionar \xE0 tela inicial",
+      titulo: t("Adicionar \xE0 tela inicial"),
       seta: "cima-direita",
-      legenda: "Toque em Compartilhar",
+      legenda: t("Toque em Compartilhar"),
       copiar: true,
       qr: false,
-      passos: ["Toque no bot\xE3o <b>Compartilhar</b> (quadrado com uma seta) na barra de endere\xE7o, no alto da tela.", "Escolha <b>Adicionar \xE0 Tela de In\xEDcio</b> e toque em <b>Adicionar</b>.", "Se essa op\xE7\xE3o n\xE3o aparecer neste navegador, abra o link no <b>Safari</b> (use <b>Copiar link</b>) e repita.", "Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial."]
+      passos: [t("Toque no bot\xE3o <b>Compartilhar</b> (quadrado com uma seta) na barra de endere\xE7o, no alto da tela."), t("Escolha <b>Adicionar \xE0 Tela de In\xEDcio</b> e toque em <b>Adicionar</b>."), t("Se essa op\xE7\xE3o n\xE3o aparecer neste navegador, abra o link no <b>Safari</b> (use <b>Copiar link</b>) e repita."), t("Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial.")]
     };
     if (inf.android) return {
       tipo: "guia",
-      titulo: "Adicionar \xE0 tela inicial",
+      titulo: t("Adicionar \xE0 tela inicial"),
       seta: inf.samsung ? "baixo-direita" : "cima-direita",
-      legenda: inf.samsung ? "Toque no menu \u2261" : "Toque no menu \u22EE",
+      legenda: inf.samsung ? t("Toque no menu \u2261") : t("Toque no menu \u22EE"),
       copiar: false,
       qr: false,
-      passos: [inf.samsung ? "Toque no menu <b>\u2261</b>, no canto de baixo da tela." : "Toque no menu <b>\u22EE</b> (tr\xEAs pontinhos), no canto de cima da tela.", inf.samsung ? "Escolha <b>Adicionar p\xE1gina a</b> e depois <b>Tela inicial</b>." : "Escolha <b>Adicionar \xE0 tela inicial</b> (ou <b>Instalar app</b>).", "Confirme em <b>Adicionar</b>.", "Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial."]
+      passos: [inf.samsung ? t("Toque no menu <b>\u2261</b>, no canto de baixo da tela.") : t("Toque no menu <b>\u22EE</b> (tr\xEAs pontinhos), no canto de cima da tela."), inf.samsung ? t("Escolha <b>Adicionar p\xE1gina a</b> e depois <b>Tela inicial</b>.") : t("Escolha <b>Adicionar \xE0 tela inicial</b> (ou <b>Instalar app</b>)."), t("Confirme em <b>Adicionar</b>."), t("Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial.")]
     };
-    const passos = inf.chrome || inf.edge ? ["Na barra de endere\xE7o, clique no \xEDcone de <b>instalar</b> (um monitor com uma seta).", inf.edge ? "Ou abra o menu <b>\u22EF</b>, escolha <b>Aplicativos</b> e depois <b>Instalar este site como um aplicativo</b>." : "Ou abra o menu <b>\u22EE</b> e escolha <b>Instalar Ronald Jump</b>."] : inf.safari ? ["No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock</b>."] : ["Este navegador n\xE3o instala sites como app no computador. Use o <b>Chrome</b> ou o <b>Edge</b>, ou instale pelo celular (c\xF3digo ao lado)."];
-    return { tipo: "guia", titulo: "Instalar no computador ou no celular", passos, copiar: true, qr: true };
+    const passos = inf.chrome || inf.edge ? [t("Na barra de endere\xE7o, clique no \xEDcone de <b>instalar</b> (um monitor com uma seta)."), inf.edge ? t("Ou abra o menu <b>\u22EF</b>, escolha <b>Aplicativos</b> e depois <b>Instalar este site como um aplicativo</b>.") : t("Ou abra o menu <b>\u22EE</b> e escolha <b>Instalar Ronald Jump</b>.")] : inf.safari ? [t("No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock</b>.")] : [t("Este navegador n\xE3o instala sites como app no computador. Use o <b>Chrome</b> ou o <b>Edge</b>, ou instale pelo celular (c\xF3digo ao lado).")];
+    return { tipo: "guia", titulo: t("Instalar no computador ou no celular"), passos, copiar: true, qr: true };
   }
   function qrSvg(texto) {
     const q = qrcode_default(0, "M");
@@ -1693,8 +2135,8 @@
     const n = q.getModuleCount(), m = 4;
     let d = "";
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
-    const t = n + 2 * m;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="C\xF3digo QR para abrir o Ronald Jump no celular"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+    const t2 = n + 2 * m;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t2} ${t2}" shape-rendering="crispEdges" role="img" aria-label="C\xF3digo QR para abrir o Ronald Jump no celular"><rect width="${t2}" height="${t2}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
   }
   var promptEvt = null;
   if (typeof window !== "undefined") {
@@ -1724,9 +2166,9 @@
     const cima = pos.startsWith("cima"), dir = pos.endsWith("direita");
     const caixa = document.createElement("div");
     caixa.style.cssText = `position:absolute;${cima ? "top:108px" : "bottom:128px"};${dir ? "right:16px" : "left:50%;transform:translateX(-50%)"};max-width:78vw;background:#e8c231;color:#0a0a0a;font:700 18px/1.25 system-ui,sans-serif;padding:12px 16px;border-radius:14px;text-align:center;box-shadow:0 8px 28px #000a`;
-    caixa.textContent = legenda || "Toque aqui";
+    caixa.textContent = legenda || t2("Toque aqui");
     const peq = document.createElement("div");
-    peq.textContent = "(toque na tela para fechar)";
+    peq.textContent = t2("(toque na tela para fechar)");
     peq.style.cssText = "font:400 13px system-ui,sans-serif;margin-top:4px;opacity:.75";
     caixa.appendChild(peq);
     o.appendChild(caixa);
@@ -1741,9 +2183,9 @@
     }
     const sumir = () => {
       o.remove();
-      clearTimeout(t);
+      clearTimeout(t2);
     };
-    const t = setTimeout(sumir, 9e3);
+    const t2 = setTimeout(sumir, 9e3);
     o.addEventListener("click", sumir);
   }
   async function instalarAgora(link) {
@@ -1756,11 +2198,11 @@
       } catch {
       }
       promptEvt = null;
-      return guia.qr ? { ...guia, titulo: "Quer instalar tamb\xE9m no celular?", passos: ["Abra a c\xE2mera do celular e aponte para o c\xF3digo."], copiar: true } : { ...guia, feito: true };
+      return guia.qr ? { ...guia, titulo: t("Quer instalar tamb\xE9m no celular?"), passos: [t("Abra a c\xE2mera do celular e aponte para o c\xF3digo.")], copiar: true } : { ...guia, feito: true };
     }
     if (guia.abrirCompartilhar && navigator.share) {
       try {
-        navigator.share({ title: "Ronald Jump", text: "Adicione o Ronald Jump \xE0 tela inicial", url: link }).catch(() => {
+        navigator.share({ title: "Ronald Jump", text: t("Adicione o Ronald Jump \xE0 tela inicial"), url: link }).catch(() => {
         });
       } catch {
       }
@@ -1786,7 +2228,7 @@
       w.className = "ig-qr";
       w.innerHTML = qrSvg(link);
       const s = document.createElement("small");
-      s.textContent = "Aponte a c\xE2mera do celular para o c\xF3digo";
+      s.textContent = t("Aponte a c\xE2mera do celular para o c\xF3digo");
       w.appendChild(s);
       el.appendChild(w);
     }
@@ -1794,10 +2236,10 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "ig-copiar";
-      b.textContent = "Abrir o menu Compartilhar";
+      b.textContent = t("Abrir o menu Compartilhar");
       b.onclick = () => {
         try {
-          navigator.share({ title: "Ronald Jump", text: "Adicione o Ronald Jump \xE0 tela inicial", url: link }).catch(() => {
+          navigator.share({ title: "Ronald Jump", text: t("Adicione o Ronald Jump \xE0 tela inicial"), url: link }).catch(() => {
           });
         } catch {
         }
@@ -1808,15 +2250,15 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "ig-copiar";
-      b.textContent = "Copiar link";
+      b.textContent = t("Copiar link");
       b.onclick = () => {
         const ok = () => {
-          b.textContent = "Link copiado!";
+          b.textContent = t("Link copiado!");
         };
         try {
-          navigator.clipboard.writeText(link).then(ok, () => prompt("Copie o link:", link));
+          navigator.clipboard.writeText(link).then(ok, () => prompt(t("Copie o link:"), link));
         } catch {
-          prompt("Copie o link:", link);
+          prompt(t("Copie o link:"), link);
         }
       };
       el.appendChild(b);
@@ -1824,13 +2266,14 @@
   }
 
   // src/entrar.js
+  traduzirPagina();
   (function() {
     var $ = function(id) {
       return document.getElementById(id);
     };
     var API = window.RJ_API_BASE || "";
     var modo = "login";
-    var PAISES = { BR: "Brasil", PT: "Portugal", US: "Estados Unidos", AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: "Col\xF4mbia", MX: "M\xE9xico", ES: "Espanha", IT: "It\xE1lia", FR: "Fran\xE7a", DE: "Alemanha", GB: "Reino Unido", JP: "Jap\xE3o", AO: "Angola", MZ: "Mo\xE7ambique" };
+    var PAISES = { BR: "Brasil", PT: "Portugal", US: t("Estados Unidos"), AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: t("Col\xF4mbia"), MX: t("M\xE9xico"), ES: "Espanha", IT: t("It\xE1lia"), FR: t("Fran\xE7a"), DE: "Alemanha", GB: t("Reino Unido"), JP: t("Jap\xE3o"), AO: "Angola", MZ: t("Mo\xE7ambique") };
     function flag(c) {
       try {
         return String.fromCodePoint.apply(null, c.split("").map(function(x) {
@@ -1865,8 +2308,8 @@
       o.textContent = flag(c) + " " + PAISES[c];
       sel.appendChild(o);
     });
-    function erro(t) {
-      $("erro").textContent = t || "";
+    function erro(t2) {
+      $("erro").textContent = t2 || "";
     }
     function setModo(m) {
       modo = m;
@@ -1878,9 +2321,9 @@
       Array.prototype.forEach.call(document.querySelectorAll("[data-reg]"), function(el) {
         el.hidden = m !== "reg";
       });
-      $("go").textContent = m === "login" ? "Entrar" : "Criar conta";
+      $("go").textContent = m === "login" ? t("Entrar") : t("Criar conta");
       $("senha").autocomplete = m === "login" ? "current-password" : "new-password";
-      $("senha").placeholder = m === "login" ? "Sua senha" : "Crie uma senha";
+      $("senha").placeholder = m === "login" ? t("Sua senha") : t("Crie uma senha");
       regras();
     }
     $("tLogin").addEventListener("click", function() {
@@ -1904,30 +2347,31 @@
       ev.preventDefault();
       erro("");
       var email = $("email").value.trim(), senha = $("senha").value;
-      if (!email || !senha) return erro("Preencha o e-mail e a senha.");
+      if (!email || !senha) return erro(t("Preencha o e-mail e a senha."));
       var body = { email, password: senha };
       if (modo === "reg") {
         body.name = $("nome").value.trim();
         body.country = $("pais").value;
         body.kg = Number(String($("kg").value).replace(",", "."));
         body.consent = $("ok").checked;
-        if (!body.name) return erro("Escolha um nome para o ranking.");
+        if (!body.name) return erro(t("Escolha um nome para o ranking."));
         var c = checaSenha(senha);
-        if (!(c.r1 && c.r2 && c.r3)) return erro("A senha precisa seguir as tr\xEAs regras da lista.");
-        if (!(body.kg >= 30 && body.kg <= 250)) return erro("O peso deve estar entre 30 e 250 kg.");
-        if (!body.consent) return erro("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade.");
+        if (!(c.r1 && c.r2 && c.r3)) return erro(t("A senha precisa seguir as tr\xEAs regras da lista."));
+        if (!(body.kg >= 30 && body.kg <= 250)) return erro(t("O peso deve estar entre 30 e 250 kg."));
+        if (!body.consent) return erro(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
       }
       $("go").disabled = true;
-      $("go").textContent = "Aguarde\u2026";
+      $("go").textContent = t("Aguarde\u2026");
       fetch(API + (modo === "reg" ? "/api/register" : "/api/login"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function(r) {
         return r.json().catch(function() {
           return {};
         }).then(function(d) {
+          if (d && typeof d.erro === "string") d.erro = t(d.erro);
           return { ok: r.ok, d };
         });
       }).then(function(res) {
         if (!res.ok) {
-          erro(res.d.erro || "N\xE3o foi poss\xEDvel continuar. Tente de novo.");
+          erro(res.d.erro || t("N\xE3o foi poss\xEDvel continuar. Tente de novo."));
           return;
         }
         localStorage.setItem("rj.token", JSON.stringify(res.d.token));
@@ -1935,10 +2379,10 @@
         localStorage.removeItem("rj.guest");
         location.replace("/");
       }).catch(function() {
-        erro("Sem conex\xE3o com o servidor. Confira a internet e tente de novo.");
+        erro(t("Sem conex\xE3o com o servidor. Confira a internet e tente de novo."));
       }).then(function() {
         $("go").disabled = false;
-        $("go").textContent = modo === "login" ? "Entrar" : "Criar conta";
+        $("go").textContent = modo === "login" ? t("Entrar") : t("Criar conta");
       });
     });
     $("semConta").addEventListener("click", function() {
@@ -1955,12 +2399,12 @@
       var b = $("copiarAviso");
       try {
         navigator.clipboard.writeText(link).then(function() {
-          b.textContent = "Link copiado!";
+          b.textContent = t("Link copiado!");
         }, function() {
-          prompt("Copie o link:", link);
+          prompt(t("Copie o link:"), link);
         });
       } catch (e) {
-        prompt("Copie o link:", link);
+        prompt(t("Copie o link:"), link);
       }
     });
     function mostrarCta() {
@@ -1969,7 +2413,7 @@
     if (!inf.standalone) {
       if (inf.dentroDeApp) $("avisoApp").hidden = false;
       mostrarCta();
-      if (inf.desktop) $("ctaTxt").textContent = "Instale no computador ou use no celular com um c\xF3digo QR.";
+      if (inf.desktop) $("ctaTxt").textContent = t("Instale no computador ou use no celular com um c\xF3digo QR.");
     }
     $("btnApp").addEventListener("click", function() {
       instalarAgora(link).then(function(g) {
@@ -2029,6 +2473,7 @@
         return r.json().catch(function() {
           return {};
         }).then(function(d) {
+          if (d && typeof d.erro === "string") d.erro = t(d.erro);
           return { ok: r.ok, d };
         });
       });
@@ -2047,23 +2492,23 @@
       var email = $("eEmail").value.trim(), msg = $("eMsg");
       msg.className = "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-        msg.textContent = "Digite um e-mail v\xE1lido.";
+        msg.textContent = t("Digite um e-mail v\xE1lido.");
         return;
       }
       $("eGo").disabled = true;
-      $("eGo").textContent = "Enviando\u2026";
+      $("eGo").textContent = t("Enviando\u2026");
       postar("/api/senha/esqueci", { email }).then(function(res) {
         if (!res.ok) {
-          msg.textContent = res.d.erro || "N\xE3o foi poss\xEDvel enviar agora.";
+          msg.textContent = res.d.erro || t("N\xE3o foi poss\xEDvel enviar agora.");
           return;
         }
         msg.className = "okmsg";
-        msg.textContent = "Pronto! Se existir uma conta com esse e-mail, o link chega em instantes. Confira tamb\xE9m o spam.";
+        msg.textContent = t("Pronto! Se existir uma conta com esse e-mail, o link chega em instantes. Confira tamb\xE9m o spam.");
       }).catch(function() {
-        msg.textContent = "Sem conex\xE3o. Confira a internet e tente de novo.";
+        msg.textContent = t("Sem conex\xE3o. Confira a internet e tente de novo.");
       }).then(function() {
         $("eGo").disabled = false;
-        $("eGo").textContent = "Enviar link";
+        $("eGo").textContent = t("Enviar link");
       });
     });
     function regrasNova() {
@@ -2078,14 +2523,14 @@
       ev.preventDefault();
       $("nMsg").textContent = "";
       if (!regrasNova()) {
-        $("nMsg").textContent = "A senha precisa seguir as tr\xEAs regras da lista.";
+        $("nMsg").textContent = t("A senha precisa seguir as tr\xEAs regras da lista.");
         return;
       }
       $("nGo").disabled = true;
-      $("nGo").textContent = "Salvando\u2026";
+      $("nGo").textContent = t("Salvando\u2026");
       postar("/api/senha/redefinir", { codigo: linkEmail && linkEmail.codigo, novaSenha: $("nSenha").value }).then(function(res) {
         if (!res.ok) {
-          $("nMsg").textContent = res.d.erro || "N\xE3o foi poss\xEDvel salvar agora.";
+          $("nMsg").textContent = res.d.erro || t("N\xE3o foi poss\xEDvel salvar agora.");
           return;
         }
         localStorage.setItem("rj.token", JSON.stringify(res.d.token));
@@ -2093,10 +2538,10 @@
         localStorage.removeItem("rj.guest");
         location.replace("/");
       }).catch(function() {
-        $("nMsg").textContent = "Sem conex\xE3o. Confira a internet e tente de novo.";
+        $("nMsg").textContent = t("Sem conex\xE3o. Confira a internet e tente de novo.");
       }).then(function() {
         $("nGo").disabled = false;
-        $("nGo").textContent = "Salvar e entrar";
+        $("nGo").textContent = t("Salvar e entrar");
       });
     });
     if (linkEmail && linkEmail.tipo === "redefinir") {
@@ -2107,7 +2552,7 @@
       painel("conf");
       postar("/api/email/confirmar", { codigo: linkEmail.codigo }).then(function(res) {
         $("cMsg").className = res.ok ? "okmsg" : "";
-        $("cMsg").textContent = res.ok ? "\u2713 E-mail confirmado! Sua conta est\xE1 mais protegida." : res.d.erro || "N\xE3o foi poss\xEDvel confirmar agora.";
+        $("cMsg").textContent = res.ok ? t("\u2713 E-mail confirmado! Sua conta est\xE1 mais protegida.") : res.d.erro || t("N\xE3o foi poss\xEDvel confirmar agora.");
         if (res.ok) {
           try {
             var u = JSON.parse(localStorage.getItem("rj.user"));
@@ -2119,10 +2564,10 @@
           }
         }
         $("cGo").hidden = false;
-        $("cGo").textContent = localStorage.getItem("rj.token") ? "Abrir o app" : "Entrar";
+        $("cGo").textContent = localStorage.getItem("rj.token") ? t("Abrir o app") : t("Entrar");
         if (!localStorage.getItem("rj.token")) $("cGo").href = "/entrar.html";
       }).catch(function() {
-        $("cMsg").textContent = "Sem conex\xE3o. Abra o link de novo quando estiver com internet.";
+        $("cMsg").textContent = t("Sem conex\xE3o. Abra o link de novo quando estiver com internet.");
       });
     }
   })();

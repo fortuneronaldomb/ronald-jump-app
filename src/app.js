@@ -1,3 +1,6 @@
+import { t, tt, LANG, LOCALE, mudarIdioma, traduzirPagina } from "./i18n.js";
+traduzirPagina();
+{ const sel = document.getElementById("pLang"); if (sel) { sel.value = LANG; sel.onchange = () => mudarIdioma(sel.value); } }
 import { JumpCounter, kcal, comida, premio, ritmoDe } from "./jump-counter.js";
 import { nivelCorda, visivelCorda } from "./rope-shape.js";
 import { gerarCartao } from "./cartao.js";
@@ -11,7 +14,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 23;
+var VERSAO = 24;
 var MEU_BUILD = (() => {
   try {
     return new URL(import.meta.url).searchParams.get("v") || "";
@@ -55,11 +58,11 @@ var store = {
     }
   }
 };
-var PAISES = { BR: "Brasil", PT: "Portugal", US: "Estados Unidos", AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: "Col\xF4mbia", MX: "M\xE9xico", ES: "Espanha", IT: "It\xE1lia", FR: "Fran\xE7a", DE: "Alemanha", GB: "Reino Unido", JP: "Jap\xE3o", AO: "Angola", MZ: "Mo\xE7ambique" };
+var PAISES = { BR: "Brasil", PT: "Portugal", US: t("Estados Unidos"), AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: t("Col\xF4mbia"), MX: t("M\xE9xico"), ES: "Espanha", IT: t("It\xE1lia"), FR: t("Fran\xE7a"), DE: "Alemanha", GB: t("Reino Unido"), JP: t("Jap\xE3o"), AO: "Angola", MZ: t("Mo\xE7ambique") };
 var flag = (c) => c && c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map((x) => 127397 + x.charCodeAt(0))) : "";
 var pad = (n) => String(n).padStart(2, "0");
 var mmss = (s) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
-var num = (n, d = 0) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+var num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 var dayKey = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
@@ -79,6 +82,7 @@ async function api(path, opts = {}) {
     d = await r.json();
   } catch {
   }
+  if (d && typeof d.erro === "string") d.erro = t(d.erro);
   if (r.status === 401 && token && !/^\/api\/(login|register|account)/.test(path)) {
     sairLocal();
   }
@@ -116,9 +120,9 @@ function show(id) {
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
 var GRUPOS = [
-  ["Tempo", [["free", "Livre"], ["t60", "1 min"], ["t180", "3 min"], ["t300", "5 min"], ["t600", "10 min"]]],
+  ["Tempo", [["free", "Livre"], ["t60", t("1 min")], ["t180", t("3 min")], ["t300", t("5 min")], ["t600", t("10 min")]]],
   ["Saltos", [["j100", "100"], ["j200", "200"], ["j300", "300"], ["j500", "500"], ["j1000", "1.000"]]],
-  ["Calorias", [["k50", "50 kcal"], ["k100", "100 kcal"]]]
+  ["Calorias", [["k50", t("50 kcal")], ["k100", t("100 kcal")]]]
 ];
 function renderGoals() {
   const box = $("goals");
@@ -130,7 +134,7 @@ function renderGoals() {
     g.className = "grp";
     const l = document.createElement("span");
     l.className = "glabel";
-    l.textContent = nome;
+    l.textContent = t(nome);
     g.appendChild(l);
     const row = document.createElement("div");
     row.className = "chips";
@@ -138,7 +142,7 @@ function renderGoals() {
       const b = document.createElement("button");
       b.className = "chip";
       b.type = "button";
-      b.textContent = label;
+      b.textContent = t(label);
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", String(profile.goal === id));
       b.onclick = () => {
@@ -154,12 +158,12 @@ function renderGoals() {
 }
 $("metaJok").addEventListener("click", () => {
   const n = Math.floor(+String($("metaJ").value).replace(",", "."));
-  if (!(n >= 10 && n <= 5e3)) return toast("Digite uma meta entre 10 e 5.000 saltos.");
+  if (!(n >= 10 && n <= 5e3)) return toast(t("Digite uma meta entre 10 e 5.000 saltos."));
   profile.goal = "j" + n;
   saveProfile();
   $("metaJ").value = "";
   renderGoals();
-  toast(`Meta definida: ${num(n)} saltos.`);
+  toast(tt`Meta definida: ${num(n)} saltos.`);
 });
 var goalOf = (id) => id[0] === "t" ? { type: "time", v: +id.slice(1) } : id[0] === "k" ? { type: "kcal", v: +id.slice(1) } : id[0] === "j" ? { type: "jumps", v: +id.slice(1) } : { type: "free", v: 0 };
 function renderHome() {
@@ -192,20 +196,20 @@ function renderHome() {
   $("anelProg").style.strokeDashoffset = String(314 * (1 - pct));
   $("anel").classList.toggle("ok", pct >= 1);
   $("anelN").textContent = num(tj);
-  $("anelM").textContent = pct >= 1 ? `meta de ${num(meta)} batida! \u{1F389}` : `de ${num(meta)} saltos hoje`;
-  $("chama").textContent = streak ? `\u{1F525} ${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}` : "Comece sua sequ\xEAncia hoje";
+  $("anelM").textContent = pct >= 1 ? tt`meta de ${num(meta)} batida! \u{1F389}` : tt`de ${num(meta)} saltos hoje`;
+  $("chama").textContent = streak ? `\u{1F525} ${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}` : t("Comece sua sequ\xEAncia hoje");
   const max = Math.max(1, ...days.map((x) => per[dayKey(x)] || 0));
   $("bars").innerHTML = days.map((x) => {
     const v = per[dayKey(x)] || 0;
-    return `<div class="${dayKey(x) === today ? "today" : ""}" title="${num(v)} saltos"><i class="${v ? "has" : ""}" style="height:${Math.max(3, v / max * 82)}px"></i>${"DSTQQSS"[x.getDay()]}</div>`;
+    return `<div class="${dayKey(x) === today ? "today" : ""}" title="${num(v)} ${t("saltos")}"><i class="${v ? "has" : ""}" style="height:${Math.max(3, v / max * 82)}px"></i>${(LANG === "en" ? "SMTWTFS" : "DSTQQSS")[x.getDay()]}</div>`;
   }).join("");
 }
 function renderHistory() {
   const tot = history.reduce((a, h) => a + h.jumps, 0);
-  $("histTotal").textContent = history.length ? `${num(history.length)} treinos, ${num(tot)} saltos no total.` : "Seus treinos aparecem aqui depois do primeiro salto.";
+  $("histTotal").textContent = history.length ? tt`${num(history.length)} treinos, ${num(tot)} saltos no total.` : t("Seus treinos aparecem aqui depois do primeiro salto.");
   $("histList").innerHTML = history.slice(0, 100).map((h) => {
     const d = new Date(h.t);
-    return `<li><div>${d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" })}, ${pad(d.getHours())}:${pad(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.jumps)}</b></li>`;
+    return `<li><div>${d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "short" })}, ${pad(d.getHours())}:${pad(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.jumps)}</b></li>`;
   }).join("");
 }
 var rankPeriod = "week";
@@ -219,16 +223,16 @@ function avatarHtml(nome, src) {
   return src ? `<img src="${src}" alt="">` : `<span>${esc(String(nome || "?").trim().charAt(0).toUpperCase() || "?")}</span>`;
 }
 async function loadRank() {
-  $("rankMsg").textContent = "Carregando\u2026";
+  $("rankMsg").textContent = t("Carregando\u2026");
   try {
     const r = await fetch(API + "/api/ranking?period=" + rankPeriod);
     if (!r.ok) throw 0;
     const d = await r.json();
-    $("rankMsg").textContent = d.users.length ? "" : "Ningu\xE9m no ranking ainda. Fa\xE7a um treino e seja o primeiro.";
+    $("rankMsg").textContent = d.users.length ? "" : t("Ningu\xE9m no ranking ainda. Fa\xE7a um treino e seja o primeiro.");
     $("rankUsers").innerHTML = d.users.map((u) => `<li class="${(u.r && user && user.pid ? u.r === user.pid : u.name === profile.name && u.country === profile.country) ? "me" : ""}"><i class="avatar">${avatarHtml(u.name, u.pid ? API + "/api/foto/" + u.pid + "?v=" + (u.fv || 0) : "")}</i><span>${flag(u.country)} ${esc(u.name)}</span><b>${num(u.jumps)}</b></li>`).join("");
-    $("rankCountries").innerHTML = d.countries.map((c) => `<li><span>${flag(c.country)} ${esc(PAISES[c.country] || c.country)}</span><b>${num(c.jumps)}</b></li>`).join("");
+    $("rankCountries").innerHTML = d.countries.map((c) => `<li><span>${flag(c.country)} ${esc(t(PAISES[c.country]) || c.country)}</span><b>${num(c.jumps)}</b></li>`).join("");
   } catch {
-    $("rankMsg").textContent = "Sem conex\xE3o com o ranking. Confira a internet e abra a aba de novo.";
+    $("rankMsg").textContent = t("Sem conex\xE3o com o ranking. Confira a internet e abra a aba de novo.");
   }
 }
 function renderProfile() {
@@ -239,10 +243,10 @@ function renderProfile() {
   $("pRank").checked = profile.rank;
   $("ropeToggle").checked = profile.rope;
   $("pRope").checked = profile.ropeSound;
-  $("pCountry").innerHTML = Object.entries(PAISES).map(([c, n]) => `<option value="${c}">${flag(c)} ${n}</option>`).join("");
+  $("pCountry").innerHTML = Object.entries(PAISES).map(([c, n]) => `<option value="${c}">${flag(c)} ${t(n)}</option>`).join("");
   $("pCountry").value = profile.country;
   $("pMetaDia").value = profile.metaDia || 300;
-  $("pPremios").textContent = `\u{1F3C5} Pr\xEAmios conquistados: ${num(profile.premios || 0)}`;
+  $("pPremios").textContent = tt`\u{1F3C5} Pr\xEAmios conquistados: ${num(profile.premios || 0)}`;
 }
 async function salvarConta() {
   saveProfile();
@@ -313,7 +317,7 @@ function atualizarAvatares() {
   $("pFotoRem").hidden = !minhaFotoUrl;
   $("pFotoRankLbl").hidden = !minhaFotoUrl;
   $("pFotoRank").checked = !!(user && user.fotoRanking);
-  $("pFotoBtn").textContent = minhaFotoUrl ? "Trocar foto" : "Escolher foto";
+  $("pFotoBtn").textContent = minhaFotoUrl ? t("Trocar foto") : t("Escolher foto");
 }
 async function carregarMinhaFoto() {
   if (minhaFotoUrl) {
@@ -354,17 +358,17 @@ $("pFotoInput").addEventListener("change", async (e) => {
   const arq = e.target.files && e.target.files[0];
   e.target.value = "";
   if (!arq) return;
-  if (!/^image\//.test(arq.type)) return toast("Escolha uma imagem.");
+  if (!/^image\//.test(arq.type)) return toast(t("Escolha uma imagem."));
   try {
     const foto = await fotoParaJpeg(arq);
     const r = await api("/api/foto", { method: "PUT", body: { foto } });
-    if (!r.ok) return toast(r.d.erro || "N\xE3o foi poss\xEDvel salvar a foto.");
+    if (!r.ok) return toast(r.d.erro || t("N\xE3o foi poss\xEDvel salvar a foto."));
     user = r.d.user;
     store.set("rj.user", user);
     await carregarMinhaFoto();
-    toast("Foto atualizada.");
+    toast(t("Foto atualizada."));
   } catch {
-    toast("N\xE3o consegui usar essa foto. Tente outra.");
+    toast(t("N\xE3o consegui usar essa foto. Tente outra."));
   }
 });
 $("pFotoRem").addEventListener("click", async () => {
@@ -373,8 +377,8 @@ $("pFotoRem").addEventListener("click", async () => {
     user = r.d.user;
     store.set("rj.user", user);
     await carregarMinhaFoto();
-    toast("Foto removida.");
-  } else toast("N\xE3o foi poss\xEDvel remover agora.");
+    toast(t("Foto removida."));
+  } else toast(t("N\xE3o foi poss\xEDvel remover agora."));
 });
 $("pFotoRank").addEventListener("change", async (e) => {
   const r = await api("/api/me", { method: "PATCH", body: { fotoRanking: e.target.checked } }).catch(() => null);
@@ -383,7 +387,7 @@ $("pFotoRank").addEventListener("change", async (e) => {
     store.set("rj.user", user);
   } else {
     e.target.checked = !e.target.checked;
-    toast("N\xE3o foi poss\xEDvel salvar agora.");
+    toast(t("N\xE3o foi poss\xEDvel salvar agora."));
   }
 });
 var deferred = null;
@@ -429,7 +433,7 @@ async function loadModel(onStatus) {
   if (landmarker) return landmarker;
   if (loading) return loading;
   loading = (async () => {
-    onStatus("Carregando o detector de movimento\u2026");
+    onStatus(t("Carregando o detector de movimento\u2026"));
     const { FilesetResolver, PoseLandmarker } = await import("/vendor/mediapipe/vision_bundle.mjs");
     const fileset = await FilesetResolver.forVisionTasks("/vendor/mediapipe/wasm");
     let url = "/model/pose_landmarker_lite.task";
@@ -497,11 +501,11 @@ function estado(tipo) {
     return;
   }
   const cfg = {
-    pronto: ["ok", "\u25B6", "PODE COME\xC7AR", ""],
+    pronto: ["ok", "\u25B6", t("PODE COME\xC7AR"), ""],
     start: ["ok", "\u25B6", "START!", ""],
     contando: ["ok", "\u25CF", "CONTANDO", "compacto"],
-    fora: ["ruim", "\u2715", "FORA DA POSI\xC7\xC3O", ""],
-    foraRun: ["ruim", "\u2715", "FORA DA \xC1REA \xB7 N\xC3O EST\xC1 CONTANDO", "longo"]
+    fora: ["ruim", "\u2715", t("FORA DA POSI\xC7\xC3O"), ""],
+    foraRun: ["ruim", "\u2715", t("FORA DA \xC1REA \xB7 N\xC3O EST\xC1 CONTANDO"), "longo"]
   }[tipo];
   b.className = cfg[0];
   $("sinalDot").className = "dot " + (cfg[0] === "ok" ? "v" : "r");
@@ -565,7 +569,7 @@ async function abrirCamera(sess, tentativas = 2) {
     if (sess !== W.sess) return false;
     pararCamera();
   }
-  throw Object.assign(new Error("sem imagem"), { name: "SemImagem" });
+  throw Object.assign(new Error(t("sem imagem")), { name: "SemImagem" });
 }
 var video = document.createElement("video");
 video.playsInline = true;
@@ -595,7 +599,7 @@ async function startWorkout() {
   $("workout").hidden = false;
   $("stop").hidden = true;
   $("hCount").textContent = "0";
-  $("hFood").textContent = "Continue pulando\u2026";
+  $("hFood").textContent = t("Continue pulando\u2026");
   $("hKcalBig").textContent = "0";
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
@@ -609,7 +613,7 @@ async function startWorkout() {
   modelo.catch(() => {
   });
   try {
-    msg("Abrindo a c\xE2mera\u2026");
+    msg(t("Abrindo a c\xE2mera\u2026"));
     if (!await abrirCamera(sess)) return;
     if (profile.dicas < 2) {
       profile.dicas++;
@@ -620,19 +624,19 @@ async function startWorkout() {
     if (sess !== W.sess) return;
     endWorkout(true);
     const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-    toast(e && e.name === "NotAllowedError" ? iphone ? "Permita a c\xE2mera: no iPhone, abra Ajustes > Apps > Safari > C\xE2mera e escolha Permitir." : "Permita o uso da c\xE2mera nas configura\xE7\xF5es do navegador e tente de novo." : e && (e.name === "NotReadableError" || e.name === "SemImagem") ? "A c\xE2mera n\xE3o mandou imagem. Feche outros apps que usam a c\xE2mera e tente de novo." : "N\xE3o consegui abrir a c\xE2mera neste aparelho.");
+    toast(e && e.name === "NotAllowedError" ? iphone ? t("Permita a c\xE2mera: no iPhone, abra Ajustes > Apps > Safari > C\xE2mera e escolha Permitir.") : t("Permita o uso da c\xE2mera nas configura\xE7\xF5es do navegador e tente de novo.") : e && (e.name === "NotReadableError" || e.name === "SemImagem") ? t("A c\xE2mera n\xE3o mandou imagem. Feche outros apps que usam a c\xE2mera e tente de novo.") : t("N\xE3o consegui abrir a c\xE2mera neste aparelho."));
     return;
   }
   let lmk;
   if (sess !== W.sess) return;
-  if (!landmarker) msg("Carregando o detector de movimento\u2026");
+  if (!landmarker) msg(t("Carregando o detector de movimento\u2026"));
   try {
     lmk = await Promise.race([modelo, new Promise((_, no) => setTimeout(() => no(new Error("demorou")), 45e3))]);
   } catch (e) {
     console.error(e);
     if (sess !== W.sess) return;
     endWorkout(true);
-    toast("N\xE3o consegui carregar o detector. Verifique a internet e tente de novo.");
+    toast(t("N\xE3o consegui carregar o detector. Verifique a internet e tente de novo."));
     return;
   }
   if (sess !== W.sess) return;
@@ -671,7 +675,7 @@ async function startWorkout() {
     if (reconectando || sess !== W.sess) return;
     reconectando = true;
     reconexoes++;
-    msg("Reconectando a c\xE2mera\u2026");
+    msg(t("Reconectando a c\xE2mera\u2026"));
     try {
       pararCamera();
       if (reconexoes > 3 || !await abrirCamera(sess)) throw 0;
@@ -681,7 +685,7 @@ async function startWorkout() {
       msg("");
     } catch {
       if (sess !== W.sess) return;
-      toast("A c\xE2mera parou de mandar imagem. Seu treino foi salvo at\xE9 aqui.");
+      toast(t("A c\xE2mera parou de mandar imagem. Seu treino foi salvo at\xE9 aqui."));
       finish();
     } finally {
       reconectando = false;
@@ -713,7 +717,7 @@ async function startWorkout() {
   estadoAtual = "";
   const ondas = [];
   let ultimoH = 0;
-  msg("Fique de frente, com a cabe\xE7a e os ombros na tela");
+  msg(t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
     if (!W.running || sess !== W.sess) return;
     W.raf = requestAnimationFrame(loop);
@@ -738,14 +742,14 @@ async function startWorkout() {
       } catch (e) {
         if (++errosSeguidos >= 15 && delegateAtual === "GPU") {
           trocandoCPU = true;
-          msg("Ajustando o detector para este celular\u2026");
+          msg(t("Ajustando o detector para este celular\u2026"));
           trocarParaCPU().then((m) => {
             lmk = m;
             msg("");
           }).catch(() => {
             if (sess === W.sess) {
               endWorkout(true);
-              toast("N\xE3o consegui carregar o detector. Tente de novo.");
+              toast(t("N\xE3o consegui carregar o detector. Tente de novo."));
             }
           }).finally(() => {
             trocandoCPU = false;
@@ -833,7 +837,7 @@ async function startWorkout() {
         if (now - ruimDesde >= TOLERA_FALHA_MS) okSince = ruimDesde = 0;
       }
       if (!dicaAberta && !okSince) {
-        msg(!lm ? "Procurando voc\xEA\u2026 fique de frente para a c\xE2mera" : semPes ? "Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura" : longe ? "Chegue um pouco mais perto" : perto ? "Afaste s\xF3 um pouquinho" : "Fique no meio da tela, de frente para a c\xE2mera");
+        msg(!lm ? t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") : semPes ? t("Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura") : longe ? t("Chegue um pouco mais perto") : perto ? t("Afaste s\xF3 um pouquinho") : t("Fique no meio da tela, de frente para a c\xE2mera"));
       }
       if (dicaAberta) estado("oculto");
       else estado(okSince ? "pronto" : "fora");
@@ -859,7 +863,7 @@ async function startWorkout() {
         active += (now - lastTick) / 1e3;
       } else if (!paused) {
         paused = true;
-        msg("Pausado: n\xE3o estou te vendo. Volte para o enquadramento.");
+        msg(t("Pausado: n\xE3o estou te vendo. Volte para o enquadramento."));
       }
       if (torsoOk) {
         semAreaDesde = 0;
@@ -906,7 +910,7 @@ async function startWorkout() {
             renderProfile();
             celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound, premio: pr });
             const k50 = kcal(active, profile.kg), cf50 = comida(k50);
-            kcalPop(`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
+            kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
           }
           $("hCount").textContent = counter.count;
           $("hCount").classList.remove("pop");
@@ -1113,7 +1117,7 @@ function finish() {
   const e = W.end || { jumps: 0, secs: 0 };
   endWorkout(false, true);
   if (e.jumps < 1 || e.secs < 3) {
-    toast("Treino muito curto, nada foi salvo.");
+    toast(t("Treino muito curto, nada foi salvo."));
     return;
   }
   const k = kcal(e.secs, profile.kg), item = { t: Date.now(), jumps: e.jumps, secs: e.secs, kcal: +k.toFixed(1) };
@@ -1128,26 +1132,26 @@ function finish() {
   $("kcalRes").hidden = !cf;
   if (cf) {
     $("rEmoji").textContent = cf.emoji;
-    $("rKcalTxt").textContent = `Voc\xEA queimou ${num(k, 1)} kcal`;
+    $("rKcalTxt").textContent = tt`Voc\xEA queimou ${num(k, 1)} kcal`;
     $("rFood").textContent = cf.texto;
   }
-  $("rPremios").textContent = W.premios && W.premios.length ? "Pr\xEAmios deste treino: " + W.premios.join(" ") : "";
+  $("rPremios").textContent = W.premios && W.premios.length ? t("Pr\xEAmios deste treino: ") + W.premios.join(" ") : "";
   $("rMeta").hidden = !W.meta;
   const rt = ritmoDe(W.tempos || []);
-  $("rRitmo").textContent = rt ? `Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? `Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
+  W.last = { ...item, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
   if (!token) {
-    $("rRank").textContent = "Treino salvo neste celular. Crie uma conta para entrar no ranking.";
+    $("rRank").textContent = t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
     renderHome();
     return;
   }
   pending.push({ t: item.t, jumps: e.jumps, secs: e.secs });
   store.set("rj.pending", pending);
-  $("rRank").textContent = "Enviando\u2026";
+  $("rRank").textContent = t("Enviando\u2026");
   flush().then((d) => {
-    $("rRank").textContent = d && d.posicao ? `Voc\xEA est\xE1 em ${d.posicao}\xBA no ranking da semana.` : d && d.ok ? "Treino salvo na sua conta." : pending.length ? "Sem conex\xE3o: o treino ser\xE1 enviado quando a internet voltar." : "";
+    $("rRank").textContent = d && d.posicao ? tt`Voc\xEA est\xE1 em ${d.posicao}\xBA no ranking da semana.` : d && d.ok ? t("Treino salvo na sua conta.") : pending.length ? t("Sem conex\xE3o: o treino ser\xE1 enviado quando a internet voltar.") : "";
   });
 }
 async function flush() {
@@ -1174,7 +1178,7 @@ $("stop").addEventListener("click", () => {
   if (!W.running) return;
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
-  $("pausaInfo").textContent = `${num(e.jumps)} saltos \xB7 ${mmss(e.secs)}`;
+  $("pausaInfo").textContent = tt`${num(e.jumps)} saltos \xB7 ${mmss(e.secs)}`;
   $("pausa").hidden = false;
 });
 $("pContinuar").addEventListener("click", () => {
@@ -1194,7 +1198,7 @@ $("rClose").addEventListener("click", () => {
 $("rShare").addEventListener("click", async () => {
   const it = W.last;
   if (!it) return;
-  const text = `Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
+  const text = tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
     const blob = await gerarCartao({ jumps: it.jumps, secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, premios: it.premios, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
@@ -1210,7 +1214,7 @@ $("rShare").addEventListener("click", async () => {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
-      toast("Imagem salva. Poste nos seus Stories!");
+      toast(t("Imagem salva. Poste nos seus Stories!"));
       return;
     }
   } catch (e) {
@@ -1220,7 +1224,7 @@ $("rShare").addEventListener("click", async () => {
     if (navigator.share) await navigator.share({ title: "Ronald Jump", text, url: location.origin });
     else {
       await navigator.clipboard.writeText(text + " " + location.origin);
-      toast("Texto copiado.");
+      toast(t("Texto copiado."));
     }
   } catch {
   }
@@ -1248,7 +1252,7 @@ function modoAuth(m) {
   modo = m;
   $("auth").className = m === "login" ? "login" : "";
   document.querySelectorAll(".atab").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
-  $("aSubmit").textContent = m === "login" ? "Entrar" : "Criar conta";
+  $("aSubmit").textContent = m === "login" ? t("Entrar") : t("Criar conta");
   $("aPass").autocomplete = m === "login" ? "current-password" : "new-password";
   $("aErr").textContent = "";
 }
@@ -1261,24 +1265,24 @@ $("authForm").addEventListener("submit", async (ev) => {
   };
   err("");
   const email = $("aEmail").value.trim(), password = $("aPass").value;
-  if (!email || !password) return err("Preencha e-mail e senha.");
+  if (!email || !password) return err(t("Preencha e-mail e senha."));
   const body = { email, password };
   if (modo === "reg") {
     Object.assign(body, { name: $("aName").value.trim(), country: $("aCountry").value, kg: +String($("aKg").value).replace(",", "."), consent: $("aConsent").checked });
-    if (!body.name) return err("Escolha um nome para o ranking.");
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return err("A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros.");
-    if (!body.consent) return err("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade.");
+    if (!body.name) return err(t("Escolha um nome para o ranking."));
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return err(t("A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros."));
+    if (!body.consent) return err(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
   }
   $("aSubmit").disabled = true;
   try {
     const r = await api(modo === "reg" ? "/api/register" : "/api/login", { method: "POST", body });
-    if (!r.ok) return err(r.d.erro || "N\xE3o foi poss\xEDvel continuar.");
+    if (!r.ok) return err(r.d.erro || t("N\xE3o foi poss\xEDvel continuar."));
     token = r.d.token;
     store.set("rj.token", token);
     $("aPass").value = "";
     await iniciar();
   } catch {
-    err("Sem conex\xE3o. Tente de novo.");
+    err(t("Sem conex\xE3o. Tente de novo."));
   } finally {
     $("aSubmit").disabled = false;
   }
@@ -1288,8 +1292,8 @@ $("sChange").addEventListener("click", async () => {
   if (r && r.ok) {
     $("sOld").value = "";
     $("sNew").value = "";
-    toast("Senha alterada. Os outros aparelhos foram desconectados.");
-  } else toast(r && r.d.erro || "N\xE3o foi poss\xEDvel alterar agora.");
+    toast(t("Senha alterada. Os outros aparelhos foram desconectados."));
+  } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel alterar agora."));
 });
 $("sAll").addEventListener("click", async () => {
   try {
@@ -1297,7 +1301,7 @@ $("sAll").addEventListener("click", async () => {
   } catch {
   }
   sairLocal();
-  toast("Voc\xEA saiu de todos os aparelhos.");
+  toast(t("Voc\xEA saiu de todos os aparelhos."));
 });
 $("sExport").addEventListener("click", async () => {
   try {
@@ -1311,11 +1315,11 @@ $("sExport").addEventListener("click", async () => {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
   } catch {
-    toast("N\xE3o foi poss\xEDvel baixar seus dados agora.");
+    toast(t("N\xE3o foi poss\xEDvel baixar seus dados agora."));
   }
 });
 async function sair() {
-  if (!confirm("Sair da conta neste celular?")) return;
+  if (!confirm(t("Sair da conta neste celular?"))) return;
   try {
     await api("/api/logout", { method: "POST" });
   } catch {
@@ -1326,13 +1330,13 @@ $("logout").addEventListener("click", sair);
 $("logout2").addEventListener("click", sair);
 $("delAcc").addEventListener("click", async () => {
   const pw = $("dPass").value;
-  if (!pw) return toast("Digite sua senha para confirmar.");
+  if (!pw) return toast(t("Digite sua senha para confirmar."));
   const r = await api("/api/account", { method: "DELETE", body: { password: pw } }).catch(() => null);
   if (r && r.ok) {
     $("dPass").value = "";
     sairLocal();
-    toast("Conta exclu\xEDda.");
-  } else toast(r && r.d.erro || "N\xE3o foi poss\xEDvel excluir agora.");
+    toast(t("Conta exclu\xEDda."));
+  } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel excluir agora."));
 });
 function aplicarUsuario(u) {
   user = u;
@@ -1352,7 +1356,7 @@ var emailAtivo = false;
 function mostrarEmail() {
   const ok = !!(user && user.emailOk);
   $("pEmailSelo").hidden = !(user && (ok || emailAtivo));
-  $("pEmailSelo").textContent = ok ? "\u2713 E-mail confirmado" : "E-mail n\xE3o confirmado";
+  $("pEmailSelo").textContent = ok ? t("\u2713 E-mail confirmado") : t("E-mail n\xE3o confirmado");
   $("pEmailSelo").className = "selo " + (ok ? "ok" : "pend");
   $("pConfirma").hidden = !(user && !ok && emailAtivo);
   $("pConfirmaEmail").textContent = user ? user.email : "";
@@ -1364,10 +1368,10 @@ $("pConfirmaBtn").addEventListener("click", async () => {
       user.emailOk = true;
       store.set("rj.user", user);
       mostrarEmail();
-      return toast("Seu e-mail j\xE1 est\xE1 confirmado.");
+      return toast(t("Seu e-mail j\xE1 est\xE1 confirmado."));
     }
-    toast("Link enviado. Confira sua caixa de entrada e o spam.");
-  } else toast(r && r.d.erro || "N\xE3o foi poss\xEDvel enviar agora.");
+    toast(t("Link enviado. Confira sua caixa de entrada e o spam."));
+  } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel enviar agora."));
 });
 var cobranca = { ativa: false, url: "" };
 function precisaComprar() {
@@ -1382,11 +1386,11 @@ $("pwJa").addEventListener("click", async () => {
   $("pwJa").disabled = true;
   const r = await api("/api/me").catch(() => null);
   $("pwJa").disabled = false;
-  if (!r || !r.ok) return toast(r && r.d.erro || "Sem conex\xE3o. Tente de novo.");
+  if (!r || !r.ok) return toast(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
   aplicarUsuario(r.d.user);
-  if (precisaComprar()) return toast("Ainda n\xE3o encontramos sua compra. Confira se usou o mesmo e-mail.");
+  if (precisaComprar()) return toast(t("Ainda n\xE3o encontramos sua compra. Confira se usou o mesmo e-mail."));
   $("paywall").hidden = true;
-  toast("Acesso liberado! Bom treino.");
+  toast(t("Acesso liberado! Bom treino."));
   if (!profile.boas) abrirBoas();
   flush();
 });
@@ -1425,7 +1429,7 @@ async function iniciar() {
   }
   if (!r.ok) {
     if (r.status === 401) return irParaEntrar();
-    toast("Servidor indispon\xEDvel agora. Tente de novo em instantes.");
+    toast(t("Servidor indispon\xEDvel agora. Tente de novo em instantes."));
     if (user) {
       aplicarUsuario(user);
       entrar();
@@ -1462,7 +1466,7 @@ function mostrarBoas() {
     el.hidden = i !== boasI;
   });
   document.querySelectorAll("#boas .pts i").forEach((el, i) => el.classList.toggle("on", i === boasI));
-  $("boasNext").textContent = boasI === 2 ? "Come\xE7ar" : "Pr\xF3ximo";
+  $("boasNext").textContent = boasI === 2 ? t("Come\xE7ar") : t("Pr\xF3ximo");
 }
 $("boasNext").addEventListener("click", () => {
   if (boasI < 2) {
@@ -1487,16 +1491,16 @@ iniciar();
 var LINK_APP = location.origin + "/";
 function atualizarInstalacao() {
   const inst = jaInstalado(), fechadoEm = +store.get("rj.ctaAppFechado", 0), inf = infoAtual();
-  $("instStatus").textContent = inst ? "\u2705 App instalado neste aparelho" : inf.desktop ? "No computador ou no celular (com c\xF3digo QR)" : "\xCDcone na tela inicial, abre como app";
+  $("instStatus").textContent = inst ? t("\u2705 App instalado neste aparelho") : inf.desktop ? t("No computador ou no celular (com c\xF3digo QR)") : t("\xCDcone na tela inicial, abre como app");
   $("instBtn").hidden = inst;
   $("ctaApp").hidden = inst || Date.now() - fechadoEm < 7 * 864e5;
-  $("ctaAppTxt").textContent = inf.desktop ? "Instale no computador ou escaneie o QR para usar no celular." : "Abre como app, sem digitar o endere\xE7o.";
+  $("ctaAppTxt").textContent = inf.desktop ? t("Instale no computador ou escaneie o QR para usar no celular.") : t("Abre como app, sem digitar o endere\xE7o.");
 }
 async function abrirInstalar() {
   const g = await instalarAgora(LINK_APP);
   if (!g) return;
   if (g.feito) {
-    toast("Instalando\u2026");
+    toast(t("Instalando\u2026"));
     return;
   }
   renderGuia($("instGuia"), g, LINK_APP);
@@ -1514,7 +1518,7 @@ $("ctaAppX").addEventListener("click", () => {
 window.addEventListener("rj-instalado", () => {
   $("instSheet").hidden = true;
   atualizarInstalacao();
-  toast("App instalado! Abra pelo \xEDcone.");
+  toast(t("App instalado! Abra pelo \xEDcone."));
 });
 atualizarInstalacao();
 var versaoNova = 0;
@@ -1522,10 +1526,10 @@ var buildNovo = "";
 var novidades = [];
 function mostrarAtualizacao(estadoAtu) {
   const tem = estadoAtu === "nova";
-  $("versaoApp").textContent = "Vers\xE3o " + VERSAO;
+  $("versaoApp").textContent = t("Vers\xE3o ") + VERSAO;
   $("avisoAtu").hidden = !tem;
-  $("atuStatus").textContent = tem ? `H\xE1 uma vers\xE3o nova (${versaoNova}). Voc\xEA continua logado.` : estadoAtu === "erro" ? "Sem internet: n\xE3o consegui verificar." : estadoAtu === "verificando" ? "Verificando\u2026" : "\u2705 Voc\xEA est\xE1 na \xFAltima vers\xE3o.";
-  $("btnAtualizar").textContent = tem ? "Atualizar agora" : "Verificar atualiza\xE7\xE3o";
+  $("atuStatus").textContent = tem ? tt`H\xE1 uma vers\xE3o nova (${versaoNova}). Voc\xEA continua logado.` : estadoAtu === "erro" ? t("Sem internet: n\xE3o consegui verificar.") : estadoAtu === "verificando" ? t("Verificando\u2026") : t("\u2705 Voc\xEA est\xE1 na \xFAltima vers\xE3o.");
+  $("btnAtualizar").textContent = tem ? t("Atualizar agora") : t("Verificar atualiza\xE7\xE3o");
   const ul = $("atuNovidades");
   ul.innerHTML = "";
   ul.hidden = !(tem && novidades.length);
@@ -1558,8 +1562,8 @@ async function verificarAtualizacao() {
   }
 }
 async function atualizarApp() {
-  if (W.running) return toast("Termine o treino antes de atualizar.");
-  toast("Atualizando\u2026");
+  if (W.running) return toast(t("Termine o treino antes de atualizar."));
+  toast(t("Atualizando\u2026"));
   try {
     sessionStorage.setItem("rj.esperaBuild", buildNovo || "");
     sessionStorage.setItem("rj.esperaVersao", String(versaoNova || ""));
@@ -1591,14 +1595,14 @@ async function atualizarApp() {
   if (!build && !versao) return;
   setTimeout(() => {
     const ok = build && MEU_BUILD ? build === MEU_BUILD : +versao ? VERSAO >= +versao : true;
-    toast(ok ? `Atualizado! Voc\xEA est\xE1 na vers\xE3o ${VERSAO}.` : "A vers\xE3o nova ainda n\xE3o chegou neste aparelho. Feche o app por completo e abra de novo.");
+    toast(ok ? tt`Atualizado! Voc\xEA est\xE1 na vers\xE3o ${VERSAO}.` : t("A vers\xE3o nova ainda n\xE3o chegou neste aparelho. Feche o app por completo e abra de novo."));
   }, 1800);
 })();
 $("btnAtualizar").addEventListener("click", async () => {
   if (versaoNova) return atualizarApp();
   mostrarAtualizacao("verificando");
   const r = await verificarAtualizacao();
-  if (r === "ok") toast("Voc\xEA j\xE1 est\xE1 na \xFAltima vers\xE3o.");
+  if (r === "ok") toast(t("Voc\xEA j\xE1 est\xE1 na \xFAltima vers\xE3o."));
 });
 $("avisoAtuBtn").addEventListener("click", atualizarApp);
 mostrarAtualizacao("verificando");

@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 var carregar = (url) => new Promise((ok, no) => {
   const i = new Image();
   i.onload = () => ok(i);
@@ -56,7 +57,7 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   x.font = f(SANS, 40);
   x.fillStyle = "#a49f95";
   x.fillText("TEMPO", W2 * 0.3, 1456);
-  x.fillText("KCAL QUEIMADAS", W2 * 0.7, 1456);
+  x.fillText(t("KCAL QUEIMADAS"), W2 * 0.7, 1456);
   x.fillStyle = "#f5f0e8";
   x.font = f(SANS, 54);
   if (comida2) x.fillText(comida2, W2 / 2, 1590);
@@ -71,7 +72,7 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   }
   x.fillStyle = "#e8c231";
   x.font = f(SANS, 40);
-  x.fillText(site ? "Salte tamb\xE9m: " + site : "Salte tamb\xE9m no Ronald Jump", W2 / 2, 1855);
+  x.fillText(site ? t("Salte tamb\xE9m: ") + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
   return new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
 }
 

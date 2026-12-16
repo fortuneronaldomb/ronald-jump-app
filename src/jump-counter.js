@@ -1,3 +1,4 @@
+import { t, LANG } from "./i18n.js";
 var JumpCounter = class {
   constructor({ up = 0.05, down = 0.02, minGap = 230 } = {}) {
     this.up = up;
@@ -141,15 +142,29 @@ var COMIDAS = [
   { e: "\u{1F355}", s: "fatia de pizza", p: "fatias de pizza", k: 270, v: "comer" },
   { e: "\u{1F354}", s: "hamb\xFArguer", p: "hamb\xFArgueres", k: 500, v: "comer" }
 ];
+var COMIDAS_EN = [
+  // kcal aproximadas por unidade (versão em inglês)
+  { e: "\u{1F347}", s: "grape", p: "grapes", k: 3, v: "eat" },
+  { e: "\u{1F353}", s: "strawberry", p: "strawberries", k: 5, v: "eat" },
+  { e: "\u{1F36A}", s: "cookie", p: "cookies", k: 50, v: "eat" },
+  { e: "\u{1F35E}", s: "slice of bread", p: "slices of bread", k: 65, v: "eat" },
+  { e: "\u{1F34C}", s: "banana", p: "bananas", k: 90, v: "eat" },
+  { e: "\u{1F369}", s: "donut", p: "donuts", k: 250, v: "eat" },
+  { e: "\u{1F964}", s: "can of soda", p: "cans of soda", k: 140, v: "drink" },
+  { e: "\u{1F355}", s: "slice of pizza", p: "slices of pizza", k: 285, v: "eat" },
+  { e: "\u{1F354}", s: "cheeseburger", p: "cheeseburgers", k: 300, v: "eat" }
+].sort((a, b) => a.k - b.k);
 function comida(k) {
   if (!(k >= 1.5)) return null;
-  let f = COMIDAS[0];
-  for (const c of COMIDAS) if (k >= c.k) f = c;
+  const lista = LANG === "en" ? COMIDAS_EN : COMIDAS;
+  let f = lista[0];
+  for (const c of lista) if (k >= c.k) f = c;
   const n = Math.max(1, Math.round(k / f.k)), nome = n === 1 ? f.s : f.p;
-  return { emoji: f.e, n, nome, verbo: f.v, texto: `D\xE1 para ${f.v} ${n} ${nome}!` };
+  const texto = LANG === "en" ? `That's ${n} ${nome}!` : `D\xE1 para ${f.v} ${n} ${nome}!`;
+  return { emoji: f.e, n, nome, verbo: f.v, texto };
 }
-var PREMIOS = { 50: ["\u{1F949}", "Medalha de Bronze"], 100: ["\u{1F948}", "Medalha de Prata"], 200: ["\u{1F947}", "Medalha de Ouro"], 300: ["\u{1F3C6}", "Trof\xE9u"], 500: ["\u{1F48E}", "Diamante"], 1e3: ["\u{1F451}", "Coroa de Lenda"] };
-var premio = (n) => PREMIOS[n] ? { emoji: PREMIOS[n][0], nome: PREMIOS[n][1] } : { emoji: "\u2B50", nome: "+1 estrela" };
+var PREMIOS = { 50: ["\u{1F949}", t("Medalha de Bronze")], 100: ["\u{1F948}", t("Medalha de Prata")], 200: ["\u{1F947}", t("Medalha de Ouro")], 300: ["\u{1F3C6}", t("Trof\xE9u")], 500: ["\u{1F48E}", t("Diamante")], 1e3: ["\u{1F451}", t("Coroa de Lenda")] };
+var premio = (n) => PREMIOS[n] ? { emoji: PREMIOS[n][0], nome: PREMIOS[n][1] } : { emoji: "\u2B50", nome: t("+1 estrela") };
 function ritmoDe(temposMs) {
   const iv = [];
   for (let i = 1; i < temposMs.length; i++) {
