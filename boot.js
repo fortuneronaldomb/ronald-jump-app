@@ -1,3 +1,5 @@
+// Tema escolhido no Perfil: aplicado antes de pintar a tela, para não piscar outra cor.
+(function () { try { var t = localStorage.getItem('rj.tema'); document.documentElement.dataset.tema = /^(noite|azul|brasa)$/.test(t) ? t : 'noite'; } catch (e) { document.documentElement.dataset.tema = 'noite'; } })();
 // Rede de segurança: se o app não terminar de carregar (arquivos misturados, cache velho, erro de script),
 // mostra um aviso com o motivo e o botão "Atualizar o app", que limpa o cache e recarrega.
 (function () {

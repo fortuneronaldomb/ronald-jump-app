@@ -392,7 +392,22 @@
     "Pa\xEDs inv\xE1lido.": "Invalid country.",
     "Peso deve estar entre 30 e 250 kg.": "Weight must be between 30 and 250 kg.",
     ". Ele protege sua conta e permite recuperar a senha.": ". It protects your account and lets you recover your password.",
-    "E-mail": "Email"
+    "E-mail": "Email",
+    Apar\u00EAncia: "Appearance",
+    "Apoie o celular em p\xE9 no ch\xE3o com a c\xE2mera frontal. Pode ficar a cerca de 1 metro, com cabe\xE7a e ombros na tela, ou mais longe, com o corpo inteiro.": "Stand the phone upright on the floor with the front camera. You can be about 1 meter away, with head and shoulders on screen, or farther away with your whole body.",
+    "Azul Ronald": "Ronald Blue",
+    "Azul do logo": "Logo blue",
+    Bora: "Let's",
+    pular: "jump",
+    Brasa: "Ember",
+    "Laranja e amarelo": "Orange and yellow",
+    "Meta de hoje": "Today's goal",
+    Noite: "Night",
+    "Preto e ciano": "Black and cyan",
+    "saltos em 7 dias": "jumps in 7 days",
+    "Tema do app": "App theme",
+    "Ol\xE1, {0}": "Hi, {0}",
+    "{0} saltos": "{0} jumps"
   };
 
   // src/i18n.js
