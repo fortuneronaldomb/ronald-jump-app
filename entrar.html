@@ -12,6 +12,7 @@
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script src="/tema.js?v=__V__"></script>
+<script src="/splash.js?v=__V__"></script>
 <style>
 @font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(/vendor/fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
 @font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(/vendor/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
@@ -62,12 +63,28 @@ input[type=text],input[type=email],input[type=password],input[type=number],selec
 :root,[data-tema=noite]{--ink:#000;--char:#121315;--mid:#24262a;--yellow:#2bd4e0;--orange:#ff7a2f;--bone:#f2f4f5;--muted:#8c9298;--onacc:#001114;--disp:"Barlow Condensed","Arial Narrow",sans-serif;--dw:700}
 [data-tema=azul]{--ink:#0a1424;--char:#12203a;--mid:#1f3253;--yellow:#3cc8d6;--orange:#f08a3c;--bone:#eef3f8;--muted:#96a6bb;--onacc:#06141c;--disp:"Space Grotesk",system-ui,sans-serif;--dw:700}
 [data-tema=brasa]{--ink:#0d0d0d;--char:#1a1a1a;--mid:#2a2a2a;--yellow:#ff6a1a;--orange:#f2c230;--bone:#f5f0e8;--muted:#a39c90;--onacc:#160700;--disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--dw:900}
+/* v23: tela de entrar no visual novo */
+main{text-align:left}
+.marca{display:flex;align-items:center;gap:12px}.marca .logo{width:48px;height:48px}.marca b{font:var(--dw) 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em}
+h1{font-size:clamp(44px,13vw,56px);margin:28px 0 8px}h1 em{font-style:normal;color:var(--yellow)}
+.sub{font-size:15px}
+.tabs{background:var(--char);border-radius:14px;padding:4px;gap:4px}
+.tabs button{background:transparent;border-radius:11px;min-height:44px;padding:10px}
+.tabs button.on{background:var(--mid);color:var(--bone)}
+label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.chk{text-transform:none;letter-spacing:0;font-weight:400;font-size:14px}
+input[type=text],input[type=email],input[type=password],input[type=number],select{border-radius:14px;text-transform:none;letter-spacing:0;font-weight:400}
+.go{font-size:22px;letter-spacing:.06em}
+.semconta{border-width:1.5px}
+.aviso{background:color-mix(in srgb,var(--orange) 14%,var(--char));color:var(--bone)}
+.box p,.box ol{color:var(--bone)}.ig-qr small{color:var(--muted)}
+.peq{text-align:center}
 </style>
 </head>
 <body>
 <main>
-  <img class="logo" src="/icons/logo.png" width="96" height="96" alt="">
-  <h1>Ronald Jump</h1>
+  <div class="marca"><img class="logo" src="/icons/logo.png" width="48" height="48" alt=""><b>Ronald Jump</b></div>
+  <h1>Bora <em>pular</em>.</h1>
   <p class="sub">Poucos minutos. Alta intensidade. Vida em movimento.</p>
 
   <div class="aviso" id="avisoApp" hidden>Você abriu o link dentro de outro app (Instagram, Facebook etc.). Para instalar o Ronald Jump, abra no <b>Safari</b> ou no <b>Chrome</b>: toque em <b>⋯</b> ou <b>⋮</b> e escolha <b>Abrir no navegador</b>.<br><button id="copiarAviso" type="button">Copiar link</button></div>
