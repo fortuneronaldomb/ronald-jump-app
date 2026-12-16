@@ -1,4 +1,4 @@
-/* ARQUIVO GERADO por "npm run build". Não edite aqui: edite os arquivos em src/. */
+/* ARQUIVO GERADO por "npm run montar". Não edite aqui: edite os arquivos em src/. */
 
 // src/jump-counter.js
 var JumpCounter = class {
