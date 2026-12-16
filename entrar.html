@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Entrar — Ronald Jump</title>
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ronald Jump">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script src="/tema.js?v=__V__"></script>
+<script src="/splash.js?v=__V__"></script>
 <style>
 @font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(/vendor/fonts/big-shoulders-display-latin-900-normal.woff2) format("woff2")}
 @font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(/vendor/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
@@ -24,11 +26,11 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 main{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 26px) 20px calc(40px + env(safe-area-inset-bottom,0px));text-align:center}
 .logo{width:96px;height:96px;border-radius:50%}
-h1{font:900 clamp(44px,14vw,60px)/.95 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;margin:12px 0 6px}
+h1{font:var(--dw) clamp(44px,14vw,60px)/.95 var(--disp);text-transform:uppercase;margin:12px 0 6px}
 .sub{color:var(--muted);margin:0 0 22px}
 .tabs{display:flex;gap:8px;margin-bottom:8px}
 .tabs button{flex:1;border:0;border-radius:14px;padding:14px;background:var(--char);color:var(--muted);font-weight:700;cursor:pointer;min-height:50px}
-.tabs button.on{background:var(--yellow);color:var(--ink)}
+.tabs button.on{background:var(--yellow);color:var(--onacc)}
 form{text-align:left}
 label{display:block;margin:14px 0;font-size:14px;color:var(--muted)}
 input[type=text],input[type=email],input[type=password],input[type=number],select{display:block;width:100%;margin-top:6px;background:var(--char);border:1.5px solid var(--mid);border-radius:12px;padding:14px;font-size:16px;color:var(--bone);min-height:50px}
@@ -37,31 +39,52 @@ input[type=text],input[type=email],input[type=password],input[type=number],selec
 #regras{list-style:none;margin:-6px 0 8px;padding:0;font-size:13px;color:var(--muted)}
 #regras li::before{content:"○ ";color:var(--muted)}
 #regras li.ok{color:var(--bone)}#regras li.ok::before{content:"✓ ";color:var(--yellow)}
-.go{display:flex;width:100%;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font:900 26px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:18px;margin-top:10px;cursor:pointer;min-height:56px}
+.go{display:flex;width:100%;align-items:center;justify-content:center;border:0;border-radius:999px;background:var(--yellow);color:var(--onacc);font:var(--dw) 26px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;padding:18px;margin-top:10px;cursor:pointer;min-height:56px}
 .go:disabled{opacity:.6}
 #erro{color:#ff8a65;font-weight:700;min-height:1.5em;margin:12px 0 0;text-align:center}
 .box{margin-top:26px;background:var(--char);border:1px solid var(--mid);border-radius:18px;padding:18px;text-align:left}
-.box h2{font:900 24px/1 "Big Shoulders Display","Arial Narrow",Impact,sans-serif;text-transform:uppercase;color:var(--yellow);margin:0 0 8px}
+.box h2{font:var(--dw) 24px/1 var(--disp);text-transform:uppercase;color:var(--yellow);margin:0 0 8px}
 .box p{margin:6px 0;color:#d8d3c8;font-size:15px}
 .box ol{margin:8px 0 0;padding-left:20px;color:#d8d3c8;font-size:15px}.box li{margin:4px 0}
 .inst{display:flex;width:100%;align-items:center;justify-content:center;margin-top:10px;border:2px solid var(--yellow);border-radius:999px;background:transparent;color:var(--yellow);font-weight:700;padding:14px;cursor:pointer;min-height:50px}
 .peq{font-size:14px;color:var(--muted);margin-top:22px}
 .semconta{display:block;width:100%;margin-top:18px;border:2px solid var(--mid);border-radius:999px;background:transparent;color:var(--bone);font-weight:700;padding:14px;cursor:pointer;min-height:50px}
-.cta{display:flex;align-items:center;gap:10px;background:var(--yellow);color:var(--ink);border-radius:16px;padding:12px 12px 12px 16px;margin:0 0 18px;text-align:left}
+.cta{display:flex;align-items:center;gap:10px;background:var(--yellow);color:var(--onacc);border-radius:16px;padding:12px 12px 12px 16px;margin:0 0 18px;text-align:left}
 .cta .t{flex:1;font-size:13px;line-height:1.3}.cta .t b{display:block;font-size:16px}
 .cta button{border:0;cursor:pointer;font-weight:700}
 .cta .go2{background:var(--ink);color:var(--yellow);border-radius:999px;padding:12px 14px;font-size:14px;min-height:44px;white-space:nowrap}
-.cta .x2{background:transparent;color:var(--ink);font-size:24px;line-height:1;padding:4px 6px;min-width:32px;min-height:44px}
+.cta .x2{background:transparent;color:var(--onacc);font-size:24px;line-height:1;padding:4px 6px;min-width:32px;min-height:44px}
 .aviso{background:#3a2208;border:1px solid var(--orange);border-radius:14px;padding:12px 14px;margin:0 0 16px;text-align:left;font-size:14px;color:#ffd9c2}
 .aviso button{margin-top:8px;border:0;border-radius:999px;padding:10px 14px;background:var(--orange);color:var(--bone);font-weight:700;cursor:pointer;min-height:44px}
 .ig-qr{text-align:center;margin:14px 0 6px}.ig-qr svg{width:190px;height:190px;border-radius:12px;background:#fff}.ig-qr small{display:block;color:#a49f95;font-size:13px;margin-top:6px}
 .box .ig-copiar,.box .copiar{margin-top:10px;border:2px solid var(--yellow);border-radius:999px;background:transparent;color:var(--yellow);font-weight:700;padding:10px 14px;cursor:pointer;min-height:44px}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/vendor/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(/vendor/fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+:root,[data-tema=noite]{--ink:#000;--char:#121315;--mid:#24262a;--yellow:#2bd4e0;--orange:#ff7a2f;--bone:#f2f4f5;--muted:#8c9298;--onacc:#001114;--disp:"Barlow Condensed","Arial Narrow",sans-serif;--dw:700}
+[data-tema=azul]{--ink:#0a1424;--char:#12203a;--mid:#1f3253;--yellow:#3cc8d6;--orange:#f08a3c;--bone:#eef3f8;--muted:#96a6bb;--onacc:#06141c;--disp:"Space Grotesk",system-ui,sans-serif;--dw:700}
+[data-tema=brasa]{--ink:#0d0d0d;--char:#1a1a1a;--mid:#2a2a2a;--yellow:#ff6a1a;--orange:#f2c230;--bone:#f5f0e8;--muted:#a39c90;--onacc:#160700;--disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--dw:900}
+/* v23: tela de entrar no visual novo */
+main{text-align:left}
+.marca{display:flex;align-items:center;gap:12px}.marca .logo{width:48px;height:48px}.marca b{font:var(--dw) 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em}
+h1{font-size:clamp(44px,13vw,56px);margin:28px 0 8px}h1 em{font-style:normal;color:var(--yellow)}
+.sub{font-size:15px}
+.tabs{background:var(--char);border-radius:14px;padding:4px;gap:4px}
+.tabs button{background:transparent;border-radius:11px;min-height:44px;padding:10px}
+.tabs button.on{background:var(--mid);color:var(--bone)}
+label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.chk{text-transform:none;letter-spacing:0;font-weight:400;font-size:14px}
+input[type=text],input[type=email],input[type=password],input[type=number],select{border-radius:14px;text-transform:none;letter-spacing:0;font-weight:400}
+.go{font-size:22px;letter-spacing:.06em}
+.semconta{border-width:1.5px}
+.aviso{background:color-mix(in srgb,var(--orange) 14%,var(--char));color:var(--bone)}
+.box p,.box ol{color:var(--bone)}.ig-qr small{color:var(--muted)}
+.peq{text-align:center}
 </style>
 </head>
 <body>
 <main>
-  <img class="logo" src="/icons/logo.png" width="96" height="96" alt="">
-  <h1>Ronald Jump</h1>
+  <div class="marca"><img class="logo" src="/icons/logo.png" width="48" height="48" alt=""><b>Ronald Jump</b></div>
+  <h1>Bora <em>pular</em>.</h1>
   <p class="sub">Poucos minutos. Alta intensidade. Vida em movimento.</p>
 
   <div class="aviso" id="avisoApp" hidden>Você abriu o link dentro de outro app (Instagram, Facebook etc.). Para instalar o Ronald Jump, abra no <b>Safari</b> ou no <b>Chrome</b>: toque em <b>⋯</b> ou <b>⋮</b> e escolha <b>Abrir no navegador</b>.<br><button id="copiarAviso" type="button">Copiar link</button></div>

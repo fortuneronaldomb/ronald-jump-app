@@ -2300,7 +2300,29 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 22;
+var VERSAO = 23;
+var TEMAS = {
+  noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
+  azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
+  brasa: { nome: "Brasa", bg: "#0d0d0d", c1: "#ff6a1a", c2: "#f2c230" }
+};
+var TEMA = { id: "noite", c1: "#2bd4e0", c2: "#ff7a2f", c1a: "rgba(43,212,224,.45)" };
+function aplicarTema(id) {
+  if (!TEMAS[id]) id = "noite";
+  const t = TEMAS[id], n = parseInt(t.c1.slice(1), 16);
+  TEMA = { id, c1: t.c1, c2: t.c2, c1a: `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},.45)` };
+  document.documentElement.dataset.tema = id;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = t.bg;
+  try { localStorage.setItem("rj.tema", id); } catch {}
+  document.querySelectorAll("#temas [data-tema]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.tema === id)));
+}
+(() => {
+  let id = "noite";
+  try { id = localStorage.getItem("rj.tema") || "noite"; } catch {}
+  aplicarTema(id);
+  document.querySelectorAll("#temas [data-tema]").forEach((b) => b.addEventListener("click", () => aplicarTema(b.dataset.tema)));
+})();
 var MEU_BUILD = (() => {
   try {
     return new URL(import.meta.url).searchParams.get("v") || "";
@@ -2468,6 +2490,9 @@ function renderHome() {
       tk += h.kcal;
     }
   }
+  const nm = String(profile.name || "").trim().split(/\s+/)[0];
+  $("hOla").textContent = nm ? `Ol\xE1, ${nm}` : "Ronald Jump";
+  $("hData").textContent = (/* @__PURE__ */ new Date()).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
   $("sToday").textContent = num(tj);
   $("sKcal").textContent = num(tk);
   let streak = 0, d = /* @__PURE__ */ new Date();
@@ -2483,6 +2508,9 @@ function renderHome() {
   $("anelN").textContent = num(tj);
   $("anelM").textContent = pct >= 1 ? `meta de ${num(meta)} batida! \u{1F389}` : `de ${num(meta)} saltos hoje`;
   $("chama").textContent = streak ? `\u{1F525} ${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}` : "Comece sua sequ\xEAncia hoje";
+  const semana = days.reduce((a, x) => a + (per[dayKey(x)] || 0), 0);
+  $("sSemana").textContent = num(semana);
+  $("barsTot").textContent = `${num(semana)} saltos`;
   const max = Math.max(1, ...days.map((x) => per[dayKey(x)] || 0));
   $("bars").innerHTML = days.map((x) => {
     const v = per[dayKey(x)] || 0;
@@ -3245,7 +3273,7 @@ function efeitoChao(P, lm, now, swPx, ondas, h) {
   ctx.beginPath();
   ctx.ellipse(c.x, c.y, rx, rx * 0.22, 0, 0, 7);
   ctx.fill();
-  ctx.strokeStyle = "rgba(232,194,49,.45)";
+  ctx.strokeStyle = TEMA.c1a;
   ctx.lineWidth = 3;
   ctx.stroke();
   for (let i = ondas.length - 1; i >= 0; i--) {
@@ -3256,15 +3284,15 @@ function efeitoChao(P, lm, now, swPx, ondas, h) {
     }
     const r = swPx * 0.8 + a * swPx * 2.4;
     ctx.globalAlpha = 1 - a;
-    ctx.shadowColor = "#d4511a";
+    ctx.shadowColor = TEMA.c2;
     ctx.shadowBlur = 18;
     ctx.lineWidth = 2 + 7 * (1 - a);
-    ctx.strokeStyle = "#e8c231";
+    ctx.strokeStyle = TEMA.c1;
     ctx.beginPath();
     ctx.ellipse(c.x, c.y, r, r * 0.24, 0, 0, 7);
     ctx.stroke();
     ctx.lineWidth = 2 + 4 * (1 - a);
-    ctx.strokeStyle = "#d4511a";
+    ctx.strokeStyle = TEMA.c2;
     ctx.beginPath();
     ctx.ellipse(c.x, c.y, r * 0.65, r * 0.65 * 0.24, 0, 0, 7);
     ctx.stroke();
@@ -3304,9 +3332,9 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     const dx = Math.abs(A.rx - A.lx), dir = A.lx < A.rx ? 1 : -1;
     const larg = Math.max(swPx * 1.8, dx + swPx * 0.9), e = (larg - dx) / 2 * 2.6, cy = hy + (alvo - hy) * 1.33;
     const g = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
-    g.addColorStop(0, "#d4511a");
-    g.addColorStop(0.5, "#e8c231");
-    g.addColorStop(1, "#d4511a");
+    g.addColorStop(0, TEMA.c2);
+    g.addColorStop(0.5, TEMA.c1);
+    g.addColorStop(1, TEMA.c2);
     const caminho = () => {
       ctx.beginPath();
       ctx.moveTo(A.lx, A.ly);
@@ -3315,9 +3343,9 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     ctx.save();
     ctx.lineCap = "round";
     ctx.globalAlpha = alfa * 0.35;
-    ctx.strokeStyle = "#d4511a";
+    ctx.strokeStyle = TEMA.c2;
     ctx.lineWidth = 17;
-    ctx.shadowColor = "#e8c231";
+    ctx.shadowColor = TEMA.c1;
     ctx.shadowBlur = 26;
     caminho();
     ctx.stroke();
@@ -3343,7 +3371,7 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     ctx.moveTo(x, y - 2);
     ctx.lineTo(x, y + 20);
     ctx.stroke();
-    ctx.fillStyle = "#e8c231";
+    ctx.fillStyle = TEMA.c1;
     ctx.beginPath();
     ctx.arc(x, y - 3, 8, 0, 7);
     ctx.fill();

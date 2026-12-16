@@ -48,9 +48,9 @@ function infoBuild() { // muda sempre que qualquer arquivo do app mudar; serve p
 }
 const PORT = process.env.PORT || 3000;
 const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.html = modo "plano" (upload sem pastas no site do GitHub). Não basta olhar a pasta: o modelo é baixado em public/model/, que continua lá quando o servidor reinicia
-const VERSAO_APP = 22;
+const VERSAO_APP = 23;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Câmera mais confiável: se ela não abrir ou travar, o app tenta de novo sozinho', 'Treinar de novo sem pedir a permissão da câmera outra vez', 'Primeiro treino mais rápido depois das atualizações', 'Ranking mais rápido e marcando você certinho'];
+const NOVIDADES = ['Abertura animada: o logo entra pulando com Vamos pular! (ou Let\'s jump! em celulares em inglês)', 'Visual novo, estilo painel esportivo: números grandes e anel da meta', 'Escolha o tema no Perfil: Noite, Azul Ronald ou Brasa', 'Corda virtual nas cores do tema escolhido'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
