@@ -58,8 +58,10 @@ fs.writeFileSync(path.join(www, 'config.js'),
 // 2) páginas: sem o "?v=__V__" (quem troca isso é o servidor) e com trava de conexões (CSP)
 const csp = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${API}; media-src 'self' blob:; font-src 'self'; connect-src 'self' ${API} https://storage.googleapis.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'`;
 const cssNativo = `<style id="rj-nativo">
-/* App das lojas: sem "instalar na tela inicial", sem aviso de nova versão do site e sem link para a versão do site */
-#ctaApp, #avisoAtu, #cta, #guia, a[href="/estavel/"] { display: none !important; }
+/* App das lojas: nada de "adicionar/instalar na tela inicial" (o app já vem da loja), sem aviso de
+   nova versão do site, sem "Verificar atualização" (atualiza pela loja) e sem link para a versão do site */
+#ctaApp, #cta, #guia, #guiaNota, #install, #iosHint, #instCard, #instSheet, #avisoApp,
+#avisoAtu, #btnAtualizar, #atuNovidades, a[href="/estavel/"] { display: none !important; }
 </style>`;
 for (const pagina of ['index.html', 'entrar.html', 'privacidade.html']) {
   trocar(pagina, '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">\n${cssNativo}`);
