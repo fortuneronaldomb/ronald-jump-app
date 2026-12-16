@@ -16,6 +16,7 @@ const arquivos = [
   'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'vendor/fonts/big-shoulders-display-latin-700-normal.woff2', 'vendor/fonts/big-shoulders-display-latin-900-normal.woff2',
   'vendor/fonts/dm-sans-latin-400-normal.woff2', 'vendor/fonts/dm-sans-latin-700-normal.woff2',
+  'vendor/fonts/barlow-condensed-latin-700-normal.woff2', 'vendor/fonts/space-grotesk-latin-700-normal.woff2',
   'vendor/mediapipe/vision_bundle.mjs',
   'vendor/mediapipe/wasm/vision_wasm_internal.js', 'vendor/mediapipe/wasm/vision_wasm_internal.wasm',
   'vendor/mediapipe/wasm/vision_wasm_module_internal.js', 'vendor/mediapipe/wasm/vision_wasm_module_internal.wasm'
