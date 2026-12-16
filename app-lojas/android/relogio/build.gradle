@@ -1,0 +1,28 @@
+// App do relógio Wear OS (Samsung Galaxy Watch 4 ou mais novo, Pixel Watch e outros).
+// Fase 1: só mostra a contagem que o celular faz pela câmera. Ele é publicado na MESMA
+// página da Google Play do app do celular (mesmo applicationId e mesma chave de assinatura).
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "br.com.ronaldjump.relogio"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        // precisa ser IGUAL ao do app do celular para os dois conversarem
+        applicationId "br.com.ronaldjump.app"
+        minSdkVersion rootProject.ext.wearMinSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // número diferente do app do celular (a Google Play exige números únicos na mesma página)
+        versionCode 1000001
+        versionName "1.22.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+}
+
+dependencies {
+    implementation "com.google.android.gms:play-services-wearable:$playServicesWearableVersion"
+}
