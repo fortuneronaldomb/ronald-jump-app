@@ -3,6 +3,7 @@
 // conta 1 repetição quando a pessoa passa do ponto e VOLTA para a posição inicial.
 // Pontos do corpo: MediaPipe Pose (x e y de 0 a 1; y cresce para baixo).
 import { t } from "./i18n.js";
+import { JumpCounter } from "./jump-counter.js";
 
 const P = { nariz: 0, oE: 11, oD: 12, cE: 13, cD: 14, pE: 15, pD: 16, qE: 23, qD: 24, jE: 25, jD: 26, tE: 27, tD: 28 };
 const VIS = 0.4, VIS_CONTANDO = 0.25;
@@ -25,6 +26,13 @@ export const EXERCICIOS = {
     onde: "Apoie o celular no chão, de frente para você, a cerca de 1 metro. Precisa aparecer a cabeça e os ombros.",
     dicas: ["Apoie o celular no chão, encostado na parede, com a câmera da frente virada para você.", "Fique na posição de flexão a cerca de 1 metro, com a cabeça e os ombros na tela, mesmo quando descer.", "Comece com os braços esticados. Conta quando você desce e volta a esticar os braços."],
     ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+  },
+  // reconhece sozinho pulo, agachamento e flexão no mesmo treino (salvo como treinos separados)
+  misto: {
+    nome: "Tudo junto", um: "repetição", varios: "repetições", met: 5,
+    onde: "Pulo, agachamento e flexão no mesmo treino. Apoie o celular em pé no chão e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.",
+    dicas: ["Apoie o celular em pé no chão, encostado na parede, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Pule, agache ou faça flexão: o app reconhece quando você troca. Faça a flexão de frente para o celular, no mesmo lugar."],
+    ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
   }
 };
 export const exercicioValido = (ex) => Object.prototype.hasOwnProperty.call(EXERCICIOS, ex);
@@ -166,6 +174,66 @@ export class ContadorExercicio {
   }
   preso(c, agora, ms) { // saiu da posição inicial e não voltou: a pessoa mudou de lugar
     return c.pronto && c.v > c.volta && agora - c.t0 > ms;
+  }
+}
+
+// Pulo, agachamento e flexão juntos. Primeiro vê a postura (em pé ou deitado de frente):
+// deitado só conta flexão; em pé conta agachamento e pulo, e levantar do agachamento não vale pulo.
+const EM_PE = 1.9, DEITADO = 1.5; // altura dos ombros até os tornozelos, em larguras de ombro
+export class ContadorMisto {
+  constructor(sens, up) {
+    this.ex = "misto"; this.count = 0; this.atual = ""; this.pulou = false;
+    this.pulo = new JumpCounter({ up });
+    this.agacha = new ContadorExercicio("agachamento", sens);
+    this.flex = new ContadorExercicio("flexao", sens);
+    this.feitos = {}; this.peso = {}; this.postura = "pe"; this.outraT = 0; this.livreT = 0; this.ultT = 0; this.ombros = 0;
+  }
+  get period() { return this.pulo.period; }
+  get saltos() { return this.feitos[""] || 0; }
+  get doAtual() { return this.feitos[this.atual] || 0; }
+  get fundo() { return (this.postura === "pe" ? this.agacha : this.flex).fundo; }
+  get nivel() { return (this.postura === "pe" ? this.agacha : this.flex).nivel; }
+  posicao(lm, vw, vh, contando) {
+    if (!contando || !lm) return this.agacha.posicao(lm, vw, vh, false);
+    const ve = (i) => (lm[i].visibility ?? 1) > VIS_CONTANDO && lm[i].x > -0.02 && lm[i].x < 1.02;
+    return { ok: ve(P.oE) && ve(P.oD) && Math.abs(lm[P.oE].x - lm[P.oD].x) * vw / vh > 0.05, msg: "" };
+  }
+  sumiu(agora) { if (this.postura === "chao") this.flex.sumiu(agora); }
+  update(lm, vw, vh, agora) {
+    if (!this.ultT) this.ultT = agora;
+    const prop = vw / vh, larg = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    this.ombros = this.ombros ? this.ombros + 0.3 * (larg - this.ombros) : larg;
+    const oy = (lm[P.oE].y + lm[P.oD].y) / 2, alt = ((lm[P.tE].y + lm[P.tD].y) / 2 - oy) / this.ombros;
+    const parece = alt > EM_PE ? "pe" : alt < DEITADO ? "chao" : this.postura;
+    if (parece === this.postura) this.outraT = 0;
+    else if (!this.outraT) this.outraT = agora;
+    else if (agora - this.outraT > 300) {
+      this.postura = parece; this.outraT = 0;
+      this.agacha.recomecar(); this.flex.recomecar(); this.pulo.rebase();
+      this.livreT = agora + 500; // termina de se ajeitar antes de contar
+    }
+    if (this.outraT || agora < this.livreT) return false;
+    if (this.postura === "chao") return this.flex.update(lm, vw, vh, agora) && this.somar("flexao", agora);
+    const pe = [P.qE, P.qD, P.tE, P.tD].every((i) => (lm[i].visibility ?? 1) > VIS_CONTANDO);
+    if (this.agacha.update(lm, vw, vh, agora)) { this.pulo.rebase(); this.livrePulo = agora + 350; return this.somar("agachamento", agora); }
+    const c = this.agacha.ciclos[0];
+    if (pe && (c.dentro || c.v > 0.16)) this.livrePulo = agora + 350;
+    if (agora < (this.livrePulo || 0)) { this.pulo.rebase(); return false; }
+    const qy = (lm[P.qE].y + lm[P.qD].y) / 2, qx = (lm[P.qE].x + lm[P.qD].x) / 2, ox = (lm[P.oE].x + lm[P.oD].x) / 2;
+    if ([P.qE, P.qD].some((i) => (lm[i].visibility ?? 1) <= VIS_CONTANDO)) return false;
+    return this.pulo.update((oy + qy) / 2, Math.hypot((ox - qx) * prop, oy - qy), agora).jumped && this.somar("", agora);
+  }
+  somar(ex, agora) {
+    this.count++; this.atual = ex; this.pulou = ex === "";
+    this.feitos[ex] = (this.feitos[ex] || 0) + 1;
+    this.peso[ex] = (this.peso[ex] || 0) + Math.min(5000, Math.max(200, agora - this.ultT));
+    this.ultT = agora;
+    return true;
+  }
+  // tempo do treino dividido entre os exercícios: [{ ex: "" (pulo) | "agachamento" | "flexao", n, secs }]
+  partes(secs) {
+    const tot = Object.values(this.peso).reduce((a, b) => a + b, 0) || 1;
+    return ["", "agachamento", "flexao"].filter((ex) => this.feitos[ex]).map((ex) => ({ ex, n: this.feitos[ex], secs: secs * this.peso[ex] / tot }));
   }
 }
 

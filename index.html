@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Ronald Jump</title>
 <meta name="theme-color" content="#000000">
-<meta name="rj-versao" content="30">
+<meta name="rj-versao" content="31">
 <meta name="description" content="Conte seus saltos pela câmera, veja as calorias e entre no ranking.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -48,6 +48,7 @@
         <button type="button" role="radio" aria-checked="false" data-ex="agachamento">Agachamento</button>
         <button type="button" role="radio" aria-checked="false" data-ex="rosca">Rosca de bíceps</button>
         <button type="button" role="radio" aria-checked="false" data-ex="flexao">Flexão</button>
+        <button type="button" role="radio" aria-checked="false" data-ex="misto" class="largo">Tudo junto<small>Pulo, agachamento e flexão</small></button>
       </div>
       <label class="field halter" id="halterLbl" hidden>Peso do halter em kg (opcional)<input id="halter" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="Ex.: 8"></label>
     </div>
@@ -179,6 +180,7 @@
   <div class="center">
     <div class="count" id="hCount">0</div>
     <div class="hUn" id="hUn"></div>
+    <div class="hPartes" id="hPartes"></div>
     <div class="kcalCard" hidden><div class="kn"><b id="hKcalBig">0</b> kcal queimadas</div><div class="kf" id="hFood">Continue pulando…</div></div>
   </div>
   <div class="msg" id="hMsg" role="status" aria-live="polite"></div>
@@ -222,6 +224,7 @@
     <img src="/icons/logo.png" alt="" width="72" height="72">
     <h2>Treino concluído</h2>
     <div class="big-n" id="rJumps">0</div><div class="muted" id="rUn">saltos</div>
+    <p class="rPartes" id="rPartes"></p>
     <div class="stats">
       <div><b id="rTime">0:00</b><span>tempo</span></div>
       <div><b id="rKcal">0</b><span>kcal</span></div>
