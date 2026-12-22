@@ -305,3 +305,9 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 .altRes canvas{width:128px;height:160px;border-radius:16px;flex:none}
 .altRes small,.altRes span{display:block;font-size:14px;color:var(--muted)}.altRes b{display:block;font:var(--dw) 30px/1 var(--disp);margin:4px 0 6px}
 @media(prefers-reduced-motion:reduce){.center.brilho{animation:none}}
+/* escolha do fundo do treino */
+.fundos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fundos button{background:none;border:0;padding:0;font-weight:700;font-size:13px;line-height:1.2;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:center}
+.fundos img,.fundos .casa{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid var(--mid);background:var(--ink)}
+.fundos svg{width:44%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fundos [aria-checked=true]{color:var(--bone)}.fundos [aria-checked=true] img,.fundos [aria-checked=true] .casa{border-color:var(--yellow)}

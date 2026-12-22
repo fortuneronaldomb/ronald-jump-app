@@ -8,6 +8,7 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
 import { celebrate, comemorando, pararComemoracao } from "./celebration.js";
 import { ALTURAS, melhorAltura, metros, pintarCanvas } from "./alturas.js";
 import { somCorda } from "./rope-sound.js";
+import { FUNDOS, fundoValido, carregarFundo, criarFundo } from "./fundo.js";
 import { EXERCICIOS, ContadorExercicio, desenharExercicio, exercicioValido, nomeReps } from "./exercicios.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
 
@@ -92,7 +93,7 @@ var dayKey = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, fundo: "", goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -378,6 +379,28 @@ $("ropeToggle").addEventListener("change", (e) => {
   profile.rope = e.target.checked;
   saveProfile();
 });
+// ---- fundo do treino: "" (a imagem da câmera como ela é) ou um de FUNDOS
+function renderFundo() {
+  const atual = fundoValido(profile.fundo) ? profile.fundo : "";
+  document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.fundo === atual)));
+  carregarFundo(atual);
+}
+for (const [id, f] of Object.entries(FUNDOS)) {
+  const b = document.createElement("button"), i = document.createElement("img");
+  b.type = "button";
+  b.setAttribute("role", "radio");
+  b.dataset.fundo = id;
+  i.src = f.mini;
+  i.alt = "";
+  b.append(i, t(f.nome));
+  $("fundos").append(b);
+}
+document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListener("click", () => {
+  profile.fundo = b.dataset.fundo;
+  saveProfile();
+  renderFundo();
+}));
+renderFundo();
 function mostrarGravar() {
   const pode = podeGravar();
   $("gravarLbl").hidden = !pode;
@@ -515,6 +538,13 @@ var buzz = (ms) => {
   if (profile.sound && navigator.vibrate) navigator.vibrate(ms);
 };
 var landmarker = null;
+var comRecorte = false;
+// liga o recorte da pessoa só quando o treino usa fundo: sem ele o detector fica mais leve
+async function ligarRecorte(lmk, sim) {
+  if (comRecorte === sim) return;
+  await lmk.setOptions({ outputSegmentationMasks: sim });
+  comRecorte = sim;
+}
 var loading = null;
 var delegateAtual = "";
 var soCPU = (() => {
@@ -572,6 +602,7 @@ function trocarParaCPU() {
   } catch {
   }
   landmarker = null;
+  comRecorte = false;
   return loadModel(() => {
   });
 }
@@ -750,6 +781,14 @@ async function startWorkout() {
     return;
   }
   if (sess !== W.sess) return;
+  let fundo = fundoValido(profile.fundo) ? criarFundo(profile.fundo) : null;
+  try {
+    await ligarRecorte(lmk, !!fundo);
+  } catch (e) {
+    console.error(e);
+    fundo = null;
+  }
+  if (sess !== W.sess) return;
   try {
     W.lock = await navigator.wakeLock?.request("screen");
   } catch {
@@ -846,8 +885,11 @@ async function startWorkout() {
       lastVT = video.currentTime;
       novo = true;
       try {
-        const r = lmk.detectForVideo(video, now);
-        lm = r.landmarks && r.landmarks[0] || null;
+        if (fundo) lm = fundo.detectar(lmk, video, now);
+        else {
+          const r = lmk.detectForVideo(video, now);
+          lm = r.landmarks && r.landmarks[0] || null;
+        }
         errosSeguidos = 0;
       } catch (e) {
         if (++errosSeguidos >= 15 && delegateAtual === "GPU") {
@@ -856,6 +898,9 @@ async function startWorkout() {
           trocarParaCPU().then((m) => {
             lmk = m;
             msg("");
+            return ligarRecorte(m, !!fundo).catch(() => {
+              fundo = null;
+            });
           }).catch(() => {
             if (sess === W.sess) {
               endWorkout(true);
@@ -872,13 +917,24 @@ async function startWorkout() {
       proxDet = now + Math.max(25, msDet + Math.max(15, msDet * 0.5));
       lmUlt = lm;
       lmUltT = now;
+      const lento = !!fundo && fundo.pesado(gasto);
+      if (lento || fundo && fundo.semRecorte()) {
+        fundo = null;
+        ligarRecorte(lmk, false).catch(() => {
+        });
+        toast(t(lento ? "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem." : "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera."));
+      }
     } else if (lmUlt && now - lmUltT < 150) lm = lmUlt;
     ctx.save();
     ctx.clearRect(0, 0, cw, ch);
+    // sem ninguém na imagem, mostra a câmera enquanto a pessoa se posiciona; no treino (e no vídeo) a casa não aparece
+    const comFundo = !!fundo && fundo.pronto() && (phase === "run" || fundo.temPessoa());
+    if (comFundo) fundo.desenharFoto(ctx, cw, ch);
     ctx.translate(cw, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
-    ctx.fillStyle = "rgba(0,0,0,.28)";
+    if (comFundo) fundo.desenharPessoa(ctx, ox, oy, vw * sc, vh * sc);
+    else ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
+    ctx.fillStyle = comFundo ? "rgba(0,0,0,.1)" : "rgba(0,0,0,.28)";
     ctx.fillRect(0, 0, cw, ch);
     const run = phase === "run", visMin = run ? VIS_RUN : VIS_POS;
     const shOk = !!lm && [L.ls, L.rs].every((i) => vis(lm, i) > visMin);

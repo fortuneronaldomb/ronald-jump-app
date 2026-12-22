@@ -465,7 +465,15 @@
     "{0} de {1}": "{0} of {1}",
     "Cada salto vale 10 cm de subida. Conta o seu melhor treino.": "Every jump counts as 10 cm of climbing. Your best workout counts.",
     "Altura alcan\xE7ada": "Height reached",
-    "Conquistas novas: seus saltos viram altura, da girafa (50) ao Big Ben (1.000), e ficam na cole\xE7\xE3o do Perfil": "New achievements: your jumps become height, from the giraffe (50) to Big Ben (1,000), collected in your Profile"
+    "Conquistas novas: seus saltos viram altura, da girafa (50) ao Big Ben (1.000), e ficam na cole\xE7\xE3o do Perfil": "New achievements: your jumps become height, from the giraffe (50) to Big Ben (1,000), collected in your Profile",
+    "Fundo do treino": "Workout background",
+    "Minha casa": "My place",
+    Paris: "Paris",
+    "Paris \xE0 noite": "Paris at night",
+    Londres: "London",
+    "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
+    "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
+    "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London"
   };
 
   // src/i18n.js

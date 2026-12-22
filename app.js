@@ -465,7 +465,15 @@ var en_default = {
   "{0} de {1}": "{0} of {1}",
   "Cada salto vale 10 cm de subida. Conta o seu melhor treino.": "Every jump counts as 10 cm of climbing. Your best workout counts.",
   "Altura alcan\xE7ada": "Height reached",
-  "Conquistas novas: seus saltos viram altura, da girafa (50) ao Big Ben (1.000), e ficam na cole\xE7\xE3o do Perfil": "New achievements: your jumps become height, from the giraffe (50) to Big Ben (1,000), collected in your Profile"
+  "Conquistas novas: seus saltos viram altura, da girafa (50) ao Big Ben (1.000), e ficam na cole\xE7\xE3o do Perfil": "New achievements: your jumps become height, from the giraffe (50) to Big Ben (1,000), collected in your Profile",
+  "Fundo do treino": "Workout background",
+  "Minha casa": "My place",
+  Paris: "Paris",
+  "Paris \xE0 noite": "Paris at night",
+  Londres: "London",
+  "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
+  "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
+  "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London"
 };
 
 // src/i18n.js
@@ -3275,6 +3283,109 @@ function somCorda(a, periodoMs = 500, volume = 1) {
   vento(a, t2 + Math.min(0.3, p * 0.4), Math.min(0.26, p * 0.45), 0.12 * volume);
 }
 
+// src/fundo.js
+var FUNDOS = {
+  paris: { nome: "Paris", foto: "/fundo-paris.jpg", mini: "/fundo-paris-mini.jpg" },
+  "paris-noite": { nome: "Paris \xE0 noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", tom: "rgba(8,12,34,.3)" },
+  londres: { nome: "Londres", foto: "/fundo-londres.jpg", mini: "/fundo-londres-mini.jpg" }
+};
+var fundoValido = (id) => Object.prototype.hasOwnProperty.call(FUNDOS, id);
+var fotos = {};
+function carregarFundo(id) {
+  if (!fundoValido(id)) return null;
+  const f = fotos[id];
+  if (f && !(f.complete && !f.naturalWidth)) return f;
+  const i = new Image();
+  i.src = FUNDOS[id].foto;
+  return fotos[id] = i;
+}
+var LENTO_MS = 110;
+var LENTO_VEZES = 20;
+function criarFundo(id) {
+  const foto = carregarFundo(id), tom = FUNDOS[id].tom;
+  const nova = () => {
+    const c = document.createElement("canvas");
+    return { c, x: c.getContext("2d") };
+  };
+  const quadro = nova(), masc = nova();
+  let pessoa = nova(), rascunho = nova(), dados = null, visto = -1e9, detectadas = 0, lentas = 0, vazias = 0;
+  const temPessoa = () => performance.now() - visto < 400;
+  function recortar(mask) {
+    const w = mask.width, h = mask.height, a = mask.getAsFloat32Array();
+    if (masc.c.width !== w || masc.c.height !== h || !dados) {
+      masc.c.width = w;
+      masc.c.height = h;
+      dados = masc.x.createImageData(w, h);
+    }
+    const p = dados.data;
+    let soma = 0;
+    for (let i = 0, k = 3; i < a.length; i++, k += 4) {
+      const v = (a[i] - 0.35) * 2.5;
+      p[k] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255;
+      if (v > 0.5) soma++;
+    }
+    if (soma < a.length * 0.01) return false;
+    masc.x.putImageData(dados, 0, 0);
+    const { c, x } = rascunho;
+    if (c.width !== quadro.c.width || c.height !== quadro.c.height) {
+      c.width = quadro.c.width;
+      c.height = quadro.c.height;
+    }
+    x.globalCompositeOperation = "copy";
+    x.drawImage(masc.c, 0, 0, c.width, c.height);
+    x.globalCompositeOperation = "source-in";
+    x.drawImage(quadro.c, 0, 0);
+    if (tom) {
+      x.globalCompositeOperation = "source-atop";
+      x.fillStyle = tom;
+      x.fillRect(0, 0, c.width, c.height);
+    }
+    [pessoa, rascunho] = [rascunho, pessoa];
+    return true;
+  }
+  return {
+    pronto: () => foto.complete && foto.naturalWidth > 0,
+    // Detecta num retrato parado do vídeo, para o recorte casar com a imagem exata de onde saiu.
+    detectar(lmk, video2, agora) {
+      const { c, x } = quadro, w = video2.videoWidth, h = video2.videoHeight;
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+      x.drawImage(video2, 0, 0, w, h);
+      const r = lmk.detectForVideo(c, agora), mascaras = r.segmentationMasks || [];
+      const marcos = r.landmarks && r.landmarks[0] || null;
+      try {
+        if (marcos) {
+          if (mascaras[0] && recortar(mascaras[0])) {
+            visto = performance.now();
+            vazias = 0;
+          } else vazias++;
+        }
+      } finally {
+        mascaras.forEach((m) => m.close());
+      }
+      return marcos;
+    },
+    // true quando o celular não está dando conta (as primeiras detecções são sempre lentas e não contam)
+    pesado(ms) {
+      if (++detectadas <= 10) return false;
+      lentas = ms > LENTO_MS ? lentas + 1 : 0;
+      return lentas >= LENTO_VEZES;
+    },
+    // o detector acha a pessoa mas o celular não entrega o recorte dela
+    semRecorte: () => vazias >= 12,
+    temPessoa,
+    desenharFoto(x, cw, ch) {
+      const w = foto.naturalWidth, h = foto.naturalHeight, s = Math.max(cw / w, ch / h);
+      x.drawImage(foto, (cw - w * s) / 2, ch - h * s, w * s, h * s);
+    },
+    desenharPessoa(x, ox, oy, w, h) {
+      if (temPessoa()) x.drawImage(pessoa.c, ox, oy, w, h);
+    }
+  };
+}
+
 // src/exercicios.js
 var P = { nariz: 0, oE: 11, oD: 12, cE: 13, cD: 14, pE: 15, pD: 16, qE: 23, qD: 24, jE: 25, jD: 26, tE: 27, tD: 28 };
 var VIS = 0.4;
@@ -3620,7 +3731,7 @@ var dayKey = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, fundo: "", goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -3904,6 +4015,27 @@ $("ropeToggle").addEventListener("change", (e) => {
   profile.rope = e.target.checked;
   saveProfile();
 });
+function renderFundo() {
+  const atual = fundoValido(profile.fundo) ? profile.fundo : "";
+  document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.fundo === atual)));
+  carregarFundo(atual);
+}
+for (const [id, f] of Object.entries(FUNDOS)) {
+  const b = document.createElement("button"), i = document.createElement("img");
+  b.type = "button";
+  b.setAttribute("role", "radio");
+  b.dataset.fundo = id;
+  i.src = f.mini;
+  i.alt = "";
+  b.append(i, t(f.nome));
+  $("fundos").append(b);
+}
+document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListener("click", () => {
+  profile.fundo = b.dataset.fundo;
+  saveProfile();
+  renderFundo();
+}));
+renderFundo();
 function mostrarGravar() {
   const pode = podeGravar();
   $("gravarLbl").hidden = !pode;
@@ -4041,6 +4173,12 @@ var buzz = (ms) => {
   if (profile.sound && navigator.vibrate) navigator.vibrate(ms);
 };
 var landmarker = null;
+var comRecorte = false;
+async function ligarRecorte(lmk, sim) {
+  if (comRecorte === sim) return;
+  await lmk.setOptions({ outputSegmentationMasks: sim });
+  comRecorte = sim;
+}
 var loading = null;
 var delegateAtual = "";
 var soCPU = (() => {
@@ -4098,6 +4236,7 @@ function trocarParaCPU() {
   } catch {
   }
   landmarker = null;
+  comRecorte = false;
   return loadModel(() => {
   });
 }
@@ -4276,6 +4415,14 @@ async function startWorkout() {
     return;
   }
   if (sess !== W.sess) return;
+  let fundo = fundoValido(profile.fundo) ? criarFundo(profile.fundo) : null;
+  try {
+    await ligarRecorte(lmk, !!fundo);
+  } catch (e) {
+    console.error(e);
+    fundo = null;
+  }
+  if (sess !== W.sess) return;
   try {
     W.lock = await navigator.wakeLock?.request("screen");
   } catch {
@@ -4372,8 +4519,11 @@ async function startWorkout() {
       lastVT = video.currentTime;
       novo = true;
       try {
-        const r = lmk.detectForVideo(video, now);
-        lm = r.landmarks && r.landmarks[0] || null;
+        if (fundo) lm = fundo.detectar(lmk, video, now);
+        else {
+          const r = lmk.detectForVideo(video, now);
+          lm = r.landmarks && r.landmarks[0] || null;
+        }
         errosSeguidos = 0;
       } catch (e) {
         if (++errosSeguidos >= 15 && delegateAtual === "GPU") {
@@ -4382,6 +4532,9 @@ async function startWorkout() {
           trocarParaCPU().then((m) => {
             lmk = m;
             msg("");
+            return ligarRecorte(m, !!fundo).catch(() => {
+              fundo = null;
+            });
           }).catch(() => {
             if (sess === W.sess) {
               endWorkout(true);
@@ -4398,13 +4551,23 @@ async function startWorkout() {
       proxDet = now + Math.max(25, msDet + Math.max(15, msDet * 0.5));
       lmUlt = lm;
       lmUltT = now;
+      const lento = !!fundo && fundo.pesado(gasto);
+      if (lento || fundo && fundo.semRecorte()) {
+        fundo = null;
+        ligarRecorte(lmk, false).catch(() => {
+        });
+        toast(t(lento ? "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem." : "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera."));
+      }
     } else if (lmUlt && now - lmUltT < 150) lm = lmUlt;
     ctx.save();
     ctx.clearRect(0, 0, cw, ch);
+    const comFundo = !!fundo && fundo.pronto() && (phase === "run" || fundo.temPessoa());
+    if (comFundo) fundo.desenharFoto(ctx, cw, ch);
     ctx.translate(cw, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
-    ctx.fillStyle = "rgba(0,0,0,.28)";
+    if (comFundo) fundo.desenharPessoa(ctx, ox, oy, vw * sc, vh * sc);
+    else ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
+    ctx.fillStyle = comFundo ? "rgba(0,0,0,.1)" : "rgba(0,0,0,.28)";
     ctx.fillRect(0, 0, cw, ch);
     const run = phase === "run", visMin = run ? VIS_RUN : VIS_POS;
     const shOk = !!lm && [L.ls, L.rs].every((i) => vis(lm, i) > visMin);
