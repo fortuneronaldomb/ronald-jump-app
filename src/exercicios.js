@@ -10,14 +10,14 @@ const VIS = 0.4, VIS_CONTANDO = 0.25;
 export const EXERCICIOS = {
   agachamento: {
     nome: "Agachamento", um: "agachamento", varios: "agachamentos", met: 5,
-    onde: "Apoie o celular em pé, com a câmera frontal, e afaste-se até aparecer o corpo inteiro, da cabeça aos pés.",
-    dicas: ["Apoie o celular em pé, na altura do chão ou de uma cadeira, com a câmera da frente virada para você.", "Afaste-se uns 2 metros, até aparecer o corpo inteiro, da cabeça aos pés.", "Fique em pé e parado até aparecer START. Depois desça e suba: conta quando você volta a ficar em pé."],
+    onde: "Apoie o celular em pé, com a câmera frontal, e fique de frente para ele, longe o bastante para aparecer o corpo inteiro, da cabeça aos pés.",
+    dicas: ["Apoie o celular em pé, na altura do chão ou de uma cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Fique em pé e parado até aparecer START. Depois desça e suba: conta quando você volta a ficar em pé."],
     ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD]]
   },
   rosca: {
     nome: "Rosca de bíceps", um: "rosca", varios: "roscas", met: 3.5,
-    onde: "Apoie o celular em pé, com a câmera frontal, e fique onde apareçam a cabeça, os braços e as mãos.",
-    dicas: ["Apoie o celular em pé numa mesa ou cadeira, com a câmera da frente virada para você.", "Fique onde apareçam a cabeça, os cotovelos e as mãos, mesmo com os braços esticados para baixo.", "Pode subir os dois braços juntos ou um de cada vez. Conta quando o braço volta a esticar."],
+    onde: "Apoie o celular em pé, com a câmera frontal, e fique de frente para ele, com a cabeça, os braços e as mãos na tela.",
+    dicas: ["Apoie o celular em pé numa mesa ou cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, com a cabeça, os cotovelos e as mãos na tela, mesmo com os braços esticados para baixo.", "Pode subir os dois braços juntos ou um de cada vez. Conta quando o braço volta a esticar."],
     ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
   },
   flexao: {
