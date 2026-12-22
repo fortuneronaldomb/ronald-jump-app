@@ -163,8 +163,6 @@ function comida(k) {
   const texto = LANG === "en" ? `That's ${n} ${nome}!` : `D\xE1 para ${f.v} ${n} ${nome}!`;
   return { emoji: f.e, n, nome, verbo: f.v, texto };
 }
-var PREMIOS = { 50: ["\u{1F949}", t("Medalha de Bronze")], 100: ["\u{1F948}", t("Medalha de Prata")], 200: ["\u{1F947}", t("Medalha de Ouro")], 300: ["\u{1F3C6}", t("Trof\xE9u")], 500: ["\u{1F48E}", t("Diamante")], 1e3: ["\u{1F451}", t("Coroa de Lenda")] };
-var premio = (n) => PREMIOS[n] ? { emoji: PREMIOS[n][0], nome: PREMIOS[n][1] } : { emoji: "\u2B50", nome: t("+1 estrela") };
 function ritmoDe(temposMs) {
   const iv = [];
   for (let i = 1; i < temposMs.length; i++) {
@@ -176,4 +174,4 @@ function ritmoDe(temposMs) {
   return { estavel: Math.max(0, Math.round(100 - sd / m * 100)), cadencia: Math.round(60 / m) };
 }
 
-export { JumpCounter, MET_PULO, kcal, COMIDAS, comida, PREMIOS, premio, ritmoDe };
+export { JumpCounter, MET_PULO, kcal, COMIDAS, comida, ritmoDe };

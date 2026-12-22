@@ -62,7 +62,6 @@ var en_default = {
   "\u{1F525} {0} kcal queimadas": "\u{1F525} {0} kcal burned",
   "Treino muito curto, nada foi salvo.": "Workout too short, nothing was saved.",
   "Voc\xEA queimou {0} kcal": "You burned {0} kcal",
-  "Pr\xEAmios deste treino: ": "Rewards this workout: ",
   "Ritmo est\xE1vel: {0}% \xB7 cad\xEAncia m\xE9dia: {1} saltos/min": "Steady rhythm: {0}% \xB7 average pace: {1} jumps/min",
   "Ritmo est\xE1vel {0}% \xB7 {1} saltos/min": "Steady rhythm {0}% \xB7 {1} jumps/min",
   "Treino salvo neste celular. Crie uma conta para entrar no ranking.": "Workout saved on this phone. Create an account to join the leaderboard.",
@@ -179,12 +178,6 @@ var en_default = {
   "Copiar link": "Copy link",
   "p\xE3o de queijo": "cheese bread",
   "D\xE1 para {0} {1} {2}!": "That's {1} {2}!",
-  "Medalha de Bronze": "Bronze Medal",
-  "Medalha de Prata": "Silver Medal",
-  "Medalha de Ouro": "Gold Medal",
-  Trof\u00E9u: "Trophy",
-  "Coroa de Lenda": "Legend Crown",
-  "+1 estrela": "+1 star",
   "\u{1F504} Nova vers\xE3o dispon\xEDvel. Voc\xEA continua logado.": "\u{1F504} New version available. You'll stay signed in.",
   "Adicione \xE0 tela inicial": "Add to your home screen",
   "Salte. A c\xE2mera conta.": "Jump. The camera counts.",
@@ -283,7 +276,6 @@ var en_default = {
   "\u25B6 verde": "green \u25B6",
   ", a c\xE2mera n\xE3o est\xE1 vendo voc\xEA direito.": ", the camera can't see you properly.",
   "Suba no ranking": "Climb the leaderboard",
-  "Conquiste medalhas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: s\xF3 voc\xEA decide se quer gravar e compartilhar.": "Earn medals, hit goals and compare yourself with the world. Your video never leaves your phone: only you decide whether to record and share it.",
   "Conte seus saltos pela c\xE2mera, veja as calorias e entre no ranking.": "Count your jumps with the camera, see your calories and join the leaderboard.",
   "Agora n\xE3o": "Not now",
   "Logo Ronald Jump": "Ronald Jump logo",
@@ -454,7 +446,26 @@ var en_default = {
   "O v\xEDdeo n\xE3o ficou pronto neste aparelho. No pr\xF3ximo treino, use a Grava\xE7\xE3o de Tela do celular.": "The video couldn't be created on this device. Next workout, use your phone's Screen Recording.",
   "{0} MB \xB7 s\xF3 neste celular. Salve antes de sair desta tela.": "{0} MB \xB7 only on this phone. Save it before leaving this screen.",
   "O v\xEDdeo ainda n\xE3o foi salvo. Sair mesmo assim?": "The video hasn't been saved yet. Leave anyway?",
-  "V\xEDdeo salvo nos downloads.": "Video saved to downloads."
+  "V\xEDdeo salvo nos downloads.": "Video saved to downloads.",
+  "Conquiste alturas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: s\xF3 voc\xEA decide se quer gravar e compartilhar.": "Reach new heights, hit goals and compare yourself with the world. Your video never leaves your phone: only you decide whether to record and share it.",
+  Girafa: "Giraffe",
+  "Trampolim ol\xEDmpico": "Olympic diving platform",
+  "Esfinge de Giz\xE9": "Great Sphinx of Giza",
+  "Cristo Redentor": "Christ the Redeemer",
+  "Arco do Triunfo": "Arc de Triomphe",
+  "Big Ben": "Big Ben",
+  "Voc\xEA j\xE1 subiu a altura de uma girafa": "You've climbed the height of a giraffe",
+  "A plataforma mais alta dos saltos ornamentais": "The highest platform in diving",
+  "Quatro mil e quinhentos anos aos seus p\xE9s": "Four and a half thousand years at your feet",
+  "Do p\xE9 ao topo da est\xE1tua, pulando": "From the statue's feet to its head, jumping",
+  "Paris vista de cima da corda": "Paris seen from above your rope",
+  "Quatro metros acima da torre de Londres": "Four meters above London's clock tower",
+  metros: "meters",
+  "Suas alturas": "Your heights",
+  "{0} de {1}": "{0} of {1}",
+  "Cada salto vale 10 cm de subida. Conta o seu melhor treino.": "Every jump counts as 10 cm of climbing. Your best workout counts.",
+  "Altura alcan\xE7ada": "Height reached",
+  "Conquistas novas: seus saltos viram altura, da girafa (50) ao Big Ben (1.000), e ficam na cole\xE7\xE3o do Perfil": "New achievements: your jumps become height, from the giraffe (50) to Big Ben (1,000), collected in your Profile"
 };
 
 // src/i18n.js
@@ -687,8 +698,6 @@ function comida(k) {
   const texto2 = LANG === "en" ? `That's ${n} ${nome}!` : `D\xE1 para ${f.v} ${n} ${nome}!`;
   return { emoji: f.e, n, nome, verbo: f.v, texto: texto2 };
 }
-var PREMIOS = { 50: ["\u{1F949}", t("Medalha de Bronze")], 100: ["\u{1F948}", t("Medalha de Prata")], 200: ["\u{1F947}", t("Medalha de Ouro")], 300: ["\u{1F3C6}", t("Trof\xE9u")], 500: ["\u{1F48E}", t("Diamante")], 1e3: ["\u{1F451}", t("Coroa de Lenda")] };
-var premio = (n) => PREMIOS[n] ? { emoji: PREMIOS[n][0], nome: PREMIOS[n][1] } : { emoji: "\u2B50", nome: t("+1 estrela") };
 function ritmoDe(temposMs) {
   const iv = [];
   for (let i = 1; i < temposMs.length; i++) {
@@ -704,6 +713,323 @@ function ritmoDe(temposMs) {
 var nivelCorda = (fase) => -Math.cos(2 * Math.PI * fase - 0.55 * Math.PI);
 var visivelCorda = (nivel2) => Math.min(1, Math.max(0, (Math.abs(nivel2) - 0.35) / 0.3));
 
+// src/alturas.js
+var TAU = Math.PI * 2;
+var rng = (s) => () => {
+  s = s + 1831565813 | 0;
+  let t2 = Math.imul(s ^ s >>> 15, 1 | s);
+  t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2;
+  return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296;
+};
+var poly = (c, col, p) => {
+  c.fillStyle = col;
+  c.beginPath();
+  for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+  c.closePath();
+  c.fill();
+};
+var rect = (c, col, x, y, w, h) => {
+  c.fillStyle = col;
+  c.fillRect(x, y, w, h);
+};
+var disc = (c, col, x, y, r) => {
+  c.fillStyle = col;
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.fill();
+};
+var G = 400;
+var T = 120;
+function pulador(c, x, y, h, col, rope, ph) {
+  const s = h / 100;
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  c.lineCap = c.lineJoin = "round";
+  const e = (a, b) => {
+    c.strokeStyle = rope;
+    c.lineWidth = Math.max(3.4, 1.5 / s);
+    c.beginPath();
+    c.ellipse(0, -46, 64, 17, -0.28, a, b);
+    c.stroke();
+  };
+  e(Math.PI, TAU);
+  c.strokeStyle = c.fillStyle = col;
+  c.lineWidth = 13;
+  c.beginPath();
+  c.moveTo(-5, -46);
+  c.lineTo(-9, -24);
+  c.lineTo(-17, -5);
+  c.moveTo(5, -46);
+  c.lineTo(12, -26);
+  c.lineTo(5, -7);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(-15, -78);
+  c.quadraticCurveTo(0, -84, 15, -78);
+  c.lineTo(9, -44);
+  c.lineTo(-9, -44);
+  c.closePath();
+  c.fill();
+  c.lineWidth = 8;
+  c.beginPath();
+  c.moveTo(-13, -75);
+  c.lineTo(-25, -58);
+  c.lineTo(-33, -47);
+  c.moveTo(13, -75);
+  c.lineTo(25, -60);
+  c.lineTo(33, -52);
+  c.stroke();
+  c.beginPath();
+  c.ellipse(0, -94, 8.5, 10, 0, 0, TAU);
+  c.fill();
+  e(0, Math.PI);
+  c.restore();
+}
+var ALTURAS = [
+  { n: 50, nome: "Girafa", frase: "Voc\xEA j\xE1 subiu a altura de uma girafa", sky: "#f0983a", sun: ["#f8c566", 205, 190, 78], g: "#43180f", j: "#fff6e4", r: "#1b7f8c", x: 222, m: 5, f(c) {
+    const k = "#7a2f1b", p = "#f3b45f";
+    poly(c, k, [112, 274, 196, 292, 204, 318, 200, 400, 190, 400, 186, 330, 176, 332, 172, 400, 162, 400, 160, 334, 130, 330, 128, 400, 118, 400, 116, 334, 108, 336, 102, 400, 92, 400, 96, 322]);
+    poly(c, k, [96, 318, 112, 274, 140, 280, 108, 152, 90, 150]);
+    poly(c, k, [112, 158, 100, 130, 86, 126, 56, 148, 54, 158, 66, 162, 88, 160, 96, 166]);
+    c.strokeStyle = k;
+    c.lineWidth = 4;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(92, 130);
+    c.lineTo(89, 118);
+    c.moveTo(100, 132);
+    c.lineTo(100, 118);
+    c.stroke();
+    disc(c, k, 89, 117, 3.4);
+    disc(c, k, 100, 117, 3.4);
+    poly(c, k, [104, 136, 122, 130, 112, 144]);
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(200, 300);
+    c.quadraticCurveTo(212, 320, 207, 344);
+    c.stroke();
+    disc(c, k, 207, 348, 5);
+    disc(c, p, 84, 140, 2.4);
+    for (const q of [[97, 172, 107, 170, 109, 184, 99, 186], [100, 194, 112, 191, 114, 206, 102, 209], [102, 218, 117, 214, 120, 231, 104, 234], [104, 244, 122, 239, 126, 258, 106, 262], [106, 272, 128, 267, 134, 283, 110, 290], [104, 300, 122, 294, 126, 314, 106, 318], [132, 292, 150, 290, 152, 308, 134, 312], [158, 292, 176, 294, 174, 312, 160, 310], [182, 298, 194, 300, 195, 314, 183, 316], [136, 318, 154, 314, 156, 326, 138, 326]]) poly(c, p, q);
+  } },
+  { n: 100, nome: "Trampolim ol\xEDmpico", frase: "A plataforma mais alta dos saltos ornamentais", sky: "#35b9c9", sun: ["#6fd3dc", 84, 180, 60], g: "#0b4a72", j: "#0c2c4a", r: "#f58b3c", x: 92, m: 10, f(c) {
+    rect(c, "#f7f3e8", 196, 134, 30, 266);
+    rect(c, "#b9d5d6", 214, 134, 12, 266);
+    for (const [y, x] of [[132, 66], [222, 112], [310, 104]]) {
+      rect(c, "#f7f3e8", x, y, 150, 11);
+      rect(c, "#8fbcc2", x, y + 11, 150, 5);
+    }
+    c.strokeStyle = "#f7f3e8";
+    c.lineWidth = 3;
+    c.beginPath();
+    for (const y of [132, 222, 310]) {
+      c.moveTo(168, y - 26);
+      c.lineTo(224, y - 26);
+      c.moveTo(170, y);
+      c.lineTo(170, y - 26);
+      c.moveTo(196, y);
+      c.lineTo(196, y - 26);
+      c.moveTo(223, y);
+      c.lineTo(223, y - 26);
+    }
+    for (let i = 0; i < 30; i++) {
+      c.moveTo(238, 398 - i * 9);
+      c.lineTo(256, 398 - i * 9);
+    }
+    c.moveTo(238, 400);
+    c.lineTo(238, 132);
+    c.moveTo(256, 400);
+    c.lineTo(256, 132);
+    c.stroke();
+    c.strokeStyle = "#5fc6d8";
+    c.lineWidth = 3;
+    for (let i = 0; i < 7; i++) {
+      c.beginPath();
+      for (let x = -600; x <= 900; x += 6) c.lineTo(x, 412 + i * 17 + Math.sin(x / 17 + i * 1.9) * 3);
+      c.globalAlpha = 0.75 - i * 0.1;
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  } },
+  { n: 200, nome: "Esfinge de Giz\xE9", frase: "Quatro mil e quinhentos anos aos seus p\xE9s", sky: "#dd5530", sun: ["#f7b15a", 226, 206, 46], g: "#6d2415", j: "#fff4df", r: "#46cbd8", x: 98, m: 20, f(c) {
+    poly(c, "#c2431f", [120, 400, 238, 232, 340, 400]);
+    poly(c, "#a93617", [238, 232, 340, 400, 262, 400]);
+    const L2 = "#f3bd72", S = "#a94f24", M = "#d18643";
+    poly(c, M, [120, 300, 160, 286, 250, 300, 280, 330, 290, 400, 110, 400]);
+    poly(c, S, [190, 400, 206, 344, 240, 322, 272, 340, 290, 400]);
+    poly(c, L2, [16, 382, 110, 372, 150, 372, 150, 400, 16, 400]);
+    poly(c, S, [16, 392, 150, 390, 150, 400, 16, 400]);
+    poly(c, L2, [66, 300, 136, 300, 146, 378, 60, 378]);
+    poly(c, M, [108, 300, 136, 300, 146, 378, 112, 378]);
+    poly(c, M, [66, 136, 134, 136, 166, 252, 156, 306, 130, 304, 70, 304, 44, 306, 34, 252]);
+    c.strokeStyle = S;
+    c.lineWidth = 4;
+    for (let i = 0; i < 9; i++) {
+      const y = 190 + i * 13, q = (y - 136) / 116;
+      c.beginPath();
+      c.moveTo(66 - 32 * Math.min(q, 1) + 3, y);
+      c.lineTo(66, y + 2);
+      c.moveTo(134 + 32 * Math.min(q, 1) - 3, y);
+      c.lineTo(134, y + 2);
+      c.stroke();
+    }
+    poly(c, L2, [66, 164, 134, 164, 132, 236, 116, 264, 84, 264, 68, 236]);
+    poly(c, "#dd9d55", [100, 164, 134, 164, 132, 236, 116, 264, 100, 264]);
+    poly(c, L2, [66, 136, 134, 136, 138, 166, 62, 166]);
+    poly(c, S, [62, 160, 138, 160, 138, 167, 62, 167]);
+    for (const x of [84, 116]) {
+      c.fillStyle = "#5d2312";
+      c.beginPath();
+      c.ellipse(x, 194, 9, 4.5, 0, 0, TAU);
+      c.fill();
+      rect(c, S, x - 11, 181, 22, 4);
+    }
+    poly(c, S, [97, 196, 103, 196, 107, 220, 93, 220]);
+    rect(c, "#7d3216", 86, 238, 28, 5);
+  } },
+  { n: 300, nome: "Cristo Redentor", frase: "Do p\xE9 ao topo da est\xE1tua, pulando", sky: "#2689a6", sun: ["#f7d38a", 150, 196, 92], g: "#08293b", j: "#0a2436", r: "#f26b21", x: 150, m: 30, f(c) {
+    poly(c, "#1a6480", [-1500, 340, 0, 340, 50, 300, 96, 334, 140, 310, 214, 344, 262, 296, 300, 322, 1800, 322, 1800, 400, -1500, 400]);
+    const L2 = "#fbf5e6", S = "#cdbf9f";
+    poly(c, "#0d3d54", [60, 400, 112, 368, 188, 368, 244, 400]);
+    poly(c, L2, [128, 212, 172, 212, 178, 300, 184, 372, 116, 372, 122, 300]);
+    poly(c, S, [152, 212, 172, 212, 178, 300, 184, 372, 154, 372]);
+    poly(c, L2, [26, 186, 40, 180, 128, 172, 172, 172, 260, 180, 274, 186, 260, 194, 218, 198, 214, 214, 172, 220, 128, 220, 86, 214, 82, 198, 40, 194]);
+    poly(c, S, [40, 194, 82, 198, 86, 214, 128, 220, 172, 220, 214, 214, 218, 198, 260, 194, 214, 192, 172, 204, 128, 204, 86, 192]);
+    poly(c, L2, [138, 176, 162, 176, 160, 150, 140, 150]);
+    c.fillStyle = L2;
+    c.beginPath();
+    c.ellipse(150, 142, 14, 19, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = S;
+    c.beginPath();
+    c.ellipse(150, 142, 14, 19, 0, -1.57, 1.57);
+    c.fill();
+    c.strokeStyle = "#a99a78";
+    c.lineWidth = 2;
+    for (const [a, b] of [[136, 128], [145, 142], [158, 160], [166, 172]]) {
+      c.beginPath();
+      c.moveTo(a, 226);
+      c.lineTo(b, 370);
+      c.stroke();
+    }
+  } },
+  { n: 500, nome: "Arco do Triunfo", frase: "Paris vista de cima da corda", sky: "#e58b8f", sun: ["#f9c7a5", 86, 176, 56], g: "#4a1d3f", j: "#4a1d3f", r: "#fff", x: 150, m: 50, f(c) {
+    const L2 = "#fbe8cc", M = "#e6c39f", S = "#8a3f60";
+    poly(c, "#c96c7c", [-1500, 400, -1500, 350, 30, 350, 30, 336, 58, 336, 58, 358, 250, 358, 250, 340, 276, 340, 276, 352, 1800, 352, 1800, 400]);
+    rect(c, L2, 52, 134, 196, 266);
+    rect(c, M, 200, 134, 48, 266);
+    rect(c, "#fff5e2", 46, 134, 208, 9);
+    rect(c, "#fff5e2", 46, 186, 208, 9);
+    rect(c, S, 52, 195, 196, 4);
+    for (let x = 62; x < 240; x += 18) rect(c, S, x, 152, 9, 24);
+    c.fillStyle = S;
+    c.beginPath();
+    c.moveTo(114, 400);
+    c.lineTo(114, 272);
+    c.arc(150, 272, 36, Math.PI, 0);
+    c.lineTo(186, 400);
+    c.fill();
+    c.fillStyle = "#e58b8f";
+    c.beginPath();
+    c.moveTo(126, 400);
+    c.lineTo(126, 280);
+    c.arc(150, 276, 24, Math.PI, 0);
+    c.lineTo(174, 400);
+    c.fill();
+    rect(c, "#fff5e2", 52, 268, 62, 7);
+    rect(c, "#fff5e2", 186, 268, 62, 7);
+    for (const x of [66, 200]) {
+      rect(c, S, x, 212, 34, 42);
+      rect(c, L2, x + 4, 216, 26, 34);
+      rect(c, M, x, 296, 34, 74);
+      poly(c, S, [x + 6, 370, x + 17, 304, x + 28, 370]);
+    }
+  } },
+  { n: 1e3, nome: "Big Ben", frase: "Quatro metros acima da torre de Londres", sky: "#1c2f63", sun: ["#f6dc94", 222, 176, 40], g: "#080f22", j: "#fff", r: "#f58b3c", x: 128, m: 100, f(c) {
+    const r = rng(8);
+    for (let i = 0; i < 150; i++) disc(c, "#ffffff" + (i % 3 ? "66" : "cc"), r() * 600 - 150, r() * 460 - 160, 0.6 + r() * 1.1);
+    const L2 = "#dfa450", M = "#a9692b", S = "#5b3318";
+    poly(c, "#101c40", [-1500, 400, -1500, 344, 22, 344, 22, 330, 30, 316, 38, 330, 38, 344, 190, 344, 190, 326, 198, 308, 206, 326, 206, 344, 262, 344, 262, 322, 272, 300, 282, 322, 282, 344, 1800, 344, 1800, 400]);
+    poly(c, M, [128, 122, 150, 186, 106, 186]);
+    poly(c, S, [128, 122, 150, 186, 128, 186]);
+    rect(c, L2, 102, 186, 52, 16);
+    for (let x = 106; x < 150; x += 9) rect(c, S, x, 189, 5, 13);
+    poly(c, M, [96, 202, 160, 202, 164, 214, 92, 214]);
+    rect(c, L2, 94, 214, 68, 62);
+    rect(c, M, 150, 214, 12, 62);
+    disc(c, S, 127, 245, 27);
+    disc(c, "#fff6d8", 127, 245, 23);
+    c.strokeStyle = "#2a1a10";
+    c.lineWidth = 3;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(127, 245);
+    c.lineTo(127, 227);
+    c.moveTo(127, 245);
+    c.lineTo(139, 251);
+    c.stroke();
+    for (let i = 0; i < 12; i++) disc(c, "#2a1a10", 127 + Math.sin(i * TAU / 12) * 19, 245 - Math.cos(i * TAU / 12) * 19, 1.3);
+    rect(c, M, 90, 276, 76, 7);
+    rect(c, L2, 98, 283, 60, 117);
+    rect(c, M, 146, 283, 12, 117);
+    for (let x = 104; x < 144; x += 11) for (let y = 290; y < 396; y += 27) rect(c, S, x, y, 5, 20);
+  } }
+];
+var ease = (v) => 1 - (1 - v) ** 3;
+var TOPO = [190, 126, 130, 117, 128, 116];
+var altura = (n) => ALTURAS.find((a) => a.n === n) || null;
+var melhorAltura = (saltos) => ALTURAS.filter((a) => a.n <= saltos).pop() || null;
+var metros = (m) => `${m.toLocaleString(LOCALE)} ${t("metros")}`;
+function desenharAltura(c, a, W2, H, p = 1, chao = 0.78, ocupa = 0.62) {
+  const q = ease(p), i = ALTURAS.indexOf(a), k = Math.min(W2 / 300, H * ocupa / 310);
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, W2, H);
+  c.clip();
+  c.fillStyle = a.sky;
+  c.fillRect(0, 0, W2, H);
+  c.translate(W2 / 2 - 150 * k, H * chao - G * k);
+  c.scale(k, k);
+  disc(c, ...a.sun);
+  rect(c, a.g, -1500, G, 3300, 2e3);
+  a.f(c);
+  const h = Math.max(30, Math.min(96, 1.75 / a.m * 280)), y = G + (TOPO[i] - G) * q - Math.abs(Math.sin(p * Math.PI * 9)) * 14 * (1 - p), yq = G + (T - G) * q;
+  c.strokeStyle = a.j;
+  c.lineCap = "round";
+  c.lineWidth = 2.5;
+  c.globalAlpha = 0.75;
+  c.setLineDash([2, 7]);
+  c.beginPath();
+  c.moveTo(286, G);
+  c.lineTo(286, yq);
+  c.stroke();
+  c.setLineDash([]);
+  c.globalAlpha = 1;
+  c.beginPath();
+  c.moveTo(278, yq);
+  c.lineTo(294, yq);
+  c.stroke();
+  pulador(c, a.x, y, h, a.j, a.r);
+  c.restore();
+}
+function pintarCanvas(cv2, a, anima = false) {
+  const W2 = cv2.width, H = cv2.height, c = cv2.getContext("2d");
+  cancelAnimationFrame(cv2.rjRaf || 0);
+  if (!anima) {
+    desenharAltura(c, a, W2, H, 1, 0.88, 0.76);
+    return;
+  }
+  let t0 = 0;
+  const q = (agora) => {
+    t0 = t0 || agora;
+    const p = Math.min(1, (agora - t0) / 1800);
+    desenharAltura(c, a, W2, H, p, 0.88, 0.76);
+    if (p < 1) cv2.rjRaf = requestAnimationFrame(q);
+  };
+  cv2.rjRaf = requestAnimationFrame(q);
+}
+
 // src/cartao.js
 var carregar = (url) => new Promise((ok, no) => {
   const i = new Image();
@@ -711,7 +1037,7 @@ var carregar = (url) => new Promise((ok, no) => {
   i.onerror = no;
   i.src = url;
 });
-async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, comida: comida2 = "", premios = "", ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
+async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, comida: comida2 = "", altura: altura2 = null, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
   const W2 = 1080, H = 1920, c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -728,7 +1054,15 @@ async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, c
   g2.addColorStop(1, "#241006");
   x.fillStyle = g2;
   x.fillRect(0, 0, W2, H);
-  ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
+  if (altura2) {
+    x.save();
+    x.beginPath();
+    x.roundRect ? x.roundRect(190, 60, 700, 640, 44) : x.rect(190, 60, 700, 640);
+    x.clip();
+    x.translate(190, 60);
+    desenharAltura(x, altura2, 700, 640, 1, 0.93, 0.86);
+    x.restore();
+  } else ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
     x.strokeStyle = cor + "66";
     x.lineWidth = 10;
     x.beginPath();
@@ -739,9 +1073,10 @@ async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, c
     const img = await carregar(logoUrl);
     x.save();
     x.beginPath();
-    x.arc(W2 / 2, 520, 165, 0, Math.PI * 2);
+    const [lx, ly, lr] = altura2 ? [812, 606, 72] : [W2 / 2, 520, 165];
+    x.arc(lx, ly, lr, 0, Math.PI * 2);
     x.clip();
-    x.drawImage(img, W2 / 2 - 165, 355, 330, 330);
+    x.drawImage(img, lx - lr, ly - lr, lr * 2, lr * 2);
     x.restore();
   } catch {
   }
@@ -767,9 +1102,10 @@ async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, c
   x.fillStyle = "#f5f0e8";
   x.font = f(SANS, 54);
   if (comida2) x.fillText(comida2, W2 / 2, 1590);
-  if (premios) {
-    x.font = f(SANS, 76);
-    x.fillText(premios, W2 / 2, 1700);
+  if (altura2) {
+    x.font = f(DISP, 72);
+    x.fillStyle = "#e8c231";
+    x.fillText(`${t(altura2.nome)}: ${metros(altura2.m)}`, W2 / 2, 1695);
   }
   if (ritmo) {
     x.font = f(SANS, 42);
@@ -1137,12 +1473,12 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     title = typeof title === "string" ? { text: title } : title || {};
     title.text = title.text || null;
     title.id = title.text ? title.id || "qrcode-title" : null;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
-    let c, mc, r, mr, qrSvg2 = "", rect;
-    rect = "l" + cellSize + ",0 0," + cellSize + " -" + cellSize + ",0 0,-" + cellSize + "z ";
+    const size = _this.getModuleCount() * cellSize + margin * 2;
+    let c, mc, r, mr, qrSvg2 = "", rect2;
+    rect2 = "l" + cellSize + ",0 0," + cellSize + " -" + cellSize + ",0 0,-" + cellSize + "z ";
     qrSvg2 += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
-    qrSvg2 += !opts.scalable ? ' width="' + size2 + 'px" height="' + size2 + 'px"' : "";
-    qrSvg2 += ' viewBox="0 0 ' + size2 + " " + size2 + '" ';
+    qrSvg2 += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : "";
+    qrSvg2 += ' viewBox="0 0 ' + size + " " + size + '" ';
     qrSvg2 += ' preserveAspectRatio="xMinYMin meet"';
     qrSvg2 += title.text || alt.text ? ' role="img" aria-labelledby="' + escapeXml([title.id, alt.id].join(" ").trim()) + '"' : "";
     qrSvg2 += ">";
@@ -1155,7 +1491,7 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
       for (c = 0; c < _this.getModuleCount(); c += 1) {
         if (_this.isDark(r, c)) {
           mc = c * cellSize + margin;
-          qrSvg2 += "M" + mc + "," + mr + rect;
+          qrSvg2 += "M" + mc + "," + mr + rect2;
         }
       }
     }
@@ -1166,10 +1502,10 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
   _this.createDataURL = function(cellSize, margin) {
     cellSize = cellSize || 2;
     margin = typeof margin == "undefined" ? cellSize * 4 : margin;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
+    const size = _this.getModuleCount() * cellSize + margin * 2;
     const min = margin;
-    const max = size2 - margin;
-    return createDataURL(size2, size2, function(x, y) {
+    const max = size - margin;
+    return createDataURL(size, size, function(x, y) {
       if (min <= x && x < max && min <= y && y < max) {
         const c = Math.floor((x - min) / cellSize);
         const r = Math.floor((y - min) / cellSize);
@@ -1182,17 +1518,17 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
   _this.createImgTag = function(cellSize, margin, alt) {
     cellSize = cellSize || 2;
     margin = typeof margin == "undefined" ? cellSize * 4 : margin;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
+    const size = _this.getModuleCount() * cellSize + margin * 2;
     let img = "";
     img += "<img";
     img += ' src="';
     img += _this.createDataURL(cellSize, margin);
     img += '"';
     img += ' width="';
-    img += size2;
+    img += size;
     img += '"';
     img += ' height="';
-    img += size2;
+    img += size;
     img += '"';
     if (alt) {
       img += ' alt="';
@@ -1229,9 +1565,9 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
   const _createHalfASCII = function(margin) {
     const cellSize = 1;
     margin = typeof margin == "undefined" ? cellSize * 2 : margin;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
+    const size = _this.getModuleCount() * cellSize + margin * 2;
     const min = margin;
-    const max = size2 - margin;
+    const max = size - margin;
     let y, x, r1, r2, p;
     const blocks = {
       "\u2588\u2588": "\u2588",
@@ -1246,10 +1582,10 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
       "  ": " "
     };
     let ascii = "";
-    for (y = 0; y < size2; y += 2) {
+    for (y = 0; y < size; y += 2) {
       r1 = Math.floor((y - min) / cellSize);
       r2 = Math.floor((y + 1 - min) / cellSize);
-      for (x = 0; x < size2; x += 1) {
+      for (x = 0; x < size; x += 1) {
         p = "\u2588";
         if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
           p = " ";
@@ -1263,8 +1599,8 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
       }
       ascii += "\n";
     }
-    if (size2 % 2 && margin > 0) {
-      return ascii.substring(0, ascii.length - size2 - 1) + Array(size2 + 1).join("\u2580");
+    if (size % 2 && margin > 0) {
+      return ascii.substring(0, ascii.length - size - 1) + Array(size + 1).join("\u2580");
     }
     return ascii.substring(0, ascii.length - 1);
   };
@@ -1275,18 +1611,18 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     }
     cellSize -= 1;
     margin = typeof margin == "undefined" ? cellSize * 2 : margin;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
+    const size = _this.getModuleCount() * cellSize + margin * 2;
     const min = margin;
-    const max = size2 - margin;
+    const max = size - margin;
     let y, x, r, p;
     const white = Array(cellSize + 1).join("\u2588\u2588");
     const black = Array(cellSize + 1).join("  ");
     let ascii = "";
     let line = "";
-    for (y = 0; y < size2; y += 1) {
+    for (y = 0; y < size; y += 1) {
       r = Math.floor((y - min) / cellSize);
       line = "";
-      for (x = 0; x < size2; x += 1) {
+      for (x = 0; x < size; x += 1) {
         p = 1;
         if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
           p = 0;
@@ -2751,7 +3087,12 @@ function desenhar(s, agora) {
   const F = (n, f = s.fonte) => `700 ${Math.round(n)}px ${f}`, SANS = '"DM Sans",system-ui,sans-serif';
   x.fillStyle = "#000";
   x.fillRect(0, 0, W2, H);
-  for (const cam of s.camadas) if (cam.width && cam.height) x.drawImage(cam, 0, 0, W2, H);
+  for (const cam of s.camadas) {
+    if (!cam.width || !cam.height) continue;
+    x.globalAlpha = cam.style.opacity === "" ? 1 : +cam.style.opacity;
+    x.drawImage(cam, 0, 0, W2, H);
+  }
+  x.globalAlpha = 1;
   const m = 32, topo = Math.min(80, H * 0.06);
   if (s.logo.complete && s.logo.naturalWidth) x.drawImage(s.logo, m, topo, 76, 76);
   texto(x, "RONALD JUMP", m + 90, topo + 52, F(40), "#fff", "left");
@@ -2773,132 +3114,22 @@ function desenhar(s, agora) {
   texto(x, String(e.saltos), 0, 0, F(210), cor.c1);
   x.restore();
   texto(x, `${e.rotulo.toUpperCase()}  \xB7  ${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
-  if (e.festa) {
-    const y = H * 0.36;
-    x.fillStyle = "rgba(0,0,0,.6)";
-    x.fillRect(0, y - 130, W2, 300);
-    texto(x, e.festa.titulo, cx, y - 40, F(84), cor.c2);
-    texto(x, e.festa.sub, cx, y + 50, F(72), "#fff");
-    if (e.festa.premio) texto(x, e.festa.premio, cx, y + 125, F(38, SANS), "#fff");
-  }
 }
 
 // src/celebration.js
 var fxc = document.getElementById("fx");
 var fx = fxc.getContext("2d");
-var banner = document.getElementById("banner");
+var treino = document.getElementById("workout");
+var aviso = document.getElementById("altAviso");
+var centro = treino.querySelector(".center");
 var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-var CONFETTI = ["#e8c231", "#d4511a", "#2bb3c0", "#f5f0e8"];
-var parts = [];
+var SUBIDA = 1800;
+var TOTAL = 3800;
+var ENTRA = 220;
+var SAI = 380;
 var raf = 0;
-var hideT = 0;
-var nivel = (n) => n % 500 === 0 ? 3 : n % 100 === 0 ? 2 : 1;
-function size() {
-  const d = Math.min(devicePixelRatio || 1, 2);
-  fxc.width = innerWidth * d;
-  fxc.height = innerHeight * d;
-  fx.setTransform(d, 0, 0, d, 0, 0);
-}
-function spawn(tier) {
-  const W2 = innerWidth, H = innerHeight, coins = [40, 80, 150][tier - 1], conf = [30, 70, 120][tier - 1];
-  for (let i = 0; i < coins; i++) {
-    const fromLeft = i % 2 === 0;
-    parts.push({
-      k: "c",
-      x: fromLeft ? W2 * 0.1 : W2 * 0.9,
-      y: H * 0.78,
-      vx: (fromLeft ? 1 : -1) * (2 + Math.random() * 6),
-      vy: -(11 + Math.random() * 10),
-      r: 9 + Math.random() * 8,
-      a: Math.random() * 6,
-      va: 0.15 + Math.random() * 0.2,
-      life: 0
-    });
-  }
-  for (let i = 0; i < conf; i++)
-    parts.push({
-      k: "f",
-      x: Math.random() * W2,
-      y: -20 - Math.random() * H * 0.4,
-      vx: (Math.random() - 0.5) * 3,
-      vy: 2 + Math.random() * 4,
-      w: 6 + Math.random() * 6,
-      h: 3 + Math.random() * 5,
-      a: Math.random() * 6,
-      va: (Math.random() - 0.5) * 0.4,
-      col: CONFETTI[i % 4],
-      life: 0
-    });
-}
-function frame() {
-  fx.clearRect(0, 0, innerWidth, innerHeight);
-  parts = parts.filter((p) => p.y < innerHeight + 40 && p.life < 260);
-  for (const p of parts) {
-    p.life++;
-    p.x += p.vx;
-    p.y += p.vy;
-    p.a += p.va;
-    if (p.k === "c") {
-      p.vy += 0.5;
-      const sx = Math.abs(Math.cos(p.a));
-      fx.save();
-      fx.translate(p.x, p.y);
-      fx.scale(Math.max(sx, 0.15), 1);
-      fx.fillStyle = "#e8c231";
-      fx.beginPath();
-      fx.arc(0, 0, p.r, 0, 7);
-      fx.fill();
-      fx.strokeStyle = "#a8861a";
-      fx.lineWidth = 2.5;
-      fx.stroke();
-      fx.strokeStyle = "#fff3b0";
-      fx.lineWidth = 1.5;
-      fx.beginPath();
-      fx.arc(0, 0, p.r * 0.6, 0, 7);
-      fx.stroke();
-      fx.restore();
-    } else {
-      p.vy += 0.06;
-      p.vx *= 0.995;
-      fx.save();
-      fx.translate(p.x, p.y);
-      fx.rotate(p.a);
-      fx.fillStyle = p.col;
-      fx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      fx.restore();
-    }
-  }
-  if (parts.length) raf = requestAnimationFrame(frame);
-  else {
-    raf = 0;
-    fx.clearRect(0, 0, innerWidth, innerHeight);
-  }
-}
-function reels(n) {
-  const box = banner.querySelector(".reels");
-  box.innerHTML = "";
-  [...String(n)].forEach((d, i) => {
-    const cells = [], total = 14;
-    for (let k = 0; k < total - 1; k++) cells.push(Math.floor(Math.random() * 10));
-    cells.push(+d);
-    const reel = document.createElement("div");
-    reel.className = "reel";
-    const strip = document.createElement("div");
-    strip.className = "strip";
-    strip.innerHTML = cells.map((c) => `<span>${c}</span>`).join("");
-    reel.appendChild(strip);
-    box.appendChild(reel);
-    if (reduce) {
-      strip.style.transform = `translateY(-${total - 1}em)`;
-      return;
-    }
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      strip.style.transition = `transform ${1 + i * 0.28}s cubic-bezier(.15,.85,.25,1)`;
-      strip.style.transform = `translateY(-${total - 1}em)`;
-    }));
-  });
-}
-function tone(a, f, t0, d, type = "triangle", v = 0.14) {
+var brilhoT = 0;
+function tone(a, f, t0, d, type = "triangle", v = 0.12) {
   const o = a.createOscillator(), g2 = a.createGain();
   o.type = type;
   o.frequency.value = f;
@@ -2909,44 +3140,81 @@ function tone(a, f, t0, d, type = "triangle", v = 0.14) {
   o.start(t0);
   o.stop(t0 + d + 0.02);
 }
-function som(a, tier) {
-  const t2 = a.currentTime;
-  for (let i = 0; i < 10; i++) tone(a, 300 + i * 25, t2 + i * 0.08, 0.03, "square", 0.04);
-  const base = t2 + 0.85;
-  const notas = [[1047, 1319, 1568], [1047, 1319, 1568, 2093, 2637], [784, 1047, 1319, 1568, 2093, 2637, 3136]][tier - 1];
-  notas.forEach((f, i) => tone(a, f, base + i * 0.07, 0.4));
-  for (let i = 0; i < tier * 5; i++) tone(a, 2600 + Math.random() * 1400, base + 0.3 + i * 0.06, 0.09, "sine", 0.06);
+function somAltura(a) {
+  const t0 = a.currentTime;
+  [392, 440, 523, 587, 659, 784, 880, 1047].forEach((f, i) => tone(a, f, t0 + i * 0.2, 0.35));
+  [523, 659, 784, 1047, 1319].forEach((f) => tone(a, f, t0 + 1.7, 1.3, "triangle", 0.09));
 }
-function celebrate(n, { actx: actx2 = null, vibrate = false, premio: premio2 = null } = {}) {
-  const tier = nivel(n);
-  banner.className = "t" + tier;
-  banner.querySelector(".title").textContent = ["COMBO!", "JACKPOT!", "MEGA JACKPOT!"][tier - 1];
-  banner.querySelector(".sub").textContent = n + " saltos";
-  const pr = banner.querySelector(".premio");
-  if (pr) pr.textContent = premio2 ? premio2.emoji + " " + premio2.nome : "";
-  reels(n);
-  banner.hidden = false;
-  void banner.offsetWidth;
-  banner.classList.add("show");
-  clearTimeout(hideT);
-  hideT = setTimeout(() => {
-    banner.classList.remove("show");
-    setTimeout(() => {
-      banner.hidden = true;
-    }, 350);
-  }, 2600 + tier * 400);
-  if (!reduce) {
-    size();
-    spawn(tier);
-    if (!raf) raf = requestAnimationFrame(frame);
+function somBrilho(a) {
+  tone(a, 784, a.currentTime, 0.25);
+  tone(a, 1175, a.currentTime + 0.12, 0.4);
+}
+function letras(txt, x, y, px, peso, familia, cor, larg) {
+  fx.font = `${peso} ${px}px ${familia}`;
+  const w = fx.measureText(txt).width;
+  if (w > larg) fx.font = `${peso} ${Math.floor(px * larg / w)}px ${familia}`;
+  fx.fillStyle = cor;
+  fx.fillText(txt, x, y);
+}
+function cena(a, p, opac) {
+  const d = Math.min(devicePixelRatio || 1, 2), W2 = innerWidth, H = innerHeight;
+  if (fxc.width !== Math.round(W2 * d) || fxc.height !== Math.round(H * d)) {
+    fxc.width = Math.round(W2 * d);
+    fxc.height = Math.round(H * d);
   }
-  if (actx2) {
-    try {
-      som(actx2, tier);
+  fx.setTransform(d, 0, 0, d, 0, 0);
+  fx.clearRect(0, 0, W2, H);
+  fx.save();
+  desenharAltura(fx, a, W2, H, p, 0.72, 0.43);
+  const disp = getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif", deitado = W2 > H * 1.1, y = deitado ? H * 0.42 : Math.max(104, H * 0.155), x = deitado ? W2 * 0.2 : W2 / 2, larg = deitado ? W2 * 0.34 : W2 - 40, px = Math.min(46, H * 0.09);
+  fx.textAlign = "center";
+  fx.textBaseline = "alphabetic";
+  letras(t(a.nome), x, y + px * 0.55, px, 700, disp, a.j, larg);
+  letras(metros(Math.round(a.m * (1 - (1 - p) ** 3))), x, y + px * 0.55 + 26, 19, 700, '"DM Sans",system-ui,sans-serif', a.j, larg);
+  fx.restore();
+  fxc.style.opacity = opac;
+}
+var comemorando = () => raf !== 0 || centro.classList.contains("brilho");
+function pararComemoracao() {
+  cancelAnimationFrame(raf);
+  raf = 0;
+  fx.setTransform(1, 0, 0, 1, 0, 0);
+  fx.clearRect(0, 0, fxc.width, fxc.height);
+  fxc.style.opacity = "";
+  treino.classList.remove("altura");
+  centro.classList.remove("brilho");
+}
+function celebrate(n, { actx: actx2 = null, vibrate = false } = {}) {
+  const a = altura(n);
+  if (!a) {
+    centro.classList.remove("brilho");
+    void centro.offsetWidth;
+    centro.classList.add("brilho");
+    clearTimeout(brilhoT);
+    brilhoT = setTimeout(() => centro.classList.remove("brilho"), 1300);
+    if (actx2) try {
+      somBrilho(actx2);
     } catch {
     }
+    if (vibrate && navigator.vibrate) navigator.vibrate([40, 40, 40]);
+    return;
   }
-  if (vibrate && navigator.vibrate) navigator.vibrate(tier === 1 ? [40, 40, 40] : [60, 40, 60, 40, 140]);
+  pararComemoracao();
+  treino.classList.add("altura");
+  aviso.textContent = `${t(a.nome)}. ${t(a.frase)}`;
+  const t0 = performance.now();
+  const quadro = () => {
+    const dt = performance.now() - t0;
+    if (dt >= TOTAL) return pararComemoracao();
+    raf = requestAnimationFrame(quadro);
+    cena(a, reduce ? 1 : Math.min(1, dt / SUBIDA), Math.min(1, dt / ENTRA, (TOTAL - dt) / SAI));
+  };
+  raf = requestAnimationFrame(quadro);
+  if (actx2) try {
+    somAltura(actx2);
+  } catch {
+  }
+  if (vibrate && navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 140]);
 }
 
 // src/rope-sound.js
@@ -3136,22 +3404,22 @@ var ContadorExercicio = class {
     const c = this.ciclos[0], v = (i) => lm[i].visibility ?? 1;
     const pernas = [[P.qE, P.tE], [P.qD, P.tD]].filter(([q, p]) => v(q) > VIS_CONTANDO && v(p) > VIS_CONTANDO);
     if (!pernas.length) return false;
-    const altura = pernas.reduce((a, [q, p]) => a + lm[p].y - lm[q].y, 0) / pernas.length;
+    const altura2 = pernas.reduce((a, [q, p]) => a + lm[p].y - lm[q].y, 0) / pernas.length;
     const ombros = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
     if (!this.ref) {
-      if (altura < 0.08) return false;
-      this.ref = { altura, ombros };
+      if (altura2 < 0.08) return false;
+      this.ref = { altura: altura2, ombros };
     }
     const r = this.ref;
     if (!c.dentro) {
-      const a = altura > r.altura ? 0.3 : c.v !== null && c.v < c.volta ? 0.02 : 0;
-      r.altura += a * (altura - r.altura);
+      const a = altura2 > r.altura ? 0.3 : c.v !== null && c.v < c.volta ? 0.02 : 0;
+      r.altura += a * (altura2 - r.altura);
       r.ombros += a * (ombros - r.ombros);
     }
-    let fundo = 1 - altura / r.altura;
+    let fundo = 1 - altura2 / r.altura;
     if (r.ombros > r.altura * 0.25) {
       const enc = ombros / r.ombros;
-      if (enc < 0.85 && altura / r.altura > enc * 0.88) fundo = 0;
+      if (enc < 0.85 && altura2 / r.altura > enc * 0.88) fundo = 0;
     }
     const fez = c.update(fundo, agora);
     if (this.preso(c, agora, 5e3)) this.recomecar();
@@ -3271,7 +3539,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 27;
+var VERSAO = 28;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -3378,7 +3646,7 @@ function sairLocal() {
   user = null;
   history = [];
   pending = [];
-  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest"].forEach((k) => {
+  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura"].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {
@@ -3581,6 +3849,13 @@ function renderProfile() {
   $("pCountry").value = profile.country;
   $("pMetaDia").value = profile.metaDia || 300;
   $("pPremios").textContent = tt`\u{1F3C5} Pr\xEAmios conquistados: ${num(profile.premios || 0)}`;
+  renderAlturas();
+}
+function renderAlturas() {
+  const melhor = Math.max(store.get("rj.altura", 0) || 0, ...history.map((h) => h.jumps || 0));
+  $("altTotal").textContent = tt`${ALTURAS.filter((a) => a.n <= melhor).length} de ${ALTURAS.length}`;
+  $("altLista").innerHTML = ALTURAS.map((a) => `<li class="${a.n <= melhor ? "" : "falta"}"><canvas width="240" height="330" aria-hidden="true"></canvas><b>${num(a.n)}</b><small>${t(a.nome)}</small></li>`).join("");
+  $("altLista").querySelectorAll("canvas").forEach((c, i) => pintarCanvas(c, ALTURAS[i]));
 }
 async function salvarConta() {
   saveProfile();
@@ -4072,7 +4347,6 @@ async function startWorkout() {
   W.running = true;
   W.pausa = false;
   W.end = null;
-  W.premios = [];
   W.tempos = [];
   W.meta = false;
   W.gravou = false;
@@ -4281,12 +4555,10 @@ async function startWorkout() {
           else beep(880, 45);
           buzz(12);
           if (counter.count % 50 === 0) {
-            const pr = premio(counter.count);
-            W.premios.push(pr.emoji);
             profile.premios = (profile.premios || 0) + 1;
             saveProfile();
             renderProfile();
-            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound, premio: pr });
+            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound });
             const k50 = kcal(active, profile.kg), cf50 = comida(k50);
             kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
           }
@@ -4468,7 +4740,7 @@ $("dicaOk").addEventListener("click", () => abrirDica(false));
 $("ajuda").addEventListener("click", () => abrirDica(true));
 var kcalPopT = 0;
 function kcalPop(t1, t2, tent = 0) {
-  if (!$("banner").hidden) {
+  if (comemorando()) {
     if (tent < 5) setTimeout(() => {
       if (W.running) kcalPop(t1, t2, tent + 1);
     }, 1200);
@@ -4493,14 +4765,13 @@ function comecarVideo(counter, goal) {
     actx,
     tema: () => TEMA,
     lerEstado: () => {
-      const segs = W.end ? W.end.secs : 0, b = $("banner"), k = kcalDe(segs, profile.kg, W.ex);
+      const segs = W.end ? W.end.secs : 0, k = kcalDe(segs, profile.kg, W.ex);
       return {
         saltos: counter.count,
         rotulo: unidade(counter.count, W.ex),
         segs,
         kcal: k,
-        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
-        festa: b.hidden ? null : { titulo: b.querySelector(".title").textContent, sub: b.querySelector(".sub").textContent, premio: b.querySelector(".premio").textContent }
+        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v
       };
     },
     aoLimite: () => {
@@ -4573,6 +4844,7 @@ function endWorkout(silent, manterCamera) {
   if (!manterCamera) descartarGravacao();
   abrirDica(false);
   estado("oculto");
+  pararComemoracao();
   $("kcalPop").hidden = true;
   $("pausa").hidden = true;
   W.pausa = false;
@@ -4605,6 +4877,8 @@ function finish() {
   history.unshift(item);
   history = history.slice(0, 500);
   store.set("rj.hist", history);
+  store.set("rj.altura", Math.max(store.get("rj.altura", 0) || 0, item.jumps));
+  renderAlturas();
   $("rJumps").textContent = num(e.jumps);
   $("rUn").textContent = unidade(e.jumps, ex);
   $("rPaceUn").textContent = ex ? t("por minuto") : t("saltos/min");
@@ -4618,11 +4892,17 @@ function finish() {
     $("rKcalTxt").textContent = tt`Voc\xEA queimou ${num(k, 1)} kcal`;
     $("rFood").textContent = cf.texto;
   }
-  $("rPremios").textContent = W.premios && W.premios.length ? t("Pr\xEAmios deste treino: ") + W.premios.join(" ") : "";
+  const alt = melhorAltura(item.jumps);
+  $("rAltura").hidden = !alt;
+  if (alt) {
+    $("rAltNome").textContent = t(alt.nome);
+    $("rAltFrase").textContent = `${metros(alt.m)}. ${t(alt.frase)}`;
+    pintarCanvas($("rAltCv"), alt, !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
   $("rMeta").hidden = !W.meta;
   const rt = ex ? null : ritmoDe(W.tempos || []);
   $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
   if (W.gravou) fecharVideo();
@@ -4662,6 +4942,7 @@ $("stop").addEventListener("click", () => {
   if (!W.running) return;
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
+  pararComemoracao();
   $("pausaInfo").textContent = `${num(e.jumps)} ${unidade(e.jumps, W.ex)} \xB7 ${mmss(e.secs)}`;
   pausarGravacao(true);
   $("recPill").classList.add("parado");
@@ -4692,7 +4973,7 @@ $("rShare").addEventListener("click", async () => {
   if (!it) return;
   const text = it.ex ? tt`Fiz ${it.n} ${nomeReps(it.ex, it.n)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
-    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, premios: it.premios, ritmo: it.ritmo, site: location.host });
+    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Ronald Jump", text });

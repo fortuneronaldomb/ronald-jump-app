@@ -1,119 +1,16 @@
+// Comemorações do treino. Em 50, 100, 200, 300, 500 e 1.000 saltos, a "altura" conquistada toma a tela
+// por uns segundos (desenhada no canvas #fx, que também entra no vídeo). Nos outros múltiplos de 50, só um brilho no contador.
+import { t } from "./i18n.js";
 import { saida } from "./gravador.js";
-var fxc = document.getElementById("fx");
-var fx = fxc.getContext("2d");
-var banner = document.getElementById("banner");
-var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-var CONFETTI = ["#e8c231", "#d4511a", "#2bb3c0", "#f5f0e8"];
-var parts = [];
-var raf = 0;
-var hideT = 0;
-var nivel = (n) => n % 500 === 0 ? 3 : n % 100 === 0 ? 2 : 1;
-function size() {
-  const d = Math.min(devicePixelRatio || 1, 2);
-  fxc.width = innerWidth * d;
-  fxc.height = innerHeight * d;
-  fx.setTransform(d, 0, 0, d, 0, 0);
-}
-function spawn(tier) {
-  const W2 = innerWidth, H = innerHeight, coins = [40, 80, 150][tier - 1], conf = [30, 70, 120][tier - 1];
-  for (let i = 0; i < coins; i++) {
-    const fromLeft = i % 2 === 0;
-    parts.push({
-      k: "c",
-      x: fromLeft ? W2 * 0.1 : W2 * 0.9,
-      y: H * 0.78,
-      vx: (fromLeft ? 1 : -1) * (2 + Math.random() * 6),
-      vy: -(11 + Math.random() * 10),
-      r: 9 + Math.random() * 8,
-      a: Math.random() * 6,
-      va: 0.15 + Math.random() * 0.2,
-      life: 0
-    });
-  }
-  for (let i = 0; i < conf; i++)
-    parts.push({
-      k: "f",
-      x: Math.random() * W2,
-      y: -20 - Math.random() * H * 0.4,
-      vx: (Math.random() - 0.5) * 3,
-      vy: 2 + Math.random() * 4,
-      w: 6 + Math.random() * 6,
-      h: 3 + Math.random() * 5,
-      a: Math.random() * 6,
-      va: (Math.random() - 0.5) * 0.4,
-      col: CONFETTI[i % 4],
-      life: 0
-    });
-}
-function frame() {
-  fx.clearRect(0, 0, innerWidth, innerHeight);
-  parts = parts.filter((p) => p.y < innerHeight + 40 && p.life < 260);
-  for (const p of parts) {
-    p.life++;
-    p.x += p.vx;
-    p.y += p.vy;
-    p.a += p.va;
-    if (p.k === "c") {
-      p.vy += 0.5;
-      const sx = Math.abs(Math.cos(p.a));
-      fx.save();
-      fx.translate(p.x, p.y);
-      fx.scale(Math.max(sx, 0.15), 1);
-      fx.fillStyle = "#e8c231";
-      fx.beginPath();
-      fx.arc(0, 0, p.r, 0, 7);
-      fx.fill();
-      fx.strokeStyle = "#a8861a";
-      fx.lineWidth = 2.5;
-      fx.stroke();
-      fx.strokeStyle = "#fff3b0";
-      fx.lineWidth = 1.5;
-      fx.beginPath();
-      fx.arc(0, 0, p.r * 0.6, 0, 7);
-      fx.stroke();
-      fx.restore();
-    } else {
-      p.vy += 0.06;
-      p.vx *= 0.995;
-      fx.save();
-      fx.translate(p.x, p.y);
-      fx.rotate(p.a);
-      fx.fillStyle = p.col;
-      fx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      fx.restore();
-    }
-  }
-  if (parts.length) raf = requestAnimationFrame(frame);
-  else {
-    raf = 0;
-    fx.clearRect(0, 0, innerWidth, innerHeight);
-  }
-}
-function reels(n) {
-  const box = banner.querySelector(".reels");
-  box.innerHTML = "";
-  [...String(n)].forEach((d, i) => {
-    const cells = [], total = 14;
-    for (let k = 0; k < total - 1; k++) cells.push(Math.floor(Math.random() * 10));
-    cells.push(+d);
-    const reel = document.createElement("div");
-    reel.className = "reel";
-    const strip = document.createElement("div");
-    strip.className = "strip";
-    strip.innerHTML = cells.map((c) => `<span>${c}</span>`).join("");
-    reel.appendChild(strip);
-    box.appendChild(reel);
-    if (reduce) {
-      strip.style.transform = `translateY(-${total - 1}em)`;
-      return;
-    }
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      strip.style.transition = `transform ${1 + i * 0.28}s cubic-bezier(.15,.85,.25,1)`;
-      strip.style.transform = `translateY(-${total - 1}em)`;
-    }));
-  });
-}
-function tone(a, f, t0, d, type = "triangle", v = 0.14) {
+import { altura, desenharAltura, metros } from "./alturas.js";
+
+const fxc = document.getElementById("fx"), fx = fxc.getContext("2d");
+const treino = document.getElementById("workout"), aviso = document.getElementById("altAviso"), centro = treino.querySelector(".center");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SUBIDA = 1800, TOTAL = 3800, ENTRA = 220, SAI = 380;
+let raf = 0, brilhoT = 0;
+
+function tone(a, f, t0, d, type = "triangle", v = 0.12) {
   const o = a.createOscillator(), g = a.createGain();
   o.type = type;
   o.frequency.value = f;
@@ -124,44 +21,79 @@ function tone(a, f, t0, d, type = "triangle", v = 0.14) {
   o.start(t0);
   o.stop(t0 + d + 0.02);
 }
-function som(a, tier) {
-  const t = a.currentTime;
-  for (let i = 0; i < 10; i++) tone(a, 300 + i * 25, t + i * 0.08, 0.03, "square", 0.04);
-  const base = t + 0.85;
-  const notas = [[1047, 1319, 1568], [1047, 1319, 1568, 2093, 2637], [784, 1047, 1319, 1568, 2093, 2637, 3136]][tier - 1];
-  notas.forEach((f, i) => tone(a, f, base + i * 0.07, 0.4));
-  for (let i = 0; i < tier * 5; i++) tone(a, 2600 + Math.random() * 1400, base + 0.3 + i * 0.06, 0.09, "sine", 0.06);
+// Notas subindo junto com a pessoa e um acorde na chegada ao topo.
+function somAltura(a) {
+  const t0 = a.currentTime;
+  [392, 440, 523, 587, 659, 784, 880, 1047].forEach((f, i) => tone(a, f, t0 + i * 0.2, 0.35));
+  [523, 659, 784, 1047, 1319].forEach((f) => tone(a, f, t0 + 1.7, 1.3, "triangle", 0.09));
 }
-function celebrate(n, { actx: actx2 = null, vibrate = false, premio: premio2 = null } = {}) {
-  const tier = nivel(n);
-  banner.className = "t" + tier;
-  banner.querySelector(".title").textContent = ["COMBO!", "JACKPOT!", "MEGA JACKPOT!"][tier - 1];
-  banner.querySelector(".sub").textContent = n + " saltos";
-  const pr = banner.querySelector(".premio");
-  if (pr) pr.textContent = premio2 ? premio2.emoji + " " + premio2.nome : "";
-  reels(n);
-  banner.hidden = false;
-  void banner.offsetWidth;
-  banner.classList.add("show");
-  clearTimeout(hideT);
-  hideT = setTimeout(() => {
-    banner.classList.remove("show");
-    setTimeout(() => {
-      banner.hidden = true;
-    }, 350);
-  }, 2600 + tier * 400);
-  if (!reduce) {
-    size();
-    spawn(tier);
-    if (!raf) raf = requestAnimationFrame(frame);
-  }
-  if (actx2) {
-    try {
-      som(actx2, tier);
-    } catch {
-    }
-  }
-  if (vibrate && navigator.vibrate) navigator.vibrate(tier === 1 ? [40, 40, 40] : [60, 40, 60, 40, 140]);
+function somBrilho(a) {
+  tone(a, 784, a.currentTime, 0.25);
+  tone(a, 1175, a.currentTime + 0.12, 0.4);
 }
 
-export { fxc, fx, banner, reduce, CONFETTI, parts, raf, hideT, nivel, size, spawn, frame, reels, tone, som, celebrate };
+function letras(txt, x, y, px, peso, familia, cor, larg) {
+  fx.font = `${peso} ${px}px ${familia}`;
+  const w = fx.measureText(txt).width;
+  if (w > larg) fx.font = `${peso} ${Math.floor(px * larg / w)}px ${familia}`;
+  fx.fillStyle = cor;
+  fx.fillText(txt, x, y);
+}
+
+function cena(a, p, opac) {
+  const d = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  if (fxc.width !== Math.round(W * d) || fxc.height !== Math.round(H * d)) {
+    fxc.width = Math.round(W * d);
+    fxc.height = Math.round(H * d);
+  }
+  fx.setTransform(d, 0, 0, d, 0, 0);
+  fx.clearRect(0, 0, W, H);
+  fx.save();
+  desenharAltura(fx, a, W, H, p, 0.72, 0.43);
+  const disp = getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif", deitado = W > H * 1.1, y = deitado ? H * 0.42 : Math.max(104, H * 0.155), x = deitado ? W * 0.2 : W / 2, larg = deitado ? W * 0.34 : W - 40, px = Math.min(46, H * 0.09);
+  fx.textAlign = "center";
+  fx.textBaseline = "alphabetic";
+  letras(t(a.nome), x, y + px * 0.55, px, 700, disp, a.j, larg);
+  letras(metros(Math.round(a.m * (1 - (1 - p) ** 3))), x, y + px * 0.55 + 26, 19, 700, '"DM Sans",system-ui,sans-serif', a.j, larg);
+  fx.restore();
+  fxc.style.opacity = opac;
+}
+
+export const comemorando = () => raf !== 0 || centro.classList.contains("brilho");
+
+export function pararComemoracao() {
+  cancelAnimationFrame(raf);
+  raf = 0;
+  fx.setTransform(1, 0, 0, 1, 0, 0);
+  fx.clearRect(0, 0, fxc.width, fxc.height);
+  fxc.style.opacity = "";
+  treino.classList.remove("altura");
+  centro.classList.remove("brilho");
+}
+
+export function celebrate(n, { actx = null, vibrate = false } = {}) {
+  const a = altura(n);
+  if (!a) {
+    centro.classList.remove("brilho");
+    void centro.offsetWidth;
+    centro.classList.add("brilho");
+    clearTimeout(brilhoT);
+    brilhoT = setTimeout(() => centro.classList.remove("brilho"), 1300);
+    if (actx) try { somBrilho(actx); } catch {}
+    if (vibrate && navigator.vibrate) navigator.vibrate([40, 40, 40]);
+    return;
+  }
+  pararComemoracao();
+  treino.classList.add("altura");
+  aviso.textContent = `${t(a.nome)}. ${t(a.frase)}`;
+  const t0 = performance.now();
+  const quadro = () => {
+    const dt = performance.now() - t0;
+    if (dt >= TOTAL) return pararComemoracao();
+    raf = requestAnimationFrame(quadro);
+    cena(a, reduce ? 1 : Math.min(1, dt / SUBIDA), Math.min(1, dt / ENTRA, (TOTAL - dt) / SAI));
+  };
+  raf = requestAnimationFrame(quadro);
+  if (actx) try { somAltura(actx); } catch {}
+  if (vibrate && navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 140]);
+}

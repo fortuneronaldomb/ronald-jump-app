@@ -20,7 +20,7 @@ const pad = (n) => String(Math.floor(n)).padStart(2, "0");
 
 let g = null;
 
-// camadas: canvas empilhados como na tela. lerEstado(): { saltos, rotulo, segs, kcal, frac, festa }
+// camadas: canvas empilhados como na tela. lerEstado(): { saltos, rotulo, segs, kcal, frac }
 export function iniciarGravacao({ camadas, lerEstado, actx, tema, aoLimite }) {
   descartarGravacao();
   if (!podeGravar()) return false;
@@ -140,7 +140,12 @@ function desenhar(s, agora) {
   const F = (n, f = s.fonte) => `700 ${Math.round(n)}px ${f}`, SANS = '"DM Sans",system-ui,sans-serif';
   x.fillStyle = "#000";
   x.fillRect(0, 0, W, H);
-  for (const cam of s.camadas) if (cam.width && cam.height) x.drawImage(cam, 0, 0, W, H);
+  for (const cam of s.camadas) {
+    if (!cam.width || !cam.height) continue;
+    x.globalAlpha = cam.style.opacity === "" ? 1 : +cam.style.opacity;
+    x.drawImage(cam, 0, 0, W, H);
+  }
+  x.globalAlpha = 1;
 
   // topo: marca e tempo
   const m = 32, topo = Math.min(80, H * 0.06);
@@ -163,14 +168,4 @@ function desenhar(s, agora) {
   texto(x, String(e.saltos), 0, 0, F(210), cor.c1);
   x.restore();
   texto(x, `${e.rotulo.toUpperCase()}  ·  ${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
-
-  // comemoração a cada 50 saltos
-  if (e.festa) {
-    const y = H * 0.36;
-    x.fillStyle = "rgba(0,0,0,.6)";
-    x.fillRect(0, y - 130, W, 300);
-    texto(x, e.festa.titulo, cx, y - 40, F(84), cor.c2);
-    texto(x, e.festa.sub, cx, y + 50, F(72), "#fff");
-    if (e.festa.premio) texto(x, e.festa.premio, cx, y + 125, F(38, SANS), "#fff");
-  }
 }

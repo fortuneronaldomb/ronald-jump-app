@@ -1,11 +1,12 @@
 import { t, tt, LANG, LOCALE, mudarIdioma, traduzirPagina } from "./i18n.js";
 traduzirPagina();
 { const sel = document.getElementById("pLang"); if (sel) { sel.value = LANG; sel.onchange = () => mudarIdioma(sel.value); } }
-import { JumpCounter, MET_PULO, kcal, comida, premio, ritmoDe } from "./jump-counter.js";
+import { JumpCounter, MET_PULO, kcal, comida, ritmoDe } from "./jump-counter.js";
 import { nivelCorda, visivelCorda } from "./rope-shape.js";
 import { gerarCartao } from "./cartao.js";
 import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js";
-import { celebrate } from "./celebration.js";
+import { celebrate, comemorando, pararComemoracao } from "./celebration.js";
+import { ALTURAS, melhorAltura, metros, pintarCanvas } from "./alturas.js";
 import { somCorda } from "./rope-sound.js";
 import { EXERCICIOS, ContadorExercicio, desenharExercicio, exercicioValido, nomeReps } from "./exercicios.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
@@ -16,7 +17,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 27;
+var VERSAO = 28;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -117,7 +118,7 @@ function sairLocal() {
   user = null;
   history = [];
   pending = [];
-  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest"].forEach((k) => {
+  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura"].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {
@@ -321,6 +322,14 @@ function renderProfile() {
   $("pCountry").value = profile.country;
   $("pMetaDia").value = profile.metaDia || 300;
   $("pPremios").textContent = tt`\u{1F3C5} Pr\xEAmios conquistados: ${num(profile.premios || 0)}`;
+  renderAlturas();
+}
+// Coleção do Perfil: conta o melhor treino, inclusive os feitos antes de as alturas existirem.
+function renderAlturas() {
+  const melhor = Math.max(store.get("rj.altura", 0) || 0, ...history.map((h) => h.jumps || 0));
+  $("altTotal").textContent = tt`${ALTURAS.filter((a) => a.n <= melhor).length} de ${ALTURAS.length}`;
+  $("altLista").innerHTML = ALTURAS.map((a) => `<li class="${a.n <= melhor ? "" : "falta"}"><canvas width="240" height="330" aria-hidden="true"></canvas><b>${num(a.n)}</b><small>${t(a.nome)}</small></li>`).join("");
+  $("altLista").querySelectorAll("canvas").forEach((c, i) => pintarCanvas(c, ALTURAS[i]));
 }
 async function salvarConta() {
   saveProfile();
@@ -812,7 +821,6 @@ async function startWorkout() {
   W.running = true;
   W.pausa = false;
   W.end = null;
-  W.premios = [];
   W.tempos = [];
   W.meta = false;
   W.gravou = false;
@@ -1021,12 +1029,10 @@ async function startWorkout() {
           else beep(880, 45);
           buzz(12);
           if (counter.count % 50 === 0) {
-            const pr = premio(counter.count);
-            W.premios.push(pr.emoji);
             profile.premios = (profile.premios || 0) + 1;
             saveProfile();
             renderProfile();
-            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound, premio: pr });
+            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound });
             const k50 = kcal(active, profile.kg), cf50 = comida(k50);
             kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
           }
@@ -1208,7 +1214,7 @@ $("dicaOk").addEventListener("click", () => abrirDica(false));
 $("ajuda").addEventListener("click", () => abrirDica(true));
 var kcalPopT = 0;
 function kcalPop(t1, t2, tent = 0) {
-  if (!$("banner").hidden) {
+  if (comemorando()) {
     if (tent < 5) setTimeout(() => {
       if (W.running) kcalPop(t1, t2, tent + 1);
     }, 1200);
@@ -1234,14 +1240,13 @@ function comecarVideo(counter, goal) {
     actx,
     tema: () => TEMA,
     lerEstado: () => {
-      const segs = W.end ? W.end.secs : 0, b = $("banner"), k = kcalDe(segs, profile.kg, W.ex);
+      const segs = W.end ? W.end.secs : 0, k = kcalDe(segs, profile.kg, W.ex);
       return {
         saltos: counter.count,
         rotulo: unidade(counter.count, W.ex),
         segs,
         kcal: k,
-        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
-        festa: b.hidden ? null : { titulo: b.querySelector(".title").textContent, sub: b.querySelector(".sub").textContent, premio: b.querySelector(".premio").textContent }
+        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v
       };
     },
     aoLimite: () => {
@@ -1311,6 +1316,7 @@ function endWorkout(silent, manterCamera) {
   if (!manterCamera) descartarGravacao();
   abrirDica(false);
   estado("oculto");
+  pararComemoracao();
   $("kcalPop").hidden = true;
   $("pausa").hidden = true;
   W.pausa = false;
@@ -1344,6 +1350,8 @@ function finish() {
   history.unshift(item);
   history = history.slice(0, 500);
   store.set("rj.hist", history);
+  store.set("rj.altura", Math.max(store.get("rj.altura", 0) || 0, item.jumps));
+  renderAlturas();
   $("rJumps").textContent = num(e.jumps);
   $("rUn").textContent = unidade(e.jumps, ex);
   $("rPaceUn").textContent = ex ? t("por minuto") : t("saltos/min");
@@ -1357,11 +1365,17 @@ function finish() {
     $("rKcalTxt").textContent = tt`Voc\xEA queimou ${num(k, 1)} kcal`;
     $("rFood").textContent = cf.texto;
   }
-  $("rPremios").textContent = W.premios && W.premios.length ? t("Pr\xEAmios deste treino: ") + W.premios.join(" ") : "";
+  const alt = melhorAltura(item.jumps);
+  $("rAltura").hidden = !alt;
+  if (alt) {
+    $("rAltNome").textContent = t(alt.nome);
+    $("rAltFrase").textContent = `${metros(alt.m)}. ${t(alt.frase)}`;
+    pintarCanvas($("rAltCv"), alt, !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
   $("rMeta").hidden = !W.meta;
   const rt = ex ? null : ritmoDe(W.tempos || []);
   $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
   if (W.gravou) fecharVideo();
@@ -1401,6 +1415,7 @@ $("stop").addEventListener("click", () => {
   if (!W.running) return;
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
+  pararComemoracao();
   $("pausaInfo").textContent = `${num(e.jumps)} ${unidade(e.jumps, W.ex)} \xB7 ${mmss(e.secs)}`;
   pausarGravacao(true);
   $("recPill").classList.add("parado");
@@ -1431,7 +1446,7 @@ $("rShare").addEventListener("click", async () => {
   if (!it) return;
   const text = it.ex ? tt`Fiz ${it.n} ${nomeReps(it.ex, it.n)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
-    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, premios: it.premios, ritmo: it.ritmo, site: location.host });
+    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Ronald Jump", text });
