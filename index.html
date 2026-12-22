@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Ronald Jump</title>
 <meta name="theme-color" content="#000000">
-<meta name="rj-versao" content="25">
+<meta name="rj-versao" content="27">
 <meta name="description" content="Conte seus saltos pela câmera, veja as calorias e entre no ranking.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -58,6 +58,8 @@
       <div id="goals" role="radiogroup" aria-label="Meta do treino"></div>
       <div class="metaj"><input id="metaJ" type="number" inputmode="numeric" min="10" max="5000" placeholder="Outra meta de saltos (ex.: 750)" aria-label="Outra meta de saltos"><button class="btn small" id="metaJok" type="button">Definir</button></div>
       <label class="switch" id="ropeLbl"><input type="checkbox" id="ropeToggle" checked><span>Mostrar corda virtual</span></label>
+      <label class="switch" id="gravarLbl" hidden><input type="checkbox" id="gravarToggle"><span>Gravar vídeo do treino</span></label>
+      <p class="muted gravarDica" id="gravarDica" hidden>O vídeo sai com você, o contador e os sons do app. A música do fone não entra: para ter a música, use a Gravação de Tela do celular.</p>
     </div>
     <div class="cartao">
       <div class="cabRot"><h2 class="sub">Últimos 7 dias</h2><small id="barsTot"></small></div>
@@ -120,7 +122,7 @@
     <p class="muted" id="iosHint" hidden>No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
     <button class="btn ghost so-conta" id="logout" type="button">Sair da conta</button>
     <h2 class="sub">Privacidade</h2>
-    <p class="muted">A câmera é usada só para detectar seus movimentos, direto no celular. O vídeo não é gravado nem enviado. Guardamos seu e-mail, nome, país, peso e os treinos. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></p>
+    <p class="muted">A câmera é usada só para detectar seus movimentos, direto no celular. O vídeo só é gravado se você ligar essa opção, fica no seu celular e não é enviado para nós. Guardamos seu e-mail, nome, país, peso e os treinos. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></p>
     <p class="muted">As calorias são uma estimativa (10 METs × peso × tempo) e não substituem orientação profissional.</p>
     <details class="danger sec so-conta"><summary>Segurança e meus dados</summary>
       <label class="field">Senha atual<input id="sOld" type="password" autocomplete="current-password"></label>
@@ -157,6 +159,7 @@
     <button class="x" id="cancel" type="button" aria-label="Sair do treino">✕</button>
     <button class="x h" id="ajuda" type="button" aria-label="Como posicionar o celular">?</button>
     <div class="pill"><i class="dot" id="sinalDot" aria-hidden="true"></i><b id="hTime">00:00</b></div>
+    <div class="pill rec" id="recPill" hidden><i aria-hidden="true"></i>REC</div>
     <div class="pill" hidden><b id="hKcal">0,0</b> kcal</div>
   </div>
   <div class="goalbar" id="goalbar" hidden><i id="goalfill"></i></div>
@@ -219,6 +222,11 @@
     <p class="premios" id="rPremios"></p>
     <p class="metaok" id="rMeta" hidden>🎯 Meta batida!</p>
     <p class="muted" id="rRank" role="status"></p>
+    <div id="rVideoBox" hidden>
+      <video id="rVideo" controls playsinline preload="metadata" hidden></video>
+      <p class="muted" id="rVideoMsg" role="status"></p>
+      <button class="btn" id="rVideoBtn" type="button" hidden>Salvar ou compartilhar vídeo</button>
+    </div>
     <button class="btn" id="rShare" type="button">Compartilhar</button>
     <button class="btn" id="rDeNovo" type="button">Treinar de novo</button>
     <button class="btn ghost" id="rClose" type="button">Voltar ao início</button>
@@ -263,7 +271,7 @@
   <div class="cx">
     <div class="slide"><div class="ic">⚡</div><h2>Salte. A câmera conta.</h2><p>Poucos minutos, alta intensidade. O Ronald Jump conta seus saltos, calcula as calorias e dá prêmios a cada 50.</p></div>
     <div class="slide" hidden><div class="ic">📱</div><h2>Posicione o celular</h2><p>Apoie o celular em pé no chão, com a câmera da frente para você. Dê passos para trás até aparecer o <b>▶ verde</b>. Se ficar <b>vermelho</b>, a câmera não está vendo você direito.</p></div>
-    <div class="slide" hidden><div class="ic">🏅</div><h2>Suba no ranking</h2><p>Conquiste medalhas, bata metas e compare-se com o mundo. O vídeo nunca sai do seu celular: a câmera só serve para contar os saltos.</p></div>
+    <div class="slide" hidden><div class="ic">🏅</div><h2>Suba no ranking</h2><p>Conquiste medalhas, bata metas e compare-se com o mundo. O vídeo nunca sai do seu celular: só você decide se quer gravar e compartilhar.</p></div>
     <div class="pts"><i class="on"></i><i></i><i></i></div>
     <button class="btn" id="boasNext" type="button">Próximo</button>
     <button class="btn ghost" id="boasPular" type="button">Pular</button>

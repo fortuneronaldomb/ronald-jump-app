@@ -223,7 +223,7 @@
     "Aparecer no ranking mundial": "Show me on the global leaderboard",
     "Instalar o app": "Install the app",
     "No iPhone: toque em Compartilhar e depois em Adicionar \xE0 Tela de In\xEDcio.": "On iPhone: tap Share, then Add to Home Screen.",
-    "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo n\xE3o \xE9 gravado nem enviado. Guardamos seu e-mail, nome, pa\xEDs, peso e os treinos.": "The camera is only used to detect your movements, right on your phone. Video is never recorded or uploaded. We store your email, name, country, weight and workouts.",
+    "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo s\xF3 \xE9 gravado se voc\xEA ligar essa op\xE7\xE3o, fica no seu celular e n\xE3o \xE9 enviado para n\xF3s. Guardamos seu e-mail, nome, pa\xEDs, peso e os treinos.": "The camera is only used to detect your movements, right on your phone. Video is only recorded if you turn that option on, stays on your phone and is never sent to us. We store your email, name, country, weight and workouts.",
     "Pol\xEDtica de Privacidade": "Privacy Policy",
     "As calorias s\xE3o uma estimativa (10 METs \xD7 peso \xD7 tempo) e n\xE3o substituem orienta\xE7\xE3o profissional.": "Calories are an estimate (10 METs \xD7 weight \xD7 time) and are not a substitute for professional advice.",
     "Seguran\xE7a e meus dados": "Security and my data",
@@ -283,7 +283,7 @@
     "\u25B6 verde": "green \u25B6",
     ", a c\xE2mera n\xE3o est\xE1 vendo voc\xEA direito.": ", the camera can't see you properly.",
     "Suba no ranking": "Climb the leaderboard",
-    "Conquiste medalhas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: a c\xE2mera s\xF3 serve para contar os saltos.": "Earn medals, hit goals and compare yourself with the world. Your video never leaves your phone: the camera is only used to count jumps.",
+    "Conquiste medalhas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: s\xF3 voc\xEA decide se quer gravar e compartilhar.": "Earn medals, hit goals and compare yourself with the world. Your video never leaves your phone: only you decide whether to record and share it.",
     "Conte seus saltos pela c\xE2mera, veja as calorias e entre no ranking.": "Count your jumps with the camera, see your calories and join the leaderboard.",
     "Agora n\xE3o": "Not now",
     "Logo Ronald Jump": "Ronald Jump logo",
@@ -444,7 +444,17 @@
     "Apoie o celular no ch\xE3o, de frente para voc\xEA, a cerca de 1 metro. Precisa aparecer a cabe\xE7a e os ombros.": "Stand the phone on the floor facing you, about 1 meter away. Your head and shoulders must show.",
     "Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone on the floor against a wall, with the front camera facing you.",
     "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.": "Get into push-up position about 1 meter away, with your head and shoulders on screen even at the bottom.",
-    "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os.": "Start with your arms straight. It counts when you go down and straighten your arms again."
+    "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os.": "Start with your arms straight. It counts when you go down and straighten your arms again.",
+    "Gravar v\xEDdeo do treino": "Record workout video",
+    "O v\xEDdeo sai com voc\xEA, o contador e os sons do app. A m\xFAsica do fone n\xE3o entra: para ter a m\xFAsica, use a Grava\xE7\xE3o de Tela do celular.": "The video shows you, the counter and the app sounds. Music from your headphones isn't included: to get the music, use your phone's Screen Recording.",
+    "Salvar ou compartilhar v\xEDdeo": "Save or share video",
+    "Preparando o v\xEDdeo\u2026": "Getting your video ready\u2026",
+    "O v\xEDdeo chegou a 10 minutos e parou de gravar. O treino continua.": "The video reached 10 minutes and stopped recording. Your workout continues.",
+    "N\xE3o consegui gravar o v\xEDdeo neste aparelho. O treino continua normal.": "Couldn't record video on this device. Your workout continues as normal.",
+    "O v\xEDdeo n\xE3o ficou pronto neste aparelho. No pr\xF3ximo treino, use a Grava\xE7\xE3o de Tela do celular.": "The video couldn't be created on this device. Next workout, use your phone's Screen Recording.",
+    "{0} MB \xB7 s\xF3 neste celular. Salve antes de sair desta tela.": "{0} MB \xB7 only on this phone. Save it before leaving this screen.",
+    "O v\xEDdeo ainda n\xE3o foi salvo. Sair mesmo assim?": "The video hasn't been saved yet. Leave anyway?",
+    "V\xEDdeo salvo nos downloads.": "Video saved to downloads."
   };
 
   // src/i18n.js

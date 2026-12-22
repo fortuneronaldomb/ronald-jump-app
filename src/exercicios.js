@@ -109,11 +109,11 @@ export class ContadorExercicio {
     const r = this.ref;
     if (!c.dentro) { // em pé: acompanha a pessoa (altura cresce rápido, diminui devagar)
       const a = altura > r.altura ? 0.3 : c.v !== null && c.v < c.volta ? 0.02 : 0;
-      r.altura += a * (altura - r.altura); if (c.v === null || c.v < c.volta) r.ombros += 0.1 * (ombros - r.ombros);
+      r.altura += a * (altura - r.altura); r.ombros += a * (ombros - r.ombros);
     }
     let fundo = 1 - altura / r.altura;
     // andou para trás: o corpo todo encolhe junto, não é agachamento
-    if (r.ombros > r.altura * 0.25) { const enc = ombros / r.ombros; if (enc < 0.8 && altura / r.altura > enc * 0.88) fundo = 0; }
+    if (r.ombros > r.altura * 0.25) { const enc = ombros / r.ombros; if (enc < 0.85 && altura / r.altura > enc * 0.88) fundo = 0; }
     const fez = c.update(fundo, agora);
     if (this.preso(c, agora, 5000)) this.recomecar();
     return fez;
@@ -159,7 +159,9 @@ export class ContadorExercicio {
     let fez = c.update(0.7 * desceuO + 0.3 * desceuN, agora);
     // ombros desceram mas os cotovelos, bem visíveis, nem dobraram: só balançou o corpo
     if (fez && r.vistos >= 4 && r.cotovelo !== null && r.min > r.cotovelo - 0.15) fez = false;
-    if (this.preso(c, agora, 3500)) this.recomecar();
+    // saiu do lugar e ficou parado (ex.: estava ajoelhado e deitou): essa é a nova posição inicial
+    if (r.vParado === undefined || Math.abs(c.v - r.vParado) > 0.08) { r.vParado = c.v; r.tParado = agora; }
+    if (this.preso(c, agora, 5000) || (c.v > c.volta && agora - r.tParado > 2000)) this.recomecar();
     return fez;
   }
   preso(c, agora, ms) { // saiu da posição inicial e não voltou: a pessoa mudou de lugar
