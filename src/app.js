@@ -7,6 +7,7 @@ import { gerarCartao } from "./cartao.js";
 import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js";
 import { celebrate } from "./celebration.js";
 import { somCorda } from "./rope-sound.js";
+import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
 
 var NADA = new Proxy(function() {
 }, { get: (t, k) => k === "style" || k === "dataset" ? {} : k === "classList" ? { add() {
@@ -14,7 +15,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 25;
+var VERSAO = 26;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -89,7 +90,7 @@ var dayKey = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal" }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, gravar: false, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal" }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -323,6 +324,18 @@ $("ropeToggle").addEventListener("change", (e) => {
   profile.rope = e.target.checked;
   saveProfile();
 });
+function mostrarGravar() {
+  const pode = podeGravar();
+  $("gravarLbl").hidden = !pode;
+  $("gravarToggle").checked = pode && profile.gravar;
+  $("gravarDica").hidden = !(pode && profile.gravar);
+}
+$("gravarToggle").addEventListener("change", (e) => {
+  profile.gravar = e.target.checked;
+  saveProfile();
+  mostrarGravar();
+});
+mostrarGravar();
 $("pRope").addEventListener("change", (e) => {
   profile.ropeSound = e.target.checked;
   saveProfile();
@@ -439,7 +452,7 @@ function beep(freq, ms, vol = 0.12) {
   o.frequency.value = freq;
   g.gain.value = vol;
   o.connect(g);
-  g.connect(actx.destination);
+  g.connect(saida(actx));
   o.start();
   g.gain.exponentialRampToValueAtTime(1e-4, actx.currentTime + ms / 1e3);
   o.stop(actx.currentTime + ms / 1e3 + 0.02);
@@ -742,6 +755,7 @@ async function startWorkout() {
   W.premios = [];
   W.tempos = [];
   W.meta = false;
+  W.gravou = false;
   estadoAtual = "";
   const ondas = [];
   let ultimoH = 0;
@@ -872,6 +886,7 @@ async function startWorkout() {
       if (okSince && torsoOk && now - okSince > POSICAO_MS) {
         phase = "run";
         $("stop").hidden = false;
+        if (profile.gravar) comecarVideo(counter, goal);
         t0 = lastTick = lastSeen = now;
         beep(1100, 300);
         buzz(60);
@@ -1120,7 +1135,88 @@ function kcalPop(t1, t2, tent = 0) {
     el.hidden = true;
   }, 3400);
 }
+// ---- vídeo do treino (fica só no celular até a pessoa salvar ou compartilhar)
+var video1 = { file: null, url: "", salvo: false, vez: 0 };
+function comecarVideo(counter, goal) {
+  const ok = iniciarGravacao({
+    camadas: [cv, $("fx")],
+    actx,
+    tema: () => TEMA,
+    lerEstado: () => {
+      const segs = W.end ? W.end.secs : 0, b = $("banner"), k = kcal(segs, profile.kg);
+      return {
+        saltos: counter.count,
+        segs,
+        kcal: k,
+        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
+        festa: b.hidden ? null : { titulo: b.querySelector(".title").textContent, sub: b.querySelector(".sub").textContent, premio: b.querySelector(".premio").textContent }
+      };
+    },
+    aoLimite: () => {
+      $("recPill").hidden = true;
+      toast(t("O vídeo chegou a 10 minutos e parou de gravar. O treino continua."));
+    }
+  });
+  W.gravou = ok;
+  $("recPill").hidden = !ok;
+  $("recPill").classList.remove("parado");
+  if (!ok) toast(t("Não consegui gravar o vídeo neste aparelho. O treino continua normal."));
+}
+function limparVideo() {
+  video1.vez++;
+  const el = $("rVideo");
+  try { el.pause(); } catch {}
+  el.removeAttribute("src");
+  if (video1.url) URL.revokeObjectURL(video1.url);
+  video1.file = null;
+  video1.url = "";
+  video1.salvo = false;
+  $("rVideoBox").hidden = true;
+}
+async function fecharVideo() {
+  const vez = ++video1.vez;
+  $("rVideoBox").hidden = false;
+  $("rVideo").hidden = true;
+  $("rVideoBtn").hidden = true;
+  $("rVideoMsg").textContent = t("Preparando o vídeo…");
+  const file = await terminarGravacao().catch(() => null);
+  if (vez !== video1.vez) return;
+  if (!file) {
+    $("rVideoMsg").textContent = t("O vídeo não ficou pronto neste aparelho. No próximo treino, use a Gravação de Tela do celular.");
+    return;
+  }
+  video1.file = file;
+  video1.url = URL.createObjectURL(file);
+  $("rVideo").src = video1.url;
+  $("rVideo").hidden = false;
+  $("rVideoBtn").hidden = false;
+  $("rVideoMsg").textContent = tt`${num(file.size / 1048576, 1)} MB · só neste celular. Salve antes de sair desta tela.`;
+}
+var podePerderVideo = () => !video1.file || video1.salvo || confirm(t("O vídeo ainda não foi salvo. Sair mesmo assim?"));
+$("rVideoBtn").addEventListener("click", async () => {
+  const file = video1.file;
+  if (!file) return;
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      video1.salvo = true;
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  const a = document.createElement("a");
+  a.href = video1.url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  video1.salvo = true;
+  toast(t("Vídeo salvo nos downloads."));
+});
 function endWorkout(silent, manterCamera) {
+  $("recPill").hidden = true;
+  if (!manterCamera) descartarGravacao();
   abrirDica(false);
   estado("oculto");
   $("kcalPop").hidden = true;
@@ -1144,7 +1240,9 @@ function endWorkout(silent, manterCamera) {
 function finish() {
   const e = W.end || { jumps: 0, secs: 0 };
   endWorkout(false, true);
+  limparVideo();
   if (e.jumps < 1 || e.secs < 3) {
+    descartarGravacao();
     toast(t("Treino muito curto, nada foi salvo."));
     return;
   }
@@ -1170,6 +1268,7 @@ function finish() {
   W.last = { ...item, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
+  if (W.gravou) fecharVideo();
   if (!token) {
     $("rRank").textContent = t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
     renderHome();
@@ -1206,19 +1305,27 @@ $("stop").addEventListener("click", () => {
   if (!W.running) return;
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
+  pausarGravacao(true);
+  $("recPill").classList.add("parado");
   $("pausaInfo").textContent = tt`${num(e.jumps)} saltos \xB7 ${mmss(e.secs)}`;
   $("pausa").hidden = false;
 });
 $("pContinuar").addEventListener("click", () => {
   W.pausa = false;
+  pausarGravacao(false);
+  $("recPill").classList.remove("parado");
   $("pausa").hidden = true;
 });
 $("pEncerrar").addEventListener("click", finish);
 $("rDeNovo").addEventListener("click", () => {
+  if (!podePerderVideo()) return;
+  limparVideo();
   $("result").hidden = true;
   startWorkout();
 });
 $("rClose").addEventListener("click", () => {
+  if (!podePerderVideo()) return;
+  limparVideo();
   pararCamera();
   $("result").hidden = true;
   show("home");

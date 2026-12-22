@@ -1,3 +1,4 @@
+import { saida } from "./gravador.js";
 var ruido = null;
 function bufferRuido(a) {
   if (ruido && ruido.sampleRate === a.sampleRate) return ruido;
@@ -19,7 +20,7 @@ function vento(a, quando, dur, vol) {
   g.gain.exponentialRampToValueAtTime(1e-4, quando + dur);
   s.connect(f);
   f.connect(g);
-  g.connect(a.destination);
+  g.connect(saida(a));
   s.start(quando);
   s.stop(quando + dur + 0.02);
 }
@@ -31,7 +32,7 @@ function batida(a, quando, vol) {
   g.gain.setValueAtTime(vol, quando);
   g.gain.exponentialRampToValueAtTime(1e-4, quando + 0.09);
   o.connect(g);
-  g.connect(a.destination);
+  g.connect(saida(a));
   o.start(quando);
   o.stop(quando + 0.1);
   const s = a.createBufferSource();
@@ -44,7 +45,7 @@ function batida(a, quando, vol) {
   g2.gain.exponentialRampToValueAtTime(1e-4, quando + 0.025);
   s.connect(h);
   h.connect(g2);
-  g2.connect(a.destination);
+  g2.connect(saida(a));
   s.start(quando);
   s.stop(quando + 0.03);
 }

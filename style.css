@@ -281,3 +281,12 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 .ola small{text-transform:none}.ola small::first-letter{text-transform:uppercase}
 .anel .prog,.anel.ok .prog{filter:none}
 #rDeNovo{background:transparent;border:2px solid var(--yellow);color:var(--yellow)}
+/* gravar o treino em vídeo */
+.gravarDica{font-size:13px;margin:8px 0 0}
+.pill.rec{display:flex;align-items:center;gap:7px;color:#fff;font-weight:700;padding:8px 13px}
+.pill.rec i{width:10px;height:10px;border-radius:50%;background:#ff3b30;animation:recPisca 1.4s ease-in-out infinite}
+.pill.rec.parado i{animation:none;opacity:.35}
+@keyframes recPisca{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.pill.rec i{animation:none}}
+#rVideoBox{margin:14px 0 4px}
+#rVideo{display:block;max-width:100%;max-height:44vh;margin:0 auto;border-radius:16px;background:#000}

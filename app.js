@@ -223,7 +223,7 @@ var en_default = {
   "Aparecer no ranking mundial": "Show me on the global leaderboard",
   "Instalar o app": "Install the app",
   "No iPhone: toque em Compartilhar e depois em Adicionar \xE0 Tela de In\xEDcio.": "On iPhone: tap Share, then Add to Home Screen.",
-  "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo n\xE3o \xE9 gravado nem enviado. Guardamos seu e-mail, nome, pa\xEDs, peso e os treinos.": "The camera is only used to detect your movements, right on your phone. Video is never recorded or uploaded. We store your email, name, country, weight and workouts.",
+  "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo s\xF3 \xE9 gravado se voc\xEA ligar essa op\xE7\xE3o, fica no seu celular e n\xE3o \xE9 enviado para n\xF3s. Guardamos seu e-mail, nome, pa\xEDs, peso e os treinos.": "The camera is only used to detect your movements, right on your phone. Video is only recorded if you turn that option on, stays on your phone and is never sent to us. We store your email, name, country, weight and workouts.",
   "Pol\xEDtica de Privacidade": "Privacy Policy",
   "As calorias s\xE3o uma estimativa (10 METs \xD7 peso \xD7 tempo) e n\xE3o substituem orienta\xE7\xE3o profissional.": "Calories are an estimate (10 METs \xD7 weight \xD7 time) and are not a substitute for professional advice.",
   "Seguran\xE7a e meus dados": "Security and my data",
@@ -283,7 +283,7 @@ var en_default = {
   "\u25B6 verde": "green \u25B6",
   ", a c\xE2mera n\xE3o est\xE1 vendo voc\xEA direito.": ", the camera can't see you properly.",
   "Suba no ranking": "Climb the leaderboard",
-  "Conquiste medalhas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: a c\xE2mera s\xF3 serve para contar os saltos.": "Earn medals, hit goals and compare yourself with the world. Your video never leaves your phone: the camera is only used to count jumps.",
+  "Conquiste medalhas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: s\xF3 voc\xEA decide se quer gravar e compartilhar.": "Earn medals, hit goals and compare yourself with the world. Your video never leaves your phone: only you decide whether to record and share it.",
   "Conte seus saltos pela c\xE2mera, veja as calorias e entre no ranking.": "Count your jumps with the camera, see your calories and join the leaderboard.",
   "Agora n\xE3o": "Not now",
   "Logo Ronald Jump": "Ronald Jump logo",
@@ -407,7 +407,17 @@ var en_default = {
   "saltos em 7 dias": "jumps in 7 days",
   "Tema do app": "App theme",
   "Ol\xE1, {0}": "Hi, {0}",
-  "{0} saltos": "{0} jumps"
+  "{0} saltos": "{0} jumps",
+  "Gravar v\xEDdeo do treino": "Record workout video",
+  "O v\xEDdeo sai com voc\xEA, o contador e os sons do app. A m\xFAsica do fone n\xE3o entra: para ter a m\xFAsica, use a Grava\xE7\xE3o de Tela do celular.": "The video shows you, the counter and the app sounds. Music from your headphones isn't included: to get the music, use your phone's Screen Recording.",
+  "Salvar ou compartilhar v\xEDdeo": "Save or share video",
+  "Preparando o v\xEDdeo\u2026": "Getting your video ready\u2026",
+  "O v\xEDdeo chegou a 10 minutos e parou de gravar. O treino continua.": "The video reached 10 minutes and stopped recording. Your workout continues.",
+  "N\xE3o consegui gravar o v\xEDdeo neste aparelho. O treino continua normal.": "Couldn't record video on this device. Your workout continues as normal.",
+  "O v\xEDdeo n\xE3o ficou pronto neste aparelho. No pr\xF3ximo treino, use a Grava\xE7\xE3o de Tela do celular.": "The video couldn't be created on this device. Next workout, use your phone's Screen Recording.",
+  "{0} MB \xB7 s\xF3 neste celular. Salve antes de sair desta tela.": "{0} MB \xB7 only on this phone. Save it before leaving this screen.",
+  "O v\xEDdeo ainda n\xE3o foi salvo. Sair mesmo assim?": "The video hasn't been saved yet. Leave anyway?",
+  "V\xEDdeo salvo nos downloads.": "Video saved to downloads."
 };
 
 // src/i18n.js
@@ -637,8 +647,8 @@ function comida(k) {
   let f = lista[0];
   for (const c of lista) if (k >= c.k) f = c;
   const n = Math.max(1, Math.round(k / f.k)), nome = n === 1 ? f.s : f.p;
-  const texto = LANG === "en" ? `That's ${n} ${nome}!` : `D\xE1 para ${f.v} ${n} ${nome}!`;
-  return { emoji: f.e, n, nome, verbo: f.v, texto };
+  const texto2 = LANG === "en" ? `That's ${n} ${nome}!` : `D\xE1 para ${f.v} ${n} ${nome}!`;
+  return { emoji: f.e, n, nome, verbo: f.v, texto: texto2 };
 }
 var PREMIOS = { 50: ["\u{1F949}", t("Medalha de Bronze")], 100: ["\u{1F948}", t("Medalha de Prata")], 200: ["\u{1F947}", t("Medalha de Ouro")], 300: ["\u{1F3C6}", t("Trof\xE9u")], 500: ["\u{1F48E}", t("Diamante")], 1e3: ["\u{1F451}", t("Coroa de Lenda")] };
 var premio = (n) => PREMIOS[n] ? { emoji: PREMIOS[n][0], nome: PREMIOS[n][1] } : { emoji: "\u2B50", nome: t("+1 estrela") };
@@ -676,10 +686,10 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   }
   const DISP = '900 %spx "Big Shoulders Display","Arial Narrow",Impact,sans-serif', SANS = '700 %spx "DM Sans",system-ui,sans-serif';
   const f = (m, n) => m.replace("%s", n);
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#0a0a0a");
-  g.addColorStop(1, "#241006");
-  x.fillStyle = g;
+  const g2 = x.createLinearGradient(0, 0, 0, H);
+  g2.addColorStop(0, "#0a0a0a");
+  g2.addColorStop(1, "#241006");
+  x.fillStyle = g2;
   x.fillRect(0, 0, W2, H);
   ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
     x.strokeStyle = cor + "66";
@@ -2421,9 +2431,9 @@ function guiaPara(inf, { pronto = false } = {}) {
   const passos = inf.chrome || inf.edge ? [t("Na barra de endere\xE7o, clique no \xEDcone de <b>instalar</b> (um monitor com uma seta)."), inf.edge ? t("Ou abra o menu <b>\u22EF</b>, escolha <b>Aplicativos</b> e depois <b>Instalar este site como um aplicativo</b>.") : t("Ou abra o menu <b>\u22EE</b> e escolha <b>Instalar Ronald Jump</b>.")] : inf.safari ? [t("No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock</b>.")] : [t("Este navegador n\xE3o instala sites como app no computador. Use o <b>Chrome</b> ou o <b>Edge</b>, ou instale pelo celular (c\xF3digo ao lado).")];
   return { tipo: "guia", titulo: t("Instalar no computador ou no celular"), passos, copiar: true, qr: true };
 }
-function qrSvg(texto) {
+function qrSvg(texto2) {
   const q = qrcode_default(0, "M");
-  q.addData(texto);
+  q.addData(texto2);
   q.make();
   const n = q.getModuleCount(), m = 4;
   let d = "";
@@ -2558,6 +2568,184 @@ function renderGuia(el, guia, link) {
   }
 }
 
+// src/gravador.js
+var LADO = 720;
+var FPS = 30;
+var BITS = 35e5;
+var LIMITE_S = 600;
+var TIPOS = ["video/mp4;codecs=avc1.42E028,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"];
+function podeGravar() {
+  return typeof MediaRecorder !== "undefined" && !!HTMLCanvasElement.prototype.captureStream && TIPOS.some((x) => MediaRecorder.isTypeSupported(x));
+}
+var saida = (a) => a.rjSaida || a.destination;
+var par = (n) => 2 * Math.round(n / 2);
+var pad = (n) => String(Math.floor(n)).padStart(2, "0");
+var g = null;
+function iniciarGravacao({ camadas, lerEstado, actx: actx2, tema, aoLimite }) {
+  descartarGravacao();
+  if (!podeGravar()) return false;
+  const w = innerWidth, h = innerHeight, k = LADO / Math.min(w, h);
+  const c = document.createElement("canvas");
+  c.width = par(w * k);
+  c.height = par(h * k);
+  const x = c.getContext("2d", { alpha: false });
+  const s = { c, x, camadas, lerEstado, tema, aoLimite, partes: [], raf: 0, ultimo: 0, gravados: 0, tick: 0, ultSaltos: 0, popT: 0, logo: new Image(), rec: null, stream: null, som: null, fonte: getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif" };
+  s.logo.src = "/icons/logo.png";
+  try {
+    s.stream = c.captureStream(FPS);
+    if (actx2 && actx2.state === "running") {
+      const alto = actx2.createGain(), fita = actx2.createMediaStreamDestination();
+      alto.connect(actx2.destination);
+      alto.connect(fita);
+      actx2.rjSaida = alto;
+      s.som = { actx: actx2, alto };
+      fita.stream.getAudioTracks().forEach((a) => s.stream.addTrack(a));
+    }
+    const mimeType = TIPOS.find((m) => MediaRecorder.isTypeSupported(m));
+    s.rec = new MediaRecorder(s.stream, { mimeType, videoBitsPerSecond: BITS, audioBitsPerSecond: 128e3 });
+    s.rec.ondataavailable = (e) => {
+      if (e.data && e.data.size) s.partes.push(e.data);
+    };
+    s.rec.onerror = () => {
+      s.falhou = true;
+    };
+    desenhar(s, performance.now());
+    s.rec.start(5e3);
+  } catch (e) {
+    console.error("gravador", e);
+    soltar(s);
+    return false;
+  }
+  g = s;
+  s.tick = performance.now();
+  const laco = () => {
+    if (g !== s) return;
+    s.raf = requestAnimationFrame(laco);
+    const agora = performance.now();
+    if (agora - s.ultimo < 1e3 / FPS - 4) return;
+    s.ultimo = agora;
+    if (s.rec.state !== "recording") {
+      s.tick = agora;
+      return;
+    }
+    s.gravados += (agora - s.tick) / 1e3;
+    s.tick = agora;
+    desenhar(s, agora);
+    if (s.gravados >= LIMITE_S) {
+      try {
+        s.rec.stop();
+      } catch {
+      }
+      if (s.aoLimite) s.aoLimite();
+    }
+  };
+  laco();
+  return true;
+}
+function pausarGravacao(sim) {
+  if (!g) return;
+  try {
+    if (sim && g.rec.state === "recording") g.rec.pause();
+    else if (!sim && g.rec.state === "paused") g.rec.resume();
+  } catch {
+  }
+}
+function soltar(s) {
+  cancelAnimationFrame(s.raf);
+  if (s.som) {
+    s.som.actx.rjSaida = null;
+    setTimeout(() => {
+      try {
+        s.som.alto.disconnect();
+      } catch {
+      }
+    }, 4e3);
+  }
+  if (s.stream) s.stream.getTracks().forEach((a) => a.stop());
+}
+function descartarGravacao() {
+  const s = g;
+  g = null;
+  if (!s) return;
+  s.rec.ondataavailable = null;
+  try {
+    if (s.rec.state !== "inactive") s.rec.stop();
+  } catch {
+  }
+  soltar(s);
+}
+async function terminarGravacao() {
+  const s = g;
+  if (!s) return null;
+  if (s.rec.state === "recording") desenhar(s, performance.now());
+  g = null;
+  if (s.rec.state !== "inactive") {
+    await new Promise((ok) => {
+      s.rec.addEventListener("stop", ok, { once: true });
+      setTimeout(ok, 8e3);
+      try {
+        s.rec.stop();
+      } catch {
+        ok();
+      }
+    });
+  }
+  soltar(s);
+  const tipo = (s.rec.mimeType || "video/mp4").split(";")[0];
+  const blob = new Blob(s.partes, { type: tipo });
+  if (s.falhou || blob.size < 2e4) return null;
+  const d = /* @__PURE__ */ new Date();
+  const nome = `ronald-jump-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}h${pad(d.getMinutes())}`;
+  return new File([blob], nome + (/webm/.test(tipo) ? ".webm" : ".mp4"), { type: tipo });
+}
+function texto(x, txt, px, py, fonte, cor, alinhar = "center") {
+  x.font = fonte;
+  x.textAlign = alinhar;
+  x.textBaseline = "alphabetic";
+  x.lineJoin = "round";
+  x.lineWidth = 8;
+  x.strokeStyle = "rgba(0,0,0,.55)";
+  x.strokeText(txt, px, py);
+  x.fillStyle = cor;
+  x.fillText(txt, px, py);
+}
+function desenhar(s, agora) {
+  const { x, c } = s, W2 = c.width, H = c.height, cx = W2 / 2, e = s.lerEstado(), cor = s.tema();
+  const F = (n, f = s.fonte) => `700 ${Math.round(n)}px ${f}`, SANS = '"DM Sans",system-ui,sans-serif';
+  x.fillStyle = "#000";
+  x.fillRect(0, 0, W2, H);
+  for (const cam of s.camadas) if (cam.width && cam.height) x.drawImage(cam, 0, 0, W2, H);
+  const m = 32, topo = Math.min(80, H * 0.06);
+  if (s.logo.complete && s.logo.naturalWidth) x.drawImage(s.logo, m, topo, 76, 76);
+  texto(x, "RONALD JUMP", m + 90, topo + 52, F(40), "#fff", "left");
+  texto(x, `${pad(e.segs / 60)}:${pad(e.segs % 60)}`, W2 - m, topo + 54, F(50), "#fff", "right");
+  if (e.frac > 0) {
+    x.fillStyle = "rgba(255,255,255,.22)";
+    x.fillRect(m, topo + 96, W2 - 2 * m, 8);
+    x.fillStyle = cor.c1;
+    x.fillRect(m, topo + 96, (W2 - 2 * m) * Math.min(1, e.frac), 8);
+  }
+  if (e.saltos !== s.ultSaltos) {
+    s.ultSaltos = e.saltos;
+    s.popT = agora;
+  }
+  const pop = 1 + 0.16 * Math.max(0, 1 - (agora - s.popT) / 160), base = H - Math.max(110, H * 0.1);
+  x.save();
+  x.translate(cx, base - 60);
+  x.scale(pop, pop);
+  texto(x, String(e.saltos), 0, 0, F(210), cor.c1);
+  x.restore();
+  texto(x, `${t("saltos").toUpperCase()}  \xB7  ${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
+  if (e.festa) {
+    const y = H * 0.36;
+    x.fillStyle = "rgba(0,0,0,.6)";
+    x.fillRect(0, y - 130, W2, 300);
+    texto(x, e.festa.titulo, cx, y - 40, F(84), cor.c2);
+    texto(x, e.festa.sub, cx, y + 50, F(72), "#fff");
+    if (e.festa.premio) texto(x, e.festa.premio, cx, y + 125, F(38, SANS), "#fff");
+  }
+}
+
 // src/celebration.js
 var fxc = document.getElementById("fx");
 var fx = fxc.getContext("2d");
@@ -2674,13 +2862,13 @@ function reels(n) {
   });
 }
 function tone(a, f, t0, d, type = "triangle", v = 0.14) {
-  const o = a.createOscillator(), g = a.createGain();
+  const o = a.createOscillator(), g2 = a.createGain();
   o.type = type;
   o.frequency.value = f;
-  g.gain.setValueAtTime(v, t0);
-  g.gain.exponentialRampToValueAtTime(1e-4, t0 + d);
-  o.connect(g);
-  g.connect(a.destination);
+  g2.gain.setValueAtTime(v, t0);
+  g2.gain.exponentialRampToValueAtTime(1e-4, t0 + d);
+  o.connect(g2);
+  g2.connect(saida(a));
   o.start(t0);
   o.stop(t0 + d + 0.02);
 }
@@ -2740,25 +2928,25 @@ function vento(a, quando, dur, vol) {
   f.Q.value = 1.1;
   f.frequency.setValueAtTime(500, quando);
   f.frequency.exponentialRampToValueAtTime(2600, quando + dur);
-  const g = a.createGain();
-  g.gain.setValueAtTime(1e-4, quando);
-  g.gain.exponentialRampToValueAtTime(vol, quando + dur * 0.35);
-  g.gain.exponentialRampToValueAtTime(1e-4, quando + dur);
+  const g2 = a.createGain();
+  g2.gain.setValueAtTime(1e-4, quando);
+  g2.gain.exponentialRampToValueAtTime(vol, quando + dur * 0.35);
+  g2.gain.exponentialRampToValueAtTime(1e-4, quando + dur);
   s.connect(f);
-  f.connect(g);
-  g.connect(a.destination);
+  f.connect(g2);
+  g2.connect(saida(a));
   s.start(quando);
   s.stop(quando + dur + 0.02);
 }
 function batida(a, quando, vol) {
-  const o = a.createOscillator(), g = a.createGain();
+  const o = a.createOscillator(), g2 = a.createGain();
   o.type = "sine";
   o.frequency.setValueAtTime(170, quando);
   o.frequency.exponentialRampToValueAtTime(55, quando + 0.07);
-  g.gain.setValueAtTime(vol, quando);
-  g.gain.exponentialRampToValueAtTime(1e-4, quando + 0.09);
-  o.connect(g);
-  g.connect(a.destination);
+  g2.gain.setValueAtTime(vol, quando);
+  g2.gain.exponentialRampToValueAtTime(1e-4, quando + 0.09);
+  o.connect(g2);
+  g2.connect(saida(a));
   o.start(quando);
   o.stop(quando + 0.1);
   const s = a.createBufferSource();
@@ -2766,12 +2954,12 @@ function batida(a, quando, vol) {
   const h = a.createBiquadFilter();
   h.type = "highpass";
   h.frequency.value = 2500;
-  const g2 = a.createGain();
-  g2.gain.setValueAtTime(vol * 0.5, quando);
-  g2.gain.exponentialRampToValueAtTime(1e-4, quando + 0.025);
+  const g22 = a.createGain();
+  g22.gain.setValueAtTime(vol * 0.5, quando);
+  g22.gain.exponentialRampToValueAtTime(1e-4, quando + 0.025);
   s.connect(h);
-  h.connect(g2);
-  g2.connect(a.destination);
+  h.connect(g22);
+  g22.connect(saida(a));
   s.start(quando);
   s.stop(quando + 0.03);
 }
@@ -2797,7 +2985,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 25;
+var VERSAO = 26;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -2871,14 +3059,14 @@ var store = {
 };
 var PAISES = { BR: "Brasil", PT: "Portugal", US: t("Estados Unidos"), AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: t("Col\xF4mbia"), MX: t("M\xE9xico"), ES: "Espanha", IT: t("It\xE1lia"), FR: t("Fran\xE7a"), DE: "Alemanha", GB: t("Reino Unido"), JP: t("Jap\xE3o"), AO: "Angola", MZ: t("Mo\xE7ambique") };
 var flag = (c) => c && c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map((x) => 127397 + x.charCodeAt(0))) : "";
-var pad = (n) => String(n).padStart(2, "0");
-var mmss = (s) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
+var pad2 = (n) => String(n).padStart(2, "0");
+var mmss = (s) => `${pad2(Math.floor(s / 60))}:${pad2(Math.floor(s % 60))}`;
 var num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 var dayKey = (d) => {
   const x = new Date(d);
-  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal" }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, gravar: false, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal" }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -2941,12 +3129,12 @@ function renderGoals() {
   for (const [nome, itens] of GRUPOS) {
     const lista = [...itens];
     if (nome === "Saltos" && /^j\d+$/.test(profile.goal) && !itens.some((i) => i[0] === profile.goal)) lista.push([profile.goal, num(+profile.goal.slice(1))]);
-    const g = document.createElement("div");
-    g.className = "grp";
+    const g2 = document.createElement("div");
+    g2.className = "grp";
     const l = document.createElement("span");
     l.className = "glabel";
     l.textContent = t(nome);
-    g.appendChild(l);
+    g2.appendChild(l);
     const row = document.createElement("div");
     row.className = "chips";
     for (const [id, label] of lista) {
@@ -2963,8 +3151,8 @@ function renderGoals() {
       };
       row.appendChild(b);
     }
-    g.appendChild(row);
-    box.appendChild(g);
+    g2.appendChild(row);
+    box.appendChild(g2);
   }
 }
 $("metaJok").addEventListener("click", () => {
@@ -3026,7 +3214,7 @@ function renderHistory() {
   $("histTotal").textContent = history.length ? tt`${num(history.length)} treinos, ${num(tot)} saltos no total.` : t("Seus treinos aparecem aqui depois do primeiro salto.");
   $("histList").innerHTML = history.slice(0, 100).map((h) => {
     const d = new Date(h.t);
-    return `<li><div>${d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "short" })}, ${pad(d.getHours())}:${pad(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.jumps)}</b></li>`;
+    return `<li><div>${d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "short" })}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.jumps)}</b></li>`;
   }).join("");
 }
 var rankPeriod = "week";
@@ -3112,6 +3300,18 @@ $("ropeToggle").addEventListener("change", (e) => {
   profile.rope = e.target.checked;
   saveProfile();
 });
+function mostrarGravar() {
+  const pode = podeGravar();
+  $("gravarLbl").hidden = !pode;
+  $("gravarToggle").checked = pode && profile.gravar;
+  $("gravarDica").hidden = !(pode && profile.gravar);
+}
+$("gravarToggle").addEventListener("change", (e) => {
+  profile.gravar = e.target.checked;
+  saveProfile();
+  mostrarGravar();
+});
+mostrarGravar();
 $("pRope").addEventListener("change", (e) => {
   profile.ropeSound = e.target.checked;
   saveProfile();
@@ -3224,13 +3424,13 @@ if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $("iosHin
 var actx = null;
 function beep(freq, ms, vol = 0.12) {
   if (!profile.sound || !actx) return;
-  const o = actx.createOscillator(), g = actx.createGain();
+  const o = actx.createOscillator(), g2 = actx.createGain();
   o.frequency.value = freq;
-  g.gain.value = vol;
-  o.connect(g);
-  g.connect(actx.destination);
+  g2.gain.value = vol;
+  o.connect(g2);
+  g2.connect(saida(actx));
   o.start();
-  g.gain.exponentialRampToValueAtTime(1e-4, actx.currentTime + ms / 1e3);
+  g2.gain.exponentialRampToValueAtTime(1e-4, actx.currentTime + ms / 1e3);
   o.stop(actx.currentTime + ms / 1e3 + 0.02);
 }
 var buzz = (ms) => {
@@ -3531,6 +3731,7 @@ async function startWorkout() {
   W.premios = [];
   W.tempos = [];
   W.meta = false;
+  W.gravou = false;
   estadoAtual = "";
   const ondas = [];
   let ultimoH = 0;
@@ -3661,6 +3862,7 @@ async function startWorkout() {
       if (okSince && torsoOk && now - okSince > POSICAO_MS) {
         phase = "run";
         $("stop").hidden = false;
+        if (profile.gravar) comecarVideo(counter, goal);
         t0 = lastTick = lastSeen = now;
         beep(1100, 300);
         buzz(60);
@@ -3836,10 +4038,10 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     const alvo = nivel2 >= 0 ? hy + (topo - hy) * nivel2 : hy + (base - hy) * -nivel2;
     const dx = Math.abs(A.rx - A.lx), dir = A.lx < A.rx ? 1 : -1;
     const larg = Math.max(swPx * 1.8, dx + swPx * 0.9), e = (larg - dx) / 2 * 2.6, cy = hy + (alvo - hy) * 1.33;
-    const g = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
-    g.addColorStop(0, TEMA.c2);
-    g.addColorStop(0.5, TEMA.c1);
-    g.addColorStop(1, TEMA.c2);
+    const g2 = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
+    g2.addColorStop(0, TEMA.c2);
+    g2.addColorStop(0.5, TEMA.c1);
+    g2.addColorStop(1, TEMA.c2);
     const caminho = () => {
       ctx.beginPath();
       ctx.moveTo(A.lx, A.ly);
@@ -3855,7 +4057,7 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     caminho();
     ctx.stroke();
     ctx.globalAlpha = alfa;
-    ctx.strokeStyle = g;
+    ctx.strokeStyle = g2;
     ctx.lineWidth = 7;
     ctx.shadowBlur = 14;
     caminho();
@@ -3909,7 +4111,90 @@ function kcalPop(t1, t2, tent = 0) {
     el.hidden = true;
   }, 3400);
 }
+var video1 = { file: null, url: "", salvo: false, vez: 0 };
+function comecarVideo(counter, goal) {
+  const ok = iniciarGravacao({
+    camadas: [cv, $("fx")],
+    actx,
+    tema: () => TEMA,
+    lerEstado: () => {
+      const segs = W.end ? W.end.secs : 0, b = $("banner"), k = kcal(segs, profile.kg);
+      return {
+        saltos: counter.count,
+        segs,
+        kcal: k,
+        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
+        festa: b.hidden ? null : { titulo: b.querySelector(".title").textContent, sub: b.querySelector(".sub").textContent, premio: b.querySelector(".premio").textContent }
+      };
+    },
+    aoLimite: () => {
+      $("recPill").hidden = true;
+      toast(t("O v\xEDdeo chegou a 10 minutos e parou de gravar. O treino continua."));
+    }
+  });
+  W.gravou = ok;
+  $("recPill").hidden = !ok;
+  $("recPill").classList.remove("parado");
+  if (!ok) toast(t("N\xE3o consegui gravar o v\xEDdeo neste aparelho. O treino continua normal."));
+}
+function limparVideo() {
+  video1.vez++;
+  const el = $("rVideo");
+  try {
+    el.pause();
+  } catch {
+  }
+  el.removeAttribute("src");
+  if (video1.url) URL.revokeObjectURL(video1.url);
+  video1.file = null;
+  video1.url = "";
+  video1.salvo = false;
+  $("rVideoBox").hidden = true;
+}
+async function fecharVideo() {
+  const vez = ++video1.vez;
+  $("rVideoBox").hidden = false;
+  $("rVideo").hidden = true;
+  $("rVideoBtn").hidden = true;
+  $("rVideoMsg").textContent = t("Preparando o v\xEDdeo\u2026");
+  const file = await terminarGravacao().catch(() => null);
+  if (vez !== video1.vez) return;
+  if (!file) {
+    $("rVideoMsg").textContent = t("O v\xEDdeo n\xE3o ficou pronto neste aparelho. No pr\xF3ximo treino, use a Grava\xE7\xE3o de Tela do celular.");
+    return;
+  }
+  video1.file = file;
+  video1.url = URL.createObjectURL(file);
+  $("rVideo").src = video1.url;
+  $("rVideo").hidden = false;
+  $("rVideoBtn").hidden = false;
+  $("rVideoMsg").textContent = tt`${num(file.size / 1048576, 1)} MB · só neste celular. Salve antes de sair desta tela.`;
+}
+var podePerderVideo = () => !video1.file || video1.salvo || confirm(t("O v\xEDdeo ainda n\xE3o foi salvo. Sair mesmo assim?"));
+$("rVideoBtn").addEventListener("click", async () => {
+  const file = video1.file;
+  if (!file) return;
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      video1.salvo = true;
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  const a = document.createElement("a");
+  a.href = video1.url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  video1.salvo = true;
+  toast(t("V\xEDdeo salvo nos downloads."));
+});
 function endWorkout(silent, manterCamera) {
+  $("recPill").hidden = true;
+  if (!manterCamera) descartarGravacao();
   abrirDica(false);
   estado("oculto");
   $("kcalPop").hidden = true;
@@ -3933,7 +4218,9 @@ function endWorkout(silent, manterCamera) {
 function finish() {
   const e = W.end || { jumps: 0, secs: 0 };
   endWorkout(false, true);
+  limparVideo();
   if (e.jumps < 1 || e.secs < 3) {
+    descartarGravacao();
     toast(t("Treino muito curto, nada foi salvo."));
     return;
   }
@@ -3959,6 +4246,7 @@ function finish() {
   W.last = { ...item, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
+  if (W.gravou) fecharVideo();
   if (!token) {
     $("rRank").textContent = t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
     renderHome();
@@ -3995,19 +4283,27 @@ $("stop").addEventListener("click", () => {
   if (!W.running) return;
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
+  pausarGravacao(true);
+  $("recPill").classList.add("parado");
   $("pausaInfo").textContent = tt`${num(e.jumps)} saltos \xB7 ${mmss(e.secs)}`;
   $("pausa").hidden = false;
 });
 $("pContinuar").addEventListener("click", () => {
   W.pausa = false;
+  pausarGravacao(false);
+  $("recPill").classList.remove("parado");
   $("pausa").hidden = true;
 });
 $("pEncerrar").addEventListener("click", finish);
 $("rDeNovo").addEventListener("click", () => {
+  if (!podePerderVideo()) return;
+  limparVideo();
   $("result").hidden = true;
   startWorkout();
 });
 $("rClose").addEventListener("click", () => {
+  if (!podePerderVideo()) return;
+  limparVideo();
   pararCamera();
   $("result").hidden = true;
   show("home");
@@ -4314,13 +4610,13 @@ function atualizarInstalacao() {
   $("ctaAppTxt").textContent = inf.desktop ? t("Instale no computador ou escaneie o QR para usar no celular.") : t("Abre como app, sem digitar o endere\xE7o.");
 }
 async function abrirInstalar() {
-  const g = await instalarAgora(LINK_APP);
-  if (!g) return;
-  if (g.feito) {
+  const g2 = await instalarAgora(LINK_APP);
+  if (!g2) return;
+  if (g2.feito) {
     toast(t("Instalando\u2026"));
     return;
   }
-  renderGuia($("instGuia"), g, LINK_APP);
+  renderGuia($("instGuia"), g2, LINK_APP);
   $("instSheet").hidden = false;
 }
 $("instBtn").addEventListener("click", abrirInstalar);

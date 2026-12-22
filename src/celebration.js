@@ -1,3 +1,4 @@
+import { saida } from "./gravador.js";
 var fxc = document.getElementById("fx");
 var fx = fxc.getContext("2d");
 var banner = document.getElementById("banner");
@@ -119,7 +120,7 @@ function tone(a, f, t0, d, type = "triangle", v = 0.14) {
   g.gain.setValueAtTime(v, t0);
   g.gain.exponentialRampToValueAtTime(1e-4, t0 + d);
   o.connect(g);
-  g.connect(a.destination);
+  g.connect(saida(a));
   o.start(t0);
   o.stop(t0 + d + 0.02);
 }
