@@ -469,6 +469,7 @@
     Londres: "London",
     "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
     "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
+    "Fundo do treino mais natural: contorno melhor em volta de voc\xEA, luz da cidade e sombra no ch\xE3o": "More natural workout background: cleaner outline around you, city light and a shadow on the ground",
     "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London",
     "Tudo junto": "All together",
     "Pulo, agachamento e flex\xE3o": "Jumps, squats and push-ups",
