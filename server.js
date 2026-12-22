@@ -132,6 +132,8 @@ function idxS() {
   return is.m;
 }
 const treinosDe = uid => idxS().get(uid) || [];
+const EXERCICIOS = new Set(['agachamento', 'rosca', 'flexao']); // guardados com jumps: 0 e reps: N, para não somarem no ranking de saltos
+const cargaOk = c => (+c > 0 && +c <= 100 ? { carga: Math.round(+c * 10) / 10 } : {});
 function addScore(x) { const m = idxS(); scores.push(x); saveScores(); let a = m.get(x.id); if (!a) m.set(x.id, a = []); a.push(x); is.v = verS; }
 const saveSessions = () => persist('sessions.json', () => { const n = Date.now(); for (const k in sessions) if (sessions[k].exp < n) delete sessions[k]; return sessions; });
 
@@ -302,7 +304,7 @@ function calcRanking(period) {
   const per = new Map(), countries = new Map();
   for (const s of scores) {
     const u = byId.get(s.id);
-    if (!u || s.pub === false || s.ts < since) continue;
+    if (!u || s.ex || s.pub === false || s.ts < since) continue;
     const r = per.get(u.id) || { r: pidDe(u), name: u.name, country: u.country, jumps: 0, secs: 0, ...(u.foto && u.fotoRanking ? { pid: pidDe(u), fv: u.fotoV || 0 } : {}) };
     r.jumps += s.jumps; r.secs += s.secs; per.set(u.id, r);
     countries.set(u.country, (countries.get(u.country) || 0) + s.jumps);
@@ -439,6 +441,10 @@ async function api(req, res, url, ip) {
         users.push({ id: x.id, email: clean(x.email, 120).toLowerCase(), name: clean(x.name, 20), country: clean(x.country, 2).toUpperCase(), kg: +x.kg || 70, salt: x.salt, hash: x.hash, created: +x.created || Date.now(), emailOk: !!x.emailOk, foto: false, fotoV: 0, fotoRanking: !!x.fotoRanking }); novas++;
       }
       for (const x of b.scores) {
+        if (x && EXERCICIOS.has(x.ex)) {
+          if (!users.some(y => y.id === x.id) || !(+x.reps >= 1) || !(+x.secs >= 3) || scores.some(y => y.id === x.id && y.ts === +x.ts && y.ex === x.ex)) continue;
+          scores.push({ id: x.id, jumps: 0, ex: x.ex, reps: Math.floor(+x.reps), ...cargaOk(x.carga), secs: Math.floor(+x.secs), ts: Math.floor(+x.ts), pub: false }); treinos++; continue;
+        }
         if (!x || !users.some(y => y.id === x.id) || !(+x.jumps >= 1) || !(+x.secs >= 5)) continue;
         if (scores.some(y => y.id === x.id && y.ts === +x.ts && y.jumps === +x.jumps)) continue;
         scores.push({ id: x.id, jumps: Math.floor(+x.jumps), secs: Math.floor(+x.secs), ts: Math.floor(+x.ts), pub: x.pub !== false }); treinos++;
@@ -463,8 +469,10 @@ async function api(req, res, url, ip) {
     const t = (req.headers.authorization || '').slice(7); delete sessions[sha(t)]; saveSessions(); return json(res, 200, { ok: true });
   }
   if (p === '/api/me' && m === 'GET') {
-    const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
-    return json(res, 200, { user: pub(u), workouts, emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL });
+    const todos = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts);
+    const workouts = todos.filter(s => !s.ex).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
+    const exercicios = todos.filter(s => s.ex).slice(0, 300).map(s => ({ t: s.ts, ex: s.ex, reps: s.reps, carga: s.carga, secs: s.secs }));
+    return json(res, 200, { user: pub(u), workouts, exercicios, emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL });
   }
   if (p === '/api/me' && m === 'PATCH') {
     const b = await readBody(req), merged = { name: b.name ?? u.name, country: b.country ?? u.country, kg: b.kg ?? u.kg };
@@ -528,7 +536,7 @@ async function api(req, res, url, ip) {
     return json(res, 200, { ok: true });
   }
   if (p === '/api/export' && m === 'GET') {
-    const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).map(s => ({ data: new Date(s.ts).toISOString(), saltos: s.jumps, segundos: s.secs, noRanking: s.pub !== false }));
+    const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).map(s => ({ data: new Date(s.ts).toISOString(), ...(s.ex ? { exercicio: s.ex, repeticoes: s.reps, cargaKg: s.carga } : { saltos: s.jumps }), segundos: s.secs, noRanking: !s.ex && s.pub !== false }));
     let foto = null; try { if (u.foto) foto = 'data:image/jpeg;base64,' + fs.readFileSync(arqFoto(u)).toString('base64'); } catch {}
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="meus-dados-ronald-jump.json"', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
@@ -537,6 +545,13 @@ async function api(req, res, url, ip) {
     if (!temAcesso(u)) return json(res, 402, { erro: 'Seu acesso ainda não está liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.', semAcesso: true });
     if (limited('score:' + u.id, 60, 36e5)) return json(res, 429, { erro: 'Muitos envios. Tente mais tarde.' });
     const b = await readBody(req), jumps = Math.floor(+b.jumps), secs = Math.floor(+b.secs), now = Date.now();
+    if (b.ex !== undefined) {
+      const reps = Math.floor(+b.reps);
+      if (!EXERCICIOS.has(b.ex) || !(secs >= 3 && secs <= 3600) || !(reps >= 1 && reps <= 2000) || reps > secs * 3) return json(res, 400, { erro: 'Resultado fora do limite.' });
+      const t = Number.isFinite(+b.t) && +b.t > now - 7 * 864e5 && +b.t < now + 3e5 ? Math.floor(+b.t) : now;
+      if (!treinosDe(u.id).some(s => s.ts === t && s.ex === b.ex)) addScore({ id: u.id, jumps: 0, ex: b.ex, reps, ...cargaOk(b.carga), secs, ts: t, pub: false });
+      return json(res, 200, { ok: true, ts: t, posicao: null });
+    }
     if (!(secs >= 5 && secs <= 3600) || !(jumps >= 1 && jumps <= 5000) || jumps > secs * 5) return json(res, 400, { erro: 'Resultado fora do limite.' });
     const t = Number.isFinite(+b.t) && +b.t > now - 7 * 864e5 && +b.t < now + 3e5 ? Math.floor(+b.t) : now;
     const meus = treinosDe(u.id);

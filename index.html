@@ -40,13 +40,24 @@
       <div><b id="sStreak" class="c2">0</b><span>dias seguidos</span></div>
       <div><b id="sSemana">0</b><span>saltos em 7 dias</span></div>
     </div>
+    <p class="exHoje" id="exHoje" hidden></p>
+    <div class="cartao">
+      <h2 class="sub">Exercício</h2>
+      <div class="exs" id="exs" role="radiogroup" aria-label="Exercício">
+        <button type="button" role="radio" aria-checked="true" data-ex="corda">Pular corda</button>
+        <button type="button" role="radio" aria-checked="false" data-ex="agachamento">Agachamento</button>
+        <button type="button" role="radio" aria-checked="false" data-ex="rosca">Rosca de bíceps</button>
+        <button type="button" role="radio" aria-checked="false" data-ex="flexao">Flexão</button>
+      </div>
+      <label class="field halter" id="halterLbl" hidden>Peso do halter em kg (opcional)<input id="halter" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="Ex.: 8"></label>
+    </div>
     <button class="btn big" id="start" type="button">Começar treino</button>
-    <p class="muted dicaPos">Apoie o celular em pé no chão com a câmera frontal. Pode ficar a cerca de 1 metro, com cabeça e ombros na tela, ou mais longe, com o corpo inteiro.</p>
+    <p class="muted dicaPos" id="dicaPos">Apoie o celular em pé no chão com a câmera frontal. Pode ficar a cerca de 1 metro, com cabeça e ombros na tela, ou mais longe, com o corpo inteiro.</p>
     <div class="cartao">
       <h2 class="sub">Meta do treino</h2>
       <div id="goals" role="radiogroup" aria-label="Meta do treino"></div>
       <div class="metaj"><input id="metaJ" type="number" inputmode="numeric" min="10" max="5000" placeholder="Outra meta de saltos (ex.: 750)" aria-label="Outra meta de saltos"><button class="btn small" id="metaJok" type="button">Definir</button></div>
-      <label class="switch"><input type="checkbox" id="ropeToggle" checked><span>Mostrar corda virtual</span></label>
+      <label class="switch" id="ropeLbl"><input type="checkbox" id="ropeToggle" checked><span>Mostrar corda virtual</span></label>
     </div>
     <div class="cartao">
       <div class="cabRot"><h2 class="sub">Últimos 7 dias</h2><small id="barsTot"></small></div>
@@ -154,6 +165,7 @@
   <div id="kcalPop" hidden role="status"><b id="kcalPopA"></b><span id="kcalPopB"></span></div>
   <div class="center">
     <div class="count" id="hCount">0</div>
+    <div class="hUn" id="hUn"></div>
     <div class="kcalCard" hidden><div class="kn"><b id="hKcalBig">0</b> kcal queimadas</div><div class="kf" id="hFood">Continue pulando…</div></div>
   </div>
   <div class="msg" id="hMsg" role="status" aria-live="polite"></div>
@@ -196,11 +208,11 @@
   <div class="card">
     <img src="/icons/logo.png" alt="" width="72" height="72">
     <h2>Treino concluído</h2>
-    <div class="big-n" id="rJumps">0</div><div class="muted">saltos</div>
+    <div class="big-n" id="rJumps">0</div><div class="muted" id="rUn">saltos</div>
     <div class="stats">
       <div><b id="rTime">0:00</b><span>tempo</span></div>
       <div><b id="rKcal">0</b><span>kcal</span></div>
-      <div><b id="rPace">0</b><span>saltos/min</span></div>
+      <div><b id="rPace">0</b><span id="rPaceUn">saltos/min</span></div>
     </div>
     <div class="kcalRes" id="kcalRes" hidden><span class="em" id="rEmoji"></span><div><b id="rKcalTxt"></b><small id="rFood"></small></div></div>
     <p class="ritmo" id="rRitmo"></p>

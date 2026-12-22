@@ -5,7 +5,7 @@ var carregar = (url) => new Promise((ok, no) => {
   i.onerror = no;
   i.src = url;
 });
-async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", premios = "", ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
+async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: comida2 = "", premios = "", ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
   const W2 = 1080, H = 1920, c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -48,7 +48,7 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   x.fillText(String(jumps), W2 / 2, 1130);
   x.fillStyle = "#f5f0e8";
   x.font = f(DISP, 84);
-  x.fillText("SALTOS", W2 / 2, 1220);
+  x.fillText((unidade || t("saltos")).toUpperCase(), W2 / 2, 1220);
   const mm = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
   x.font = f(DISP, 120);
   x.fillStyle = "#e8c231";
@@ -72,7 +72,7 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   }
   x.fillStyle = "#e8c231";
   x.font = f(SANS, 40);
-  x.fillText(site ? t("Salte tamb\xE9m: ") + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
+  x.fillText(site ? (unidade ? t("Treine tamb\xE9m: ") : t("Salte tamb\xE9m: ")) + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
   return new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
 }
 

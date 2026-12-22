@@ -407,7 +407,44 @@ var en_default = {
   "saltos em 7 dias": "jumps in 7 days",
   "Tema do app": "App theme",
   "Ol\xE1, {0}": "Hi, {0}",
-  "{0} saltos": "{0} jumps"
+  "{0} saltos": "{0} jumps",
+  Exerc\u00EDcio: "Exercise",
+  "Pular corda": "Jump rope",
+  Agachamento: "Squat",
+  "Rosca de b\xEDceps": "Biceps curl",
+  Flex\u00E3o: "Push-up",
+  agachamento: "squat",
+  agachamentos: "squats",
+  rosca: "curl",
+  roscas: "curls",
+  flex\u00E3o: "push-up",
+  flex\u00F5es: "push-ups",
+  "Peso do halter em kg (opcional)": "Dumbbell weight in kg (optional)",
+  "Ex.: 8": "E.g. 8",
+  Repeti\u00E7\u00F5es: "Reps",
+  "30 s": "30 s",
+  "Hoje: ": "Today: ",
+  "por minuto": "per minute",
+  "Outra meta de repeti\xE7\xF5es (ex.: 25)": "Another rep goal (e.g. 25)",
+  "Digite uma meta entre 1 e 1.000 repeti\xE7\xF5es.": "Enter a goal between 1 and 1,000 reps.",
+  "Meta definida: {0} {1}.": "Goal set: {0} {1}.",
+  "Treino salvo neste celular.": "Workout saved on this phone.",
+  "Fiz {0} {1} em {2} no Ronald Jump e queimei {3} kcal. Venha treinar tamb\xE9m!": "I did {0} {1} in {2} on Ronald Jump and burned {3} kcal. Come train too!",
+  "Treine tamb\xE9m: ": "Train too: ",
+  "Afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s": "Step back until your whole body shows, head to feet",
+  "Mostre os bra\xE7os: ombros, cotovelos e m\xE3os na tela": "Show your arms: shoulders, elbows and hands on screen",
+  "Apoie o celular em p\xE9, com a c\xE2mera frontal, e afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.": "Stand the phone upright with the front camera and step back until your whole body shows, head to feet.",
+  "Apoie o celular em p\xE9, na altura do ch\xE3o ou de uma cadeira, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor or on a chair, with the front camera facing you.",
+  "Afaste-se uns 2 metros, at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.": "Step back about 2 meters, until your whole body shows, head to feet.",
+  "Fique em p\xE9 e parado at\xE9 aparecer START. Depois des\xE7a e suba: conta quando voc\xEA volta a ficar em p\xE9.": "Stand still until START appears. Then go down and up: it counts when you are standing again.",
+  "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique onde apare\xE7am a cabe\xE7a, os bra\xE7os e as m\xE3os.": "Stand the phone upright with the front camera and stay where your head, arms and hands show.",
+  "Apoie o celular em p\xE9 numa mesa ou cadeira, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on a table or chair, with the front camera facing you.",
+  "Fique onde apare\xE7am a cabe\xE7a, os cotovelos e as m\xE3os, mesmo com os bra\xE7os esticados para baixo.": "Stay where your head, elbows and hands show, even with your arms straight down.",
+  "Pode subir os dois bra\xE7os juntos ou um de cada vez. Conta quando o bra\xE7o volta a esticar.": "Curl both arms together or one at a time. It counts when the arm is straight again.",
+  "Apoie o celular no ch\xE3o, de frente para voc\xEA, a cerca de 1 metro. Precisa aparecer a cabe\xE7a e os ombros.": "Stand the phone on the floor facing you, about 1 meter away. Your head and shoulders must show.",
+  "Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone on the floor against a wall, with the front camera facing you.",
+  "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.": "Get into push-up position about 1 meter away, with your head and shoulders on screen even at the bottom.",
+  "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os.": "Start with your arms straight. It counts when you go down and straighten your arms again."
 };
 
 // src/i18n.js
@@ -664,7 +701,7 @@ var carregar = (url) => new Promise((ok, no) => {
   i.onerror = no;
   i.src = url;
 });
-async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", premios = "", ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
+async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, comida: comida2 = "", premios = "", ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
   const W2 = 1080, H = 1920, c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -707,7 +744,7 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   x.fillText(String(jumps), W2 / 2, 1130);
   x.fillStyle = "#f5f0e8";
   x.font = f(DISP, 84);
-  x.fillText("SALTOS", W2 / 2, 1220);
+  x.fillText((unidade2 || t("saltos")).toUpperCase(), W2 / 2, 1220);
   const mm = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
   x.font = f(DISP, 120);
   x.fillStyle = "#e8c231";
@@ -731,7 +768,7 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   }
   x.fillStyle = "#e8c231";
   x.font = f(SANS, 40);
-  x.fillText(site ? t("Salte tamb\xE9m: ") + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
+  x.fillText(site ? (unidade2 ? t("Treine tamb\xE9m: ") : t("Salte tamb\xE9m: ")) + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
   return new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
 }
 
@@ -2782,6 +2819,251 @@ function somCorda(a, periodoMs = 500, volume = 1) {
   vento(a, t2 + Math.min(0.3, p * 0.4), Math.min(0.26, p * 0.45), 0.12 * volume);
 }
 
+// src/exercicios.js
+var P = { nariz: 0, oE: 11, oD: 12, cE: 13, cD: 14, pE: 15, pD: 16, qE: 23, qD: 24, jE: 25, jD: 26, tE: 27, tD: 28 };
+var VIS = 0.4;
+var VIS_CONTANDO = 0.25;
+var EXERCICIOS = {
+  agachamento: {
+    nome: "Agachamento",
+    um: "agachamento",
+    varios: "agachamentos",
+    met: 5,
+    onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.",
+    dicas: ["Apoie o celular em p\xE9, na altura do ch\xE3o ou de uma cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Afaste-se uns 2 metros, at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.", "Fique em p\xE9 e parado at\xE9 aparecer START. Depois des\xE7a e suba: conta quando voc\xEA volta a ficar em p\xE9."],
+    ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD]]
+  },
+  rosca: {
+    nome: "Rosca de b\xEDceps",
+    um: "rosca",
+    varios: "roscas",
+    met: 3.5,
+    onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique onde apare\xE7am a cabe\xE7a, os bra\xE7os e as m\xE3os.",
+    dicas: ["Apoie o celular em p\xE9 numa mesa ou cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique onde apare\xE7am a cabe\xE7a, os cotovelos e as m\xE3os, mesmo com os bra\xE7os esticados para baixo.", "Pode subir os dois bra\xE7os juntos ou um de cada vez. Conta quando o bra\xE7o volta a esticar."],
+    ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+  },
+  flexao: {
+    nome: "Flex\xE3o",
+    um: "flex\xE3o",
+    varios: "flex\xF5es",
+    met: 3.8,
+    onde: "Apoie o celular no ch\xE3o, de frente para voc\xEA, a cerca de 1 metro. Precisa aparecer a cabe\xE7a e os ombros.",
+    dicas: ["Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.", "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os."],
+    ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+  }
+};
+var exercicioValido = (ex) => Object.prototype.hasOwnProperty.call(EXERCICIOS, ex);
+var nomeReps = (ex, n) => t(n === 1 ? EXERCICIOS[ex].um : EXERCICIOS[ex].varios);
+var Ciclo = class {
+  constructor({ passou, volta, minMs }) {
+    Object.assign(this, { passou, volta, minMs });
+    this.zerar();
+  }
+  zerar() {
+    this.v = null;
+    this.pt = 0;
+    this.pronto = false;
+    this.dentro = false;
+    this.t0 = 0;
+    this.tDentro = 0;
+  }
+  update(valor, agora) {
+    if (this.v === null) this.v = valor;
+    else this.v += (1 - Math.exp(-Math.max(1, agora - this.pt) / 60)) * (valor - this.v);
+    this.pt = agora;
+    if (this.v < this.volta) {
+      const fez = this.dentro && agora - this.t0 >= this.minMs;
+      this.dentro = false;
+      this.pronto = true;
+      this.t0 = agora;
+      return fez;
+    }
+    if (this.pronto && !this.dentro && this.v > this.passou) this.entrar(agora);
+    return false;
+  }
+  entrar(agora) {
+    this.dentro = true;
+    this.tDentro = agora;
+  }
+};
+var LIMITES = {
+  agachamento: { alta: 0.22, normal: 0.3, baixa: 0.42, volta: 0.12, minMs: 500 },
+  rosca: { alta: 0.55, normal: 0.62, baixa: 0.72, volta: 0.28, minMs: 400 },
+  flexao: { alta: 0.32, normal: 0.45, baixa: 0.6, volta: 0.18, minMs: 350 }
+};
+var ContadorExercicio = class {
+  constructor(ex, sens = "normal") {
+    this.ex = ex;
+    this.count = 0;
+    this.nivel = 0;
+    this.ultimo = 0;
+    this.repT = -1e9;
+    const l = LIMITES[ex], cfg = { passou: l[sens] || l.normal, volta: l.volta, minMs: l.minMs };
+    this.ciclos = ex === "rosca" ? [new Ciclo(cfg), new Ciclo(cfg)] : [new Ciclo(cfg)];
+    this.escala = [0, 0];
+    this.ref = null;
+  }
+  recomecar() {
+    this.ciclos.forEach((c) => c.zerar());
+    this.ref = null;
+    this.escala = [0, 0];
+    this.nivel = 0;
+  }
+  get fundo() {
+    return this.ciclos.some((c) => c.dentro);
+  }
+  // já passou do ponto, falta voltar
+  // Dá para contar com o que a câmera está vendo? (antes: mais exigente; contando: tolera falhas)
+  posicao(lm, vw, vh, contando) {
+    if (!lm) return { ok: false, msg: t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") };
+    const min = contando ? VIS_CONTANDO : VIS, folga = contando ? 0.06 : 0;
+    const ve = (i) => !!lm[i] && (lm[i].visibility ?? 1) > min && lm[i].x > -folga && lm[i].x < 1 + folga && lm[i].y > -folga && lm[i].y < 1 + folga;
+    if (this.ex === "agachamento") {
+      const perna = (q, j, p) => ve(q) && ve(j) && ve(p);
+      return { ok: (ve(P.oE) || ve(P.oD)) && (perna(P.qE, P.jE, P.tE) || perna(P.qD, P.jD, P.tD)), msg: t("Afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s") };
+    }
+    if (this.ex === "rosca") return { ok: [0, 1].some((b) => ve(P.oE + b) && ve(P.cE + b) && ve(P.pE + b)), msg: t("Mostre os bra\xE7os: ombros, cotovelos e m\xE3os na tela") };
+    const largura = Math.abs(lm[P.oE].x - lm[P.oD].x) * vw / vh;
+    const ok = ve(P.oE) && ve(P.oD) && (contando || ve(P.nariz)) && largura > 0.08;
+    return { ok, msg: ve(P.oE) && ve(P.oD) && largura <= 0.08 ? t("Chegue um pouco mais perto") : t("Fique de frente, com a cabe\xE7a e os ombros na tela") };
+  }
+  // Quadro em que o corpo sumiu. Na flexão é comum sumir lá embaixo, com o rosto colado no celular.
+  sumiu(agora) {
+    const c = this.ciclos[0];
+    if (this.ex === "flexao" && c.pronto && !c.dentro && c.v > c.passou * 0.6 && agora - c.pt > 120 && agora - c.pt < 1500) c.entrar(agora);
+  }
+  // Devolve true quando completou uma repetição.
+  update(lm, vw, vh, agora) {
+    if (this.ultimo && agora - this.ultimo > 3e3) this.recomecar();
+    this.ultimo = agora;
+    const fez = this[this.ex](lm, vw / vh, agora);
+    if (fez) {
+      this.count++;
+      this.repT = agora;
+    }
+    this.nivel = Math.max(0, Math.min(1, Math.max(...this.ciclos.map((c) => c.dentro ? 1 : c.pronto ? (c.v - c.volta) / (c.passou - c.volta) : 0))));
+    return fez;
+  }
+  agachamento(lm, prop, agora) {
+    const c = this.ciclos[0], v = (i) => lm[i].visibility ?? 1;
+    const pernas = [[P.qE, P.tE], [P.qD, P.tD]].filter(([q, p]) => v(q) > VIS_CONTANDO && v(p) > VIS_CONTANDO);
+    if (!pernas.length) return false;
+    const altura = pernas.reduce((a, [q, p]) => a + lm[p].y - lm[q].y, 0) / pernas.length;
+    const ombros = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    if (!this.ref) {
+      if (altura < 0.08) return false;
+      this.ref = { altura, ombros };
+    }
+    const r = this.ref;
+    if (!c.dentro) {
+      const a = altura > r.altura ? 0.3 : c.v !== null && c.v < c.volta ? 0.02 : 0;
+      r.altura += a * (altura - r.altura);
+      if (c.v === null || c.v < c.volta) r.ombros += 0.1 * (ombros - r.ombros);
+    }
+    let fundo = 1 - altura / r.altura;
+    if (r.ombros > r.altura * 0.25) {
+      const enc = ombros / r.ombros;
+      if (enc < 0.8 && altura / r.altura > enc * 0.88) fundo = 0;
+    }
+    const fez = c.update(fundo, agora);
+    if (this.preso(c, agora, 5e3)) this.recomecar();
+    return fez;
+  }
+  rosca(lm, prop, agora) {
+    const ombros = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    let fez = false;
+    for (let b = 0; b < 2; b++) {
+      const o = lm[P.oE + b], ct = lm[P.cE + b], pu = lm[P.pE + b], c = this.ciclos[b];
+      if ([o, ct, pu].some((p) => (p.visibility ?? 1) < VIS_CONTANDO)) {
+        if (agora - c.pt > 1500) c.zerar();
+        continue;
+      }
+      const braco = Math.hypot((o.x - ct.x) * prop, o.y - ct.y), alvo = Math.max(braco, ombros * 0.8);
+      this.escala[b] = this.escala[b] ? this.escala[b] + 0.15 * (alvo - this.escala[b]) : alvo;
+      const e = this.escala[b];
+      if (ct.y - o.y < e * 0.45) {
+        c.zerar();
+        continue;
+      }
+      const s = Math.max(-1, Math.min(1, (ct.y - pu.y) / e));
+      if (c.update((s + 1) / 2, agora) && agora - this.repT > 450) fez = true;
+      if (this.preso(c, agora, 8e3)) c.zerar();
+    }
+    return fez;
+  }
+  flexao(lm, prop, agora) {
+    const c = this.ciclos[0], v = (i) => lm[i].visibility ?? 1;
+    const y = (lm[P.oE].y + lm[P.oD].y) / 2, larg = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    const ny = v(P.nariz) > VIS_CONTANDO ? lm[P.nariz].y : null;
+    const cot = [P.cE, P.cD].filter((i) => v(i) > 0.5);
+    const cotovelo = cot.length ? (cot.reduce((a, i) => a + lm[i].y, 0) / cot.length - y) / larg : null;
+    if (!this.ref) this.ref = { y, ny, larg, cotovelo };
+    const r = this.ref;
+    if (!c.dentro) {
+      const a = y < r.y ? 0.4 : c.v !== null && c.v < c.volta ? 0.03 : 0;
+      r.y += a * (y - r.y);
+      if (ny !== null) r.ny = r.ny === null ? ny : r.ny + a * (ny - r.ny);
+      if (c.v === null || c.v < c.volta) {
+        r.larg += 0.1 * (larg - r.larg);
+        r.min = null;
+        r.vistos = 0;
+        if (cotovelo !== null) r.cotovelo = r.cotovelo === null ? cotovelo : r.cotovelo + 0.1 * (cotovelo - r.cotovelo);
+      }
+    }
+    if (cotovelo !== null) {
+      r.min = r.min == null ? cotovelo : Math.min(r.min, cotovelo);
+      r.vistos = (r.vistos || 0) + 1;
+    }
+    const desceuO = (y - r.y) / r.larg, desceuN = ny !== null && r.ny !== null ? (ny - r.ny) / r.larg : desceuO;
+    let fez = c.update(0.7 * desceuO + 0.3 * desceuN, agora);
+    if (fez && r.vistos >= 4 && r.cotovelo !== null && r.min > r.cotovelo - 0.15) fez = false;
+    if (this.preso(c, agora, 3500)) this.recomecar();
+    return fez;
+  }
+  preso(c, agora, ms) {
+    return c.pronto && c.v > c.volta && agora - c.t0 > ms;
+  }
+};
+function desenharExercicio(ctx2, pt, lm, cont, cores, cw, ch, mostrarBarra) {
+  const cor = cont.fundo ? "#2fd665" : cores.c1;
+  ctx2.save();
+  ctx2.lineCap = "round";
+  ctx2.lineWidth = 6;
+  ctx2.strokeStyle = cor;
+  ctx2.fillStyle = cor;
+  const ve = (i) => lm[i] && (lm[i].visibility ?? 1) > VIS_CONTANDO;
+  for (const [a, b] of EXERCICIOS[cont.ex].ossos) {
+    if (!ve(a) || !ve(b)) continue;
+    const [x1, y1] = pt(a), [x2, y2] = pt(b);
+    ctx2.beginPath();
+    ctx2.moveTo(x1, y1);
+    ctx2.lineTo(x2, y2);
+    ctx2.stroke();
+    for (const [x, y] of [[x1, y1], [x2, y2]]) {
+      ctx2.beginPath();
+      ctx2.arc(x, y, 8, 0, 7);
+      ctx2.fill();
+    }
+  }
+  if (mostrarBarra) {
+    const h = ch * 0.34, y0 = ch * 0.42, x = 22;
+    ctx2.lineWidth = 12;
+    ctx2.strokeStyle = "rgba(255,255,255,.22)";
+    ctx2.beginPath();
+    ctx2.moveTo(x, y0);
+    ctx2.lineTo(x, y0 + h);
+    ctx2.stroke();
+    if (cont.nivel > 0.02) {
+      ctx2.strokeStyle = cor;
+      ctx2.beginPath();
+      ctx2.moveTo(x, y0 + h);
+      ctx2.lineTo(x, y0 + h - h * cont.nivel);
+      ctx2.stroke();
+    }
+  }
+  ctx2.restore();
+}
+
 // src/app.js
 traduzirPagina();
 {
@@ -2878,7 +3160,7 @@ var dayKey = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal" }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -2930,17 +3212,55 @@ function show(id) {
   if (id === "rank") loadRank();
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
+var exAtual = () => exercicioValido(profile.ex) ? profile.ex : "";
+var metaAtual = () => exAtual() ? (profile.metasEx || {})[exAtual()] || "free" : profile.goal;
+function definirMeta(id) {
+  if (exAtual()) profile.metasEx = { ...profile.metasEx, [exAtual()]: id };
+  else profile.goal = id;
+  saveProfile();
+  renderGoals();
+}
+var kcalDe = (secs, kg, ex) => kcal(secs, kg) * (ex ? EXERCICIOS[ex].met / MET_PULO : 1);
+var unidade = (n, ex) => ex ? nomeReps(ex, n) : t("saltos");
+function renderExercicio() {
+  const ex = exAtual();
+  document.querySelectorAll("#exs [data-ex]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.ex === (ex || "corda"))));
+  $("dicaPos").textContent = t(ex ? EXERCICIOS[ex].onde : DICA_CORDA);
+  $("ropeLbl").hidden = !!ex;
+  $("halterLbl").hidden = ex !== "rosca";
+  $("halter").value = profile.halter || "";
+  $("metaJ").placeholder = t(ex ? "Outra meta de repeti\xE7\xF5es (ex.: 25)" : "Outra meta de saltos (ex.: 750)");
+  $("metaJ").min = ex ? 1 : 10;
+  $("metaJ").max = ex ? 1e3 : 5e3;
+  renderGoals();
+}
+var DICA_CORDA = "Apoie o celular em p\xE9 no ch\xE3o com a c\xE2mera frontal. Pode ficar a cerca de 1 metro, com cabe\xE7a e ombros na tela, ou mais longe, com o corpo inteiro.";
+document.querySelectorAll("#exs [data-ex]").forEach((b) => b.addEventListener("click", () => {
+  profile.ex = b.dataset.ex;
+  saveProfile();
+  renderExercicio();
+}));
+$("halter").addEventListener("change", (e) => {
+  const v = +String(e.target.value).replace(",", ".");
+  profile.halter = v > 0 && v <= 100 ? Math.round(v * 10) / 10 : 0;
+  e.target.value = profile.halter || "";
+  saveProfile();
+});
+var GRUPOS_EX = [
+  ["Tempo", [["free", "Livre"], ["t30", t("30 s")], ["t60", t("1 min")], ["t180", t("3 min")]]],
+  ["Repeti\xE7\xF5es", [["j10", "10"], ["j15", "15"], ["j20", "20"], ["j30", "30"], ["j50", "50"]]]
+];
 var GRUPOS = [
   ["Tempo", [["free", "Livre"], ["t60", t("1 min")], ["t180", t("3 min")], ["t300", t("5 min")], ["t600", t("10 min")]]],
   ["Saltos", [["j100", "100"], ["j200", "200"], ["j300", "300"], ["j500", "500"], ["j1000", "1.000"]]],
   ["Calorias", [["k50", t("50 kcal")], ["k100", t("100 kcal")]]]
 ];
 function renderGoals() {
-  const box = $("goals");
+  const box = $("goals"), meta = metaAtual();
   box.innerHTML = "";
-  for (const [nome, itens] of GRUPOS) {
+  for (const [nome, itens] of exAtual() ? GRUPOS_EX : GRUPOS) {
     const lista = [...itens];
-    if (nome === "Saltos" && /^j\d+$/.test(profile.goal) && !itens.some((i) => i[0] === profile.goal)) lista.push([profile.goal, num(+profile.goal.slice(1))]);
+    if (nome !== "Tempo" && nome !== "Calorias" && /^j\d+$/.test(meta) && !itens.some((i) => i[0] === meta)) lista.push([meta, num(+meta.slice(1))]);
     const g = document.createElement("div");
     g.className = "grp";
     const l = document.createElement("span");
@@ -2955,12 +3275,8 @@ function renderGoals() {
       b.type = "button";
       b.textContent = t(label);
       b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", String(profile.goal === id));
-      b.onclick = () => {
-        profile.goal = id;
-        saveProfile();
-        renderGoals();
-      };
+      b.setAttribute("aria-checked", String(meta === id));
+      b.onclick = () => definirMeta(id);
       row.appendChild(b);
     }
     g.appendChild(row);
@@ -2969,12 +3285,11 @@ function renderGoals() {
 }
 $("metaJok").addEventListener("click", () => {
   const n = Math.floor(+String($("metaJ").value).replace(",", "."));
-  if (!(n >= 10 && n <= 5e3)) return toast(t("Digite uma meta entre 10 e 5.000 saltos."));
-  profile.goal = "j" + n;
-  saveProfile();
+  const ex = exAtual();
+  if (ex ? !(n >= 1 && n <= 1e3) : !(n >= 10 && n <= 5e3)) return toast(ex ? t("Digite uma meta entre 1 e 1.000 repeti\xE7\xF5es.") : t("Digite uma meta entre 10 e 5.000 saltos."));
   $("metaJ").value = "";
-  renderGoals();
-  toast(tt`Meta definida: ${num(n)} saltos.`);
+  definirMeta("j" + n);
+  toast(tt`Meta definida: ${num(n)} ${unidade(n, ex)}.`);
 });
 var goalOf = (id) => id[0] === "t" ? { type: "time", v: +id.slice(1) } : id[0] === "k" ? { type: "kcal", v: +id.slice(1) } : id[0] === "j" ? { type: "jumps", v: +id.slice(1) } : { type: "free", v: 0 };
 function renderHome() {
@@ -2984,12 +3299,14 @@ function renderHome() {
     d2.setDate(d2.getDate() - (6 - i));
     return d2;
   });
-  const per = {};
+  const per = {}, ativo = {}, exHoje = {};
   let tj = 0, tk = 0;
   for (const h of history) {
     const k = dayKey(h.t);
     per[k] = (per[k] || 0) + h.jumps;
+    ativo[k] = true;
     if (k === today) {
+      if (exercicioValido(h.ex)) exHoje[h.ex] = (exHoje[h.ex] || 0) + h.reps;
       tj += h.jumps;
       tk += h.kcal;
     }
@@ -3000,12 +3317,15 @@ function renderHome() {
   $("sToday").textContent = num(tj);
   $("sKcal").textContent = num(tk);
   let streak = 0, d = /* @__PURE__ */ new Date();
-  if (!per[dayKey(d)]) d.setDate(d.getDate() - 1);
-  while (per[dayKey(d)]) {
+  if (!ativo[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (ativo[dayKey(d)]) {
     streak++;
     d.setDate(d.getDate() - 1);
   }
   $("sStreak").textContent = streak;
+  const feitos = Object.entries(exHoje);
+  $("exHoje").hidden = !feitos.length;
+  $("exHoje").textContent = feitos.length ? t("Hoje: ") + feitos.map(([ex, n]) => `${num(n)} ${nomeReps(ex, n)}`).join(" \xB7 ") : "";
   const meta = profile.metaDia || 300, pct = Math.min(1, tj / meta);
   $("anelProg").style.strokeDashoffset = String(314 * (1 - pct));
   $("anel").classList.toggle("ok", pct >= 1);
@@ -3021,12 +3341,17 @@ function renderHome() {
     return `<div class="${dayKey(x) === today ? "today" : ""}" title="${num(v)} ${t("saltos")}"><i class="${v ? "has" : ""}" style="height:${Math.max(3, v / max * 82)}px"></i>${(LANG === "en" ? "SMTWTFS" : "DSTQQSS")[x.getDay()]}</div>`;
   }).join("");
 }
+function rotuloHist(h) {
+  if (!h.ex) return t("saltos");
+  if (!exercicioValido(h.ex)) return "";
+  return nomeReps(h.ex, h.reps) + (h.carga ? ` \xB7 ${num(h.carga, h.carga % 1 ? 1 : 0)} kg` : "");
+}
 function renderHistory() {
   const tot = history.reduce((a, h) => a + h.jumps, 0);
   $("histTotal").textContent = history.length ? tt`${num(history.length)} treinos, ${num(tot)} saltos no total.` : t("Seus treinos aparecem aqui depois do primeiro salto.");
   $("histList").innerHTML = history.slice(0, 100).map((h) => {
     const d = new Date(h.t);
-    return `<li><div>${d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "short" })}, ${pad(d.getHours())}:${pad(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.jumps)}</b></li>`;
+    return `<li><div>${d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "short" })}, ${pad(d.getHours())}:${pad(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.ex ? h.reps : h.jumps)}<small>${esc(rotuloHist(h))}</small></b></li>`;
   }).join("");
 }
 var rankPeriod = "week";
@@ -3405,6 +3730,13 @@ function fit() {
   return [w, h];
 }
 var vis = (lm, i) => lm[i] ? lm[i].visibility ?? 1 : 0;
+function mostrarContagem(n) {
+  const el = $("hCount");
+  el.textContent = n;
+  el.classList.remove("pop");
+  void el.offsetWidth;
+  el.classList.add("pop");
+}
 async function startWorkout() {
   if (precisaComprar()) return mostrarPaywall();
   if (!$("workout").hidden) return;
@@ -3420,7 +3752,9 @@ async function startWorkout() {
   $("hKcalBig").textContent = "0";
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
-  const goal = goalOf(profile.goal);
+  const ex = W.ex = exAtual();
+  $("hUn").textContent = ex ? t(EXERCICIOS[ex].nome) : "";
+  const goal = goalOf(metaAtual());
   $("goalbar").hidden = goal.type === "free";
   $("goalfill").style.width = "0";
   const msg = (t2) => $("hMsg").textContent = t2;
@@ -3432,7 +3766,13 @@ async function startWorkout() {
   try {
     msg(t("Abrindo a c\xE2mera\u2026"));
     if (!await abrirCamera(sess)) return;
-    if (profile.dicas < 2) {
+    if (ex) {
+      if (!(profile.dicasEx || {})[ex]) {
+        profile.dicasEx = { ...profile.dicasEx, [ex]: 1 };
+        saveProfile();
+        abrirDica(true);
+      }
+    } else if (profile.dicas < 2) {
       profile.dicas++;
       saveProfile();
       abrirDica(true);
@@ -3469,7 +3809,7 @@ async function startWorkout() {
     W.lock = null;
     return;
   }
-  const counter = new JumpCounter({ up: { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05 });
+  const counter = ex ? new ContadorExercicio(ex, profile.sens) : new JumpCounter({ up: { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05 });
   let mode = "tronco", modeSince = 0;
   let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
@@ -3534,7 +3874,7 @@ async function startWorkout() {
   estadoAtual = "";
   const ondas = [];
   let ultimoH = 0;
-  msg(t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
+  msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
     if (!W.running || sess !== W.sess) return;
     W.raf = requestAnimationFrame(loop);
@@ -3592,7 +3932,9 @@ async function startWorkout() {
     const hipOk = !!lm && [L.lh, L.rh].every((i) => vis(lm, i) > visMin);
     const sw = shOk ? Math.hypot((lm[L.ls].x - lm[L.rs].x) * vw, (lm[L.ls].y - lm[L.rs].y) * vh) / vh : 0;
     let longe = false, perto = false, torsoOk, semPes = false;
-    if (run) torsoOk = shOk && sw > CORPO.ombrosRun && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.01 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.99;
+    const posEx = ex ? counter.posicao(lm, vw, vh, run) : null;
+    if (ex) torsoOk = posEx.ok;
+    else if (run) torsoOk = shOk && sw > CORPO.ombrosRun && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.01 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.99;
     else {
       const corpo = shOk && hipOk;
       const pes = corpo && [0, L.la, L.ra].every((i) => vis(lm, i) > VIS_POS);
@@ -3610,7 +3952,8 @@ async function startWorkout() {
     }
     if (torsoOk) {
       const want = hipOk ? "tronco" : "ombros";
-      if (!run) {
+      if (ex) mode = "";
+      else if (!run) {
         mode = want;
         modeSince = 0;
       } else if (want !== mode) {
@@ -3627,7 +3970,7 @@ async function startWorkout() {
       swBoa = sw;
     }
     const lmD = torsoOk ? lm : run && boa && now - boaT < MANTER_POSE_MS ? boa : null, swD = torsoOk ? sw : swBoa;
-    const P = (i) => [ox + lmD[i].x * vw * sc, oy + lmD[i].y * vh * sc];
+    const P2 = (i) => [ox + lmD[i].x * vw * sc, oy + lmD[i].y * vh * sc];
     if (novo) {
       if (torsoOk) semCorpoDesde = 0;
       else {
@@ -3654,7 +3997,7 @@ async function startWorkout() {
         if (now - ruimDesde >= TOLERA_FALHA_MS) okSince = ruimDesde = 0;
       }
       if (!dicaAberta && !okSince) {
-        msg(!lm ? t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") : semPes ? t("Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura") : longe ? t("Chegue um pouco mais perto") : perto ? t("Afaste s\xF3 um pouquinho") : t("Fique no meio da tela, de frente para a c\xE2mera"));
+        msg(ex ? posEx.msg : !lm ? t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") : semPes ? t("Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura") : longe ? t("Chegue um pouco mais perto") : perto ? t("Afaste s\xF3 um pouquinho") : t("Fique no meio da tela, de frente para a c\xE2mera"));
       }
       if (dicaAberta) estado("oculto");
       else estado(okSince ? "pronto" : "fora");
@@ -3709,7 +4052,19 @@ async function startWorkout() {
           scale = sw * 1.3;
         }
       }
-      if (scale > 0 && novo) {
+      if (ex && novo) {
+        if (!torsoOk) counter.sumiu(now);
+        else if (counter.update(lm, vw, vh, now)) {
+          W.tempos.push(now);
+          if (counter.count % 10 === 0) {
+            beep(880, 90);
+            setTimeout(() => beep(1320, 160), 100);
+          } else beep(880, 70);
+          buzz(20);
+          mostrarContagem(counter.count);
+        }
+      }
+      if (!ex && scale > 0 && novo) {
         const r = counter.update(y, scale, now);
         ultimoH = r.h;
         if (r.jumped) {
@@ -3729,13 +4084,10 @@ async function startWorkout() {
             const k50 = kcal(active, profile.kg), cf50 = comida(k50);
             kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
           }
-          $("hCount").textContent = counter.count;
-          $("hCount").classList.remove("pop");
-          void $("hCount").offsetWidth;
-          $("hCount").classList.add("pop");
+          mostrarContagem(counter.count);
         }
       }
-      const k = kcal(active, profile.kg);
+      const k = kcalDe(active, profile.kg, ex);
       $("hTime").textContent = mmss(active);
       if (goal.type !== "free") {
         const frac = goal.type === "time" ? active / goal.v : goal.type === "kcal" ? k / goal.v : counter.count / goal.v;
@@ -3750,29 +4102,30 @@ async function startWorkout() {
       }
       W.end = { jumps: counter.count, secs: Math.round(active) };
     }
-    if (lmD) {
+    if (lmD && ex) desenharExercicio(ctx, P2, lmD, counter, TEMA, cw, ch, phase === "run");
+    else if (lmD) {
       ctx.fillStyle = "rgba(232,194,49,.85)";
       for (const i of hipOk && torsoOk ? [L.ls, L.rs, L.lh, L.rh] : [L.ls, L.rs]) {
-        const [x, y] = P(i);
+        const [x, y] = P2(i);
         ctx.beginPath();
         ctx.arc(x, y, 5, 0, 7);
         ctx.fill();
       }
-      if (phase === "run") efeitoChao(P, lmD, now, swD * vh * sc, ondas, ultimoH);
-      if (profile.rope && phase !== "position") drawRope(P, lmD, now, counter, lastJumpAt, swD * vh * sc, cw, ch);
+      if (phase === "run") efeitoChao(P2, lmD, now, swD * vh * sc, ondas, ultimoH);
+      if (profile.rope && phase !== "position") drawRope(P2, lmD, now, counter, lastJumpAt, swD * vh * sc, cw, ch);
     }
     ctx.restore();
   };
   loop();
 }
-function chaoDe(P, lm, swPx) {
-  const pes = [L.la, L.ra].filter((i) => vis(lm, i) > 0.3).map((i) => P(i));
+function chaoDe(P2, lm, swPx) {
+  const pes = [L.la, L.ra].filter((i) => vis(lm, i) > 0.3).map((i) => P2(i));
   if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.12 };
-  const a = P(L.ls), b2 = P(L.rs);
+  const a = P2(L.ls), b2 = P2(L.rs);
   return { x: (a[0] + b2[0]) / 2, y: (a[1] + b2[1]) / 2 + swPx * 3.6 };
 }
-function efeitoChao(P, lm, now, swPx, ondas, h) {
-  const c = chaoDe(P, lm, swPx), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
+function efeitoChao(P2, lm, now, swPx, ondas, h) {
+  const c = chaoDe(P2, lm, swPx), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
   ctx.save();
   ctx.fillStyle = "rgba(0,0,0,.38)";
   ctx.beginPath();
@@ -3814,12 +4167,12 @@ function efeitoChao(P, lm, now, swPx, ondas, h) {
 }
 var cordaAnc = null;
 var suave = (ant, alvo, a) => ant === void 0 ? alvo : ant + (alvo - ant) * a;
-function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
-  const [lsx, lsy] = P(L.ls), [rsx, rsy] = P(L.rs);
-  const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
-  const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
-  const feet = [L.la, L.ra].filter((i) => vis(lm, i) > 0.25).map((i) => P(i)[1]);
-  const nose = P(L.nose)[1];
+function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch) {
+  const [lsx, lsy] = P2(L.ls), [rsx, rsy] = P2(L.rs);
+  const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P2(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
+  const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P2(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
+  const feet = [L.la, L.ra].filter((i) => vis(lm, i) > 0.25).map((i) => P2(i)[1]);
+  const nose = P2(L.nose)[1];
   const feetY0 = feet.length ? Math.max(...feet) + 8 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 0.6, (ly0 + ry0) / 2 - swPx * 2);
   const A = cordaAnc || (cordaAnc = {});
   A.lx = suave(A.lx, lx0, 0.45);
@@ -3883,8 +4236,26 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
   }
   ctx.restore();
 }
+var dicaCordaHtml = null;
+function montarDica() {
+  const ol = document.querySelector("#dica ol"), ex = W.ex;
+  if (!ol) return;
+  if (dicaCordaHtml === null) dicaCordaHtml = ol.innerHTML;
+  document.querySelector("#dica svg").toggleAttribute("hidden", !!ex);
+  if (!ex) {
+    ol.innerHTML = dicaCordaHtml;
+    return;
+  }
+  ol.innerHTML = "";
+  for (const d of EXERCICIOS[ex].dicas) {
+    const li = document.createElement("li");
+    li.textContent = t(d);
+    ol.appendChild(li);
+  }
+}
 function abrirDica(sim) {
   dicaAberta = !!sim;
+  if (sim) montarDica();
   $("dica").hidden = !sim;
 }
 $("dicaOk").addEventListener("click", () => abrirDica(false));
@@ -3931,17 +4302,20 @@ function endWorkout(silent, manterCamera) {
   $("cd").hidden = true;
 }
 function finish() {
-  const e = W.end || { jumps: 0, secs: 0 };
+  const e = W.end || { jumps: 0, secs: 0 }, ex = W.ex || "";
   endWorkout(false, true);
   if (e.jumps < 1 || e.secs < 3) {
     toast(t("Treino muito curto, nada foi salvo."));
     return;
   }
-  const k = kcal(e.secs, profile.kg), item = { t: Date.now(), jumps: e.jumps, secs: e.secs, kcal: +k.toFixed(1) };
+  const feito = ex ? { jumps: 0, ex, reps: e.jumps, ...ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: e.jumps };
+  const k = kcalDe(e.secs, profile.kg, ex), item = { t: Date.now(), ...feito, secs: e.secs, kcal: +k.toFixed(1) };
   history.unshift(item);
   history = history.slice(0, 500);
   store.set("rj.hist", history);
   $("rJumps").textContent = num(e.jumps);
+  $("rUn").textContent = unidade(e.jumps, ex);
+  $("rPaceUn").textContent = ex ? t("por minuto") : t("saltos/min");
   $("rTime").textContent = mmss(e.secs);
   $("rKcal").textContent = num(k, 1);
   $("rPace").textContent = num(Math.round(e.jumps / e.secs * 60));
@@ -3954,17 +4328,17 @@ function finish() {
   }
   $("rPremios").textContent = W.premios && W.premios.length ? t("Pr\xEAmios deste treino: ") + W.premios.join(" ") : "";
   $("rMeta").hidden = !W.meta;
-  const rt = ritmoDe(W.tempos || []);
+  const rt = ex ? null : ritmoDe(W.tempos || []);
   $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
   if (!token) {
-    $("rRank").textContent = t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
+    $("rRank").textContent = ex ? t("Treino salvo neste celular.") : t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
     renderHome();
     return;
   }
-  pending.push({ t: item.t, jumps: e.jumps, secs: e.secs });
+  pending.push({ t: item.t, ...feito, secs: e.secs });
   store.set("rj.pending", pending);
   $("rRank").textContent = t("Enviando\u2026");
   flush().then((d) => {
@@ -3976,7 +4350,7 @@ async function flush() {
   let last = null;
   for (const it of [...pending]) {
     try {
-      const { ok, status, d } = await api("/api/score", { method: "POST", body: { jumps: it.jumps, secs: it.secs, t: it.t, pub: profile.rank } });
+      const { ok, status, d } = await api("/api/score", { method: "POST", body: { jumps: it.jumps, secs: it.secs, t: it.t, pub: profile.rank, ...it.ex ? { ex: it.ex, reps: it.reps, carga: it.carga } : {} } });
       if (ok) {
         last = d;
         pending = pending.filter((x) => x !== it);
@@ -3995,7 +4369,7 @@ $("stop").addEventListener("click", () => {
   if (!W.running) return;
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
-  $("pausaInfo").textContent = tt`${num(e.jumps)} saltos \xB7 ${mmss(e.secs)}`;
+  $("pausaInfo").textContent = `${num(e.jumps)} ${unidade(e.jumps, W.ex)} \xB7 ${mmss(e.secs)}`;
   $("pausa").hidden = false;
 });
 $("pContinuar").addEventListener("click", () => {
@@ -4015,9 +4389,9 @@ $("rClose").addEventListener("click", () => {
 $("rShare").addEventListener("click", async () => {
   const it = W.last;
   if (!it) return;
-  const text = tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
+  const text = it.ex ? tt`Fiz ${it.n} ${nomeReps(it.ex, it.n)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
-    const blob = await gerarCartao({ jumps: it.jumps, secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, premios: it.premios, ritmo: it.ritmo, site: location.host });
+    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, premios: it.premios, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Ronald Jump", text });
@@ -4257,9 +4631,9 @@ async function iniciar() {
   cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
   if (precisaComprar()) mostrarPaywall();
-  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) }));
+  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, r.d.user.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
-  history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ t: p.t, jumps: p.jumps, secs: p.secs, kcal: +kcal(p.secs, profile.kg).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
+  history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ ...p, kcal: +kcalDe(p.secs, profile.kg, p.ex).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
   store.set("rj.hist", history);
   entrar();
   flush();
@@ -4267,7 +4641,7 @@ async function iniciar() {
 function entrar() {
   $("auth").hidden = true;
   document.body.classList.toggle("convidado", !token);
-  renderGoals();
+  renderExercicio();
   renderProfile();
   show("home");
   if (!profile.boas && $("paywall").hidden) abrirBoas();
@@ -4300,7 +4674,7 @@ $("boasPular").addEventListener("click", () => {
   profile.boas = 1;
   saveProfile();
 });
-renderGoals();
+renderExercicio();
 renderProfile();
 renderHome();
 modoAuth("login");

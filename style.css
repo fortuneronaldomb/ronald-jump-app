@@ -281,3 +281,12 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 .ola small{text-transform:none}.ola small::first-letter{text-transform:uppercase}
 .anel .prog,.anel.ok .prog{filter:none}
 #rDeNovo{background:transparent;border:2px solid var(--yellow);color:var(--yellow)}
+/* escolha do exercício */
+.exs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exs button{min-height:52px;border:1.5px solid var(--mid);background:var(--ink);border-radius:14px;padding:10px 8px;font-weight:700;font-size:15px;line-height:1.2;cursor:pointer}
+.exs button[aria-checked=true]{background:var(--yellow);border-color:var(--yellow);color:var(--onacc)}
+.halter{margin:14px 0 0}
+.halter input{background:var(--ink)}
+.exHoje{margin:12px 4px 0;font-size:14px;font-weight:700;color:var(--orange);text-align:center}
+.hUn{font:var(--dw) 26px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--bone);text-shadow:0 1px 10px #000;margin-top:8px}
+.list li b{text-align:right}.list li b small{font:700 11px/1.3 var(--sans);margin-top:3px}

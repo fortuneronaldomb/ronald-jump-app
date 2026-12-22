@@ -1,12 +1,13 @@
 import { t, tt, LANG, LOCALE, mudarIdioma, traduzirPagina } from "./i18n.js";
 traduzirPagina();
 { const sel = document.getElementById("pLang"); if (sel) { sel.value = LANG; sel.onchange = () => mudarIdioma(sel.value); } }
-import { JumpCounter, kcal, comida, premio, ritmoDe } from "./jump-counter.js";
+import { JumpCounter, MET_PULO, kcal, comida, premio, ritmoDe } from "./jump-counter.js";
 import { nivelCorda, visivelCorda } from "./rope-shape.js";
 import { gerarCartao } from "./cartao.js";
 import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js";
 import { celebrate } from "./celebration.js";
 import { somCorda } from "./rope-sound.js";
+import { EXERCICIOS, ContadorExercicio, desenharExercicio, exercicioValido, nomeReps } from "./exercicios.js";
 
 var NADA = new Proxy(function() {
 }, { get: (t, k) => k === "style" || k === "dataset" ? {} : k === "classList" ? { add() {
@@ -89,7 +90,7 @@ var dayKey = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal" }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -141,17 +142,56 @@ function show(id) {
   if (id === "rank") loadRank();
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
+// ---- exercício escolhido: "corda" (saltos) ou um de EXERCICIOS
+var exAtual = () => exercicioValido(profile.ex) ? profile.ex : "";
+var metaAtual = () => exAtual() ? (profile.metasEx || {})[exAtual()] || "free" : profile.goal;
+function definirMeta(id) {
+  if (exAtual()) profile.metasEx = { ...profile.metasEx, [exAtual()]: id };
+  else profile.goal = id;
+  saveProfile();
+  renderGoals();
+}
+var kcalDe = (secs, kg, ex) => kcal(secs, kg) * (ex ? EXERCICIOS[ex].met / MET_PULO : 1);
+var unidade = (n, ex) => ex ? nomeReps(ex, n) : t("saltos");
+function renderExercicio() {
+  const ex = exAtual();
+  document.querySelectorAll("#exs [data-ex]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.ex === (ex || "corda"))));
+  $("dicaPos").textContent = t(ex ? EXERCICIOS[ex].onde : DICA_CORDA);
+  $("ropeLbl").hidden = !!ex;
+  $("halterLbl").hidden = ex !== "rosca";
+  $("halter").value = profile.halter || "";
+  $("metaJ").placeholder = t(ex ? "Outra meta de repetições (ex.: 25)" : "Outra meta de saltos (ex.: 750)");
+  $("metaJ").min = ex ? 1 : 10;
+  $("metaJ").max = ex ? 1e3 : 5e3;
+  renderGoals();
+}
+var DICA_CORDA = "Apoie o celular em p\xE9 no ch\xE3o com a c\xE2mera frontal. Pode ficar a cerca de 1 metro, com cabe\xE7a e ombros na tela, ou mais longe, com o corpo inteiro.";
+document.querySelectorAll("#exs [data-ex]").forEach((b) => b.addEventListener("click", () => {
+  profile.ex = b.dataset.ex;
+  saveProfile();
+  renderExercicio();
+}));
+$("halter").addEventListener("change", (e) => {
+  const v = +String(e.target.value).replace(",", ".");
+  profile.halter = v > 0 && v <= 100 ? Math.round(v * 10) / 10 : 0;
+  e.target.value = profile.halter || "";
+  saveProfile();
+});
+var GRUPOS_EX = [
+  ["Tempo", [["free", "Livre"], ["t30", t("30 s")], ["t60", t("1 min")], ["t180", t("3 min")]]],
+  ["Repeti\xE7\xF5es", [["j10", "10"], ["j15", "15"], ["j20", "20"], ["j30", "30"], ["j50", "50"]]]
+];
 var GRUPOS = [
   ["Tempo", [["free", "Livre"], ["t60", t("1 min")], ["t180", t("3 min")], ["t300", t("5 min")], ["t600", t("10 min")]]],
   ["Saltos", [["j100", "100"], ["j200", "200"], ["j300", "300"], ["j500", "500"], ["j1000", "1.000"]]],
   ["Calorias", [["k50", t("50 kcal")], ["k100", t("100 kcal")]]]
 ];
 function renderGoals() {
-  const box = $("goals");
+  const box = $("goals"), meta = metaAtual();
   box.innerHTML = "";
-  for (const [nome, itens] of GRUPOS) {
+  for (const [nome, itens] of exAtual() ? GRUPOS_EX : GRUPOS) {
     const lista = [...itens];
-    if (nome === "Saltos" && /^j\d+$/.test(profile.goal) && !itens.some((i) => i[0] === profile.goal)) lista.push([profile.goal, num(+profile.goal.slice(1))]);
+    if (nome !== "Tempo" && nome !== "Calorias" && /^j\d+$/.test(meta) && !itens.some((i) => i[0] === meta)) lista.push([meta, num(+meta.slice(1))]);
     const g = document.createElement("div");
     g.className = "grp";
     const l = document.createElement("span");
@@ -166,12 +206,8 @@ function renderGoals() {
       b.type = "button";
       b.textContent = t(label);
       b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", String(profile.goal === id));
-      b.onclick = () => {
-        profile.goal = id;
-        saveProfile();
-        renderGoals();
-      };
+      b.setAttribute("aria-checked", String(meta === id));
+      b.onclick = () => definirMeta(id);
       row.appendChild(b);
     }
     g.appendChild(row);
@@ -180,12 +216,11 @@ function renderGoals() {
 }
 $("metaJok").addEventListener("click", () => {
   const n = Math.floor(+String($("metaJ").value).replace(",", "."));
-  if (!(n >= 10 && n <= 5e3)) return toast(t("Digite uma meta entre 10 e 5.000 saltos."));
-  profile.goal = "j" + n;
-  saveProfile();
+  const ex = exAtual();
+  if (ex ? !(n >= 1 && n <= 1e3) : !(n >= 10 && n <= 5e3)) return toast(ex ? t("Digite uma meta entre 1 e 1.000 repeti\xE7\xF5es.") : t("Digite uma meta entre 10 e 5.000 saltos."));
   $("metaJ").value = "";
-  renderGoals();
-  toast(tt`Meta definida: ${num(n)} saltos.`);
+  definirMeta("j" + n);
+  toast(tt`Meta definida: ${num(n)} ${unidade(n, ex)}.`);
 });
 var goalOf = (id) => id[0] === "t" ? { type: "time", v: +id.slice(1) } : id[0] === "k" ? { type: "kcal", v: +id.slice(1) } : id[0] === "j" ? { type: "jumps", v: +id.slice(1) } : { type: "free", v: 0 };
 function renderHome() {
@@ -195,12 +230,14 @@ function renderHome() {
     d2.setDate(d2.getDate() - (6 - i));
     return d2;
   });
-  const per = {};
+  const per = {}, ativo = {}, exHoje = {};
   let tj = 0, tk = 0;
   for (const h of history) {
     const k = dayKey(h.t);
     per[k] = (per[k] || 0) + h.jumps;
+    ativo[k] = true;
     if (k === today) {
+      if (exercicioValido(h.ex)) exHoje[h.ex] = (exHoje[h.ex] || 0) + h.reps;
       tj += h.jumps;
       tk += h.kcal;
     }
@@ -211,12 +248,15 @@ function renderHome() {
   $("sToday").textContent = num(tj);
   $("sKcal").textContent = num(tk);
   let streak = 0, d = /* @__PURE__ */ new Date();
-  if (!per[dayKey(d)]) d.setDate(d.getDate() - 1);
-  while (per[dayKey(d)]) {
+  if (!ativo[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (ativo[dayKey(d)]) {
     streak++;
     d.setDate(d.getDate() - 1);
   }
   $("sStreak").textContent = streak;
+  const feitos = Object.entries(exHoje);
+  $("exHoje").hidden = !feitos.length;
+  $("exHoje").textContent = feitos.length ? t("Hoje: ") + feitos.map(([ex, n]) => `${num(n)} ${nomeReps(ex, n)}`).join(" \xB7 ") : "";
   const meta = profile.metaDia || 300, pct = Math.min(1, tj / meta);
   $("anelProg").style.strokeDashoffset = String(314 * (1 - pct));
   $("anel").classList.toggle("ok", pct >= 1);
@@ -232,12 +272,17 @@ function renderHome() {
     return `<div class="${dayKey(x) === today ? "today" : ""}" title="${num(v)} ${t("saltos")}"><i class="${v ? "has" : ""}" style="height:${Math.max(3, v / max * 82)}px"></i>${(LANG === "en" ? "SMTWTFS" : "DSTQQSS")[x.getDay()]}</div>`;
   }).join("");
 }
+function rotuloHist(h) {
+  if (!h.ex) return t("saltos");
+  if (!exercicioValido(h.ex)) return "";
+  return nomeReps(h.ex, h.reps) + (h.carga ? ` \xB7 ${num(h.carga, h.carga % 1 ? 1 : 0)} kg` : "");
+}
 function renderHistory() {
   const tot = history.reduce((a, h) => a + h.jumps, 0);
   $("histTotal").textContent = history.length ? tt`${num(history.length)} treinos, ${num(tot)} saltos no total.` : t("Seus treinos aparecem aqui depois do primeiro salto.");
   $("histList").innerHTML = history.slice(0, 100).map((h) => {
     const d = new Date(h.t);
-    return `<li><div>${d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "short" })}, ${pad(d.getHours())}:${pad(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.jumps)}</b></li>`;
+    return `<li><div>${d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "short" })}, ${pad(d.getHours())}:${pad(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.ex ? h.reps : h.jumps)}<small>${esc(rotuloHist(h))}</small></b></li>`;
   }).join("");
 }
 var rankPeriod = "week";
@@ -616,6 +661,13 @@ function fit() {
   return [w, h];
 }
 var vis = (lm, i) => lm[i] ? lm[i].visibility ?? 1 : 0;
+function mostrarContagem(n) {
+  const el = $("hCount");
+  el.textContent = n;
+  el.classList.remove("pop");
+  void el.offsetWidth;
+  el.classList.add("pop");
+}
 async function startWorkout() {
   if (precisaComprar()) return mostrarPaywall();
   if (!$("workout").hidden) return;
@@ -631,7 +683,9 @@ async function startWorkout() {
   $("hKcalBig").textContent = "0";
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
-  const goal = goalOf(profile.goal);
+  const ex = W.ex = exAtual();
+  $("hUn").textContent = ex ? t(EXERCICIOS[ex].nome) : "";
+  const goal = goalOf(metaAtual());
   $("goalbar").hidden = goal.type === "free";
   $("goalfill").style.width = "0";
   const msg = (t) => $("hMsg").textContent = t;
@@ -643,7 +697,13 @@ async function startWorkout() {
   try {
     msg(t("Abrindo a c\xE2mera\u2026"));
     if (!await abrirCamera(sess)) return;
-    if (profile.dicas < 2) {
+    if (ex) {
+      if (!(profile.dicasEx || {})[ex]) {
+        profile.dicasEx = { ...profile.dicasEx, [ex]: 1 };
+        saveProfile();
+        abrirDica(true);
+      }
+    } else if (profile.dicas < 2) {
       profile.dicas++;
       saveProfile();
       abrirDica(true);
@@ -680,7 +740,7 @@ async function startWorkout() {
     W.lock = null;
     return;
   }
-  const counter = new JumpCounter({ up: { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05 });
+  const counter = ex ? new ContadorExercicio(ex, profile.sens) : new JumpCounter({ up: { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05 });
   let mode = "tronco", modeSince = 0;
   let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
@@ -745,7 +805,7 @@ async function startWorkout() {
   estadoAtual = "";
   const ondas = [];
   let ultimoH = 0;
-  msg(t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
+  msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
     if (!W.running || sess !== W.sess) return;
     W.raf = requestAnimationFrame(loop);
@@ -803,7 +863,9 @@ async function startWorkout() {
     const hipOk = !!lm && [L.lh, L.rh].every((i) => vis(lm, i) > visMin);
     const sw = shOk ? Math.hypot((lm[L.ls].x - lm[L.rs].x) * vw, (lm[L.ls].y - lm[L.rs].y) * vh) / vh : 0;
     let longe = false, perto = false, torsoOk, semPes = false;
-    if (run) torsoOk = shOk && sw > CORPO.ombrosRun && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.01 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.99;
+    const posEx = ex ? counter.posicao(lm, vw, vh, run) : null;
+    if (ex) torsoOk = posEx.ok;
+    else if (run) torsoOk = shOk && sw > CORPO.ombrosRun && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.01 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.99;
     else {
       const corpo = shOk && hipOk;
       const pes = corpo && [0, L.la, L.ra].every((i) => vis(lm, i) > VIS_POS);
@@ -821,7 +883,8 @@ async function startWorkout() {
     }
     if (torsoOk) {
       const want = hipOk ? "tronco" : "ombros";
-      if (!run) {
+      if (ex) mode = "";
+      else if (!run) {
         mode = want;
         modeSince = 0;
       } else if (want !== mode) {
@@ -865,7 +928,7 @@ async function startWorkout() {
         if (now - ruimDesde >= TOLERA_FALHA_MS) okSince = ruimDesde = 0;
       }
       if (!dicaAberta && !okSince) {
-        msg(!lm ? t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") : semPes ? t("Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura") : longe ? t("Chegue um pouco mais perto") : perto ? t("Afaste s\xF3 um pouquinho") : t("Fique no meio da tela, de frente para a c\xE2mera"));
+        msg(ex ? posEx.msg : !lm ? t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") : semPes ? t("Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura") : longe ? t("Chegue um pouco mais perto") : perto ? t("Afaste s\xF3 um pouquinho") : t("Fique no meio da tela, de frente para a c\xE2mera"));
       }
       if (dicaAberta) estado("oculto");
       else estado(okSince ? "pronto" : "fora");
@@ -920,7 +983,19 @@ async function startWorkout() {
           scale = sw * 1.3;
         }
       }
-      if (scale > 0 && novo) {
+      if (ex && novo) {
+        if (!torsoOk) counter.sumiu(now);
+        else if (counter.update(lm, vw, vh, now)) {
+          W.tempos.push(now);
+          if (counter.count % 10 === 0) {
+            beep(880, 90);
+            setTimeout(() => beep(1320, 160), 100);
+          } else beep(880, 70);
+          buzz(20);
+          mostrarContagem(counter.count);
+        }
+      }
+      if (!ex && scale > 0 && novo) {
         const r = counter.update(y, scale, now);
         ultimoH = r.h;
         if (r.jumped) {
@@ -940,13 +1015,10 @@ async function startWorkout() {
             const k50 = kcal(active, profile.kg), cf50 = comida(k50);
             kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
           }
-          $("hCount").textContent = counter.count;
-          $("hCount").classList.remove("pop");
-          void $("hCount").offsetWidth;
-          $("hCount").classList.add("pop");
+          mostrarContagem(counter.count);
         }
       }
-      const k = kcal(active, profile.kg);
+      const k = kcalDe(active, profile.kg, ex);
       $("hTime").textContent = mmss(active);
       if (goal.type !== "free") {
         const frac = goal.type === "time" ? active / goal.v : goal.type === "kcal" ? k / goal.v : counter.count / goal.v;
@@ -961,7 +1033,8 @@ async function startWorkout() {
       }
       W.end = { jumps: counter.count, secs: Math.round(active) };
     }
-    if (lmD) {
+    if (lmD && ex) desenharExercicio(ctx, P, lmD, counter, TEMA, cw, ch, phase === "run");
+    else if (lmD) {
       ctx.fillStyle = "rgba(232,194,49,.85)";
       for (const i of hipOk && torsoOk ? [L.ls, L.rs, L.lh, L.rh] : [L.ls, L.rs]) {
         const [x, y] = P(i);
@@ -1094,8 +1167,26 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
   }
   ctx.restore();
 }
+var dicaCordaHtml = null;
+function montarDica() {
+  const ol = document.querySelector("#dica ol"), ex = W.ex;
+  if (!ol) return;
+  if (dicaCordaHtml === null) dicaCordaHtml = ol.innerHTML;
+  document.querySelector("#dica svg").toggleAttribute("hidden", !!ex);
+  if (!ex) {
+    ol.innerHTML = dicaCordaHtml;
+    return;
+  }
+  ol.innerHTML = "";
+  for (const d of EXERCICIOS[ex].dicas) {
+    const li = document.createElement("li");
+    li.textContent = t(d);
+    ol.appendChild(li);
+  }
+}
 function abrirDica(sim) {
   dicaAberta = !!sim;
+  if (sim) montarDica();
   $("dica").hidden = !sim;
 }
 $("dicaOk").addEventListener("click", () => abrirDica(false));
@@ -1142,17 +1233,21 @@ function endWorkout(silent, manterCamera) {
   $("cd").hidden = true;
 }
 function finish() {
-  const e = W.end || { jumps: 0, secs: 0 };
+  const e = W.end || { jumps: 0, secs: 0 }, ex = W.ex || "";
   endWorkout(false, true);
   if (e.jumps < 1 || e.secs < 3) {
     toast(t("Treino muito curto, nada foi salvo."));
     return;
   }
-  const k = kcal(e.secs, profile.kg), item = { t: Date.now(), jumps: e.jumps, secs: e.secs, kcal: +k.toFixed(1) };
+  // exercício guarda jumps: 0 e reps: N, para nunca somar nos saltos nem no ranking
+  const feito = ex ? { jumps: 0, ex, reps: e.jumps, ...ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: e.jumps };
+  const k = kcalDe(e.secs, profile.kg, ex), item = { t: Date.now(), ...feito, secs: e.secs, kcal: +k.toFixed(1) };
   history.unshift(item);
   history = history.slice(0, 500);
   store.set("rj.hist", history);
   $("rJumps").textContent = num(e.jumps);
+  $("rUn").textContent = unidade(e.jumps, ex);
+  $("rPaceUn").textContent = ex ? t("por minuto") : t("saltos/min");
   $("rTime").textContent = mmss(e.secs);
   $("rKcal").textContent = num(k, 1);
   $("rPace").textContent = num(Math.round(e.jumps / e.secs * 60));
@@ -1165,17 +1260,17 @@ function finish() {
   }
   $("rPremios").textContent = W.premios && W.premios.length ? t("Pr\xEAmios deste treino: ") + W.premios.join(" ") : "";
   $("rMeta").hidden = !W.meta;
-  const rt = ritmoDe(W.tempos || []);
+  const rt = ex ? null : ritmoDe(W.tempos || []);
   $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
   if (!token) {
-    $("rRank").textContent = t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
+    $("rRank").textContent = ex ? t("Treino salvo neste celular.") : t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
     renderHome();
     return;
   }
-  pending.push({ t: item.t, jumps: e.jumps, secs: e.secs });
+  pending.push({ t: item.t, ...feito, secs: e.secs });
   store.set("rj.pending", pending);
   $("rRank").textContent = t("Enviando\u2026");
   flush().then((d) => {
@@ -1187,7 +1282,7 @@ async function flush() {
   let last = null;
   for (const it of [...pending]) {
     try {
-      const { ok, status, d } = await api("/api/score", { method: "POST", body: { jumps: it.jumps, secs: it.secs, t: it.t, pub: profile.rank } });
+      const { ok, status, d } = await api("/api/score", { method: "POST", body: { jumps: it.jumps, secs: it.secs, t: it.t, pub: profile.rank, ...it.ex ? { ex: it.ex, reps: it.reps, carga: it.carga } : {} } });
       if (ok) {
         last = d;
         pending = pending.filter((x) => x !== it);
@@ -1206,7 +1301,7 @@ $("stop").addEventListener("click", () => {
   if (!W.running) return;
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
-  $("pausaInfo").textContent = tt`${num(e.jumps)} saltos \xB7 ${mmss(e.secs)}`;
+  $("pausaInfo").textContent = `${num(e.jumps)} ${unidade(e.jumps, W.ex)} \xB7 ${mmss(e.secs)}`;
   $("pausa").hidden = false;
 });
 $("pContinuar").addEventListener("click", () => {
@@ -1226,9 +1321,9 @@ $("rClose").addEventListener("click", () => {
 $("rShare").addEventListener("click", async () => {
   const it = W.last;
   if (!it) return;
-  const text = tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
+  const text = it.ex ? tt`Fiz ${it.n} ${nomeReps(it.ex, it.n)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
-    const blob = await gerarCartao({ jumps: it.jumps, secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, premios: it.premios, ritmo: it.ritmo, site: location.host });
+    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, premios: it.premios, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Ronald Jump", text });
@@ -1468,9 +1563,9 @@ async function iniciar() {
   cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
   if (precisaComprar()) mostrarPaywall();
-  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) }));
+  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, r.d.user.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
-  history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ t: p.t, jumps: p.jumps, secs: p.secs, kcal: +kcal(p.secs, profile.kg).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
+  history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ ...p, kcal: +kcalDe(p.secs, profile.kg, p.ex).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
   store.set("rj.hist", history);
   entrar();
   flush();
@@ -1478,7 +1573,7 @@ async function iniciar() {
 function entrar() {
   $("auth").hidden = true;
   document.body.classList.toggle("convidado", !token);
-  renderGoals();
+  renderExercicio();
   renderProfile();
   show("home");
   if (!profile.boas && $("paywall").hidden) abrirBoas();
@@ -1511,7 +1606,7 @@ $("boasPular").addEventListener("click", () => {
   profile.boas = 1;
   saveProfile();
 });
-renderGoals();
+renderExercicio();
 renderProfile();
 renderHome();
 modoAuth("login");
