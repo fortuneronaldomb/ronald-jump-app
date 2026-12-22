@@ -461,7 +461,15 @@
     "Moedas especiais": "Special coins",
     "Saldo: {0}": "Balance: {0}",
     "1 moeda a cada 10 saltos, mais o b\xF4nus das moedas especiais.": "1 coin for every 10 jumps, plus the special coin bonuses.",
-    "Moedas: ganhe 1 a cada 10 saltos e b\xF4nus de 50 a 1.000. O saldo aparece no in\xEDcio e no Perfil": "Coins: earn 1 for every 10 jumps, plus bonuses from 50 to 1,000. Your balance is on Home and in your Profile"
+    "Moedas: ganhe 1 a cada 10 saltos e b\xF4nus de 50 a 1.000. O saldo aparece no in\xEDcio e no Perfil": "Coins: earn 1 for every 10 jumps, plus bonuses from 50 to 1,000. Your balance is on Home and in your Profile",
+    "Fundo do treino": "Workout background",
+    "Minha casa": "My place",
+    Paris: "Paris",
+    "Paris \xE0 noite": "Paris at night",
+    Londres: "London",
+    "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
+    "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
+    "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London"
   };
 
   // src/i18n.js
