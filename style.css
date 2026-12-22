@@ -319,3 +319,7 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 .fundos img,.fundos .casa{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid var(--mid);background:var(--ink)}
 .fundos svg{width:44%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fundos [aria-checked=true]{color:var(--bone)}.fundos [aria-checked=true] img,.fundos [aria-checked=true] .casa{border-color:var(--yellow)}
+/* treino "Tudo junto" */
+.exs .largo{grid-column:1/-1}.exs .largo small{display:block;font-size:12px;font-weight:400;margin-top:2px;opacity:.8}
+.hPartes{font-size:16px;font-weight:700;color:var(--bone);text-shadow:0 1px 8px #000;margin:6px 16px 0}
+.rPartes{margin:6px 0 0;font-size:15px;font-weight:700;color:var(--orange)}.rPartes:empty{display:none}

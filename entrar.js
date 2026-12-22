@@ -469,7 +469,16 @@
     Londres: "London",
     "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
     "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
-    "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London"
+    "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London",
+    "Tudo junto": "All together",
+    "Pulo, agachamento e flex\xE3o": "Jumps, squats and push-ups",
+    repeti\u00E7\u00E3o: "rep",
+    repeti\u00E7\u00F5es: "reps",
+    Pulo: "Jump",
+    salto: "jump",
+    "Pulo, agachamento e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.": "Jumps, squats and push-ups in one workout. Stand the phone upright on the floor and face it, about 2 meters away, with your whole body on screen.",
+    "Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor against a wall, with the front camera facing you.",
+    "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot."
   };
 
   // src/i18n.js

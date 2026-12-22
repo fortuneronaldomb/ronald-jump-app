@@ -10,7 +10,7 @@ import { ALTURAS, melhorAltura } from "./alturas.js";
 import { BONUS, moedasDe, pintarMoeda } from "./moedas.js";
 import { somCorda } from "./rope-sound.js";
 import { FUNDOS, fundoValido, carregarFundo, criarFundo } from "./fundo.js";
-import { EXERCICIOS, ContadorExercicio, desenharExercicio, exercicioValido, nomeReps } from "./exercicios.js";
+import { EXERCICIOS, ContadorExercicio, ContadorMisto, desenharExercicio, exercicioValido, nomeReps } from "./exercicios.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
 
 var NADA = new Proxy(function() {
@@ -19,7 +19,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 30;
+var VERSAO = 31;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -156,6 +156,8 @@ function definirMeta(id) {
   renderGoals();
 }
 var kcalDe = (secs, kg, ex) => kcal(secs, kg) * (ex ? EXERCICIOS[ex].met / MET_PULO : 1);
+var kcalPartes = (partes) => partes.reduce((a, x) => a + kcalDe(x.secs, profile.kg, x.ex), 0);
+var textoPartes = (partes) => partes.map((x) => `${num(x.n)} ${x.ex ? nomeReps(x.ex, x.n) : x.n === 1 ? t("salto") : t("saltos")}`).join(" \xB7 ");
 var unidade = (n, ex) => ex ? nomeReps(ex, n) : t("saltos");
 function renderExercicio() {
   const ex = exAtual();
@@ -758,7 +760,9 @@ async function startWorkout() {
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
   const ex = W.ex = exAtual();
-  $("bolsa").hidden = !!ex;
+  $("bolsa").hidden = !!ex && ex !== "misto";
+  $("hPartes").textContent = "";
+  W.partes = null;
   $("bolsaN").textContent = "0";
   $("hUn").textContent = ex ? t(EXERCICIOS[ex].nome) : "";
   const goal = goalOf(metaAtual());
@@ -824,7 +828,23 @@ async function startWorkout() {
     W.lock = null;
     return;
   }
-  const counter = ex ? new ContadorExercicio(ex, profile.sens) : new JumpCounter({ up: { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05 });
+  const upPulo = { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05;
+  const counter = ex === "misto" ? new ContadorMisto(profile.sens, upPulo) : ex ? new ContadorExercicio(ex, profile.sens) : new JumpCounter({ up: upPulo });
+  const kcalAgora = () => ex === "misto" ? kcalPartes(counter.partes(active)) : kcalDe(active, profile.kg, ex);
+  const premiarSaltos = (n) => {
+    if (n % 10 === 0 && !comemorando() && !BONUS[n]) {
+      mostrarBolsa(moedasDe(n));
+      if (profile.sound && actx && n % 50) somMoedinha(actx);
+    }
+    if (n % 50 === 0) {
+      profile.premios = (profile.premios || 0) + 1;
+      saveProfile();
+      renderProfile();
+      celebrate(n, { actx: profile.sound ? actx : null, vibrate: profile.sound, chegou: () => mostrarBolsa(moedasDe(ex ? counter.saltos : counter.count)) });
+      const k50 = kcalAgora(), cf50 = comida(k50);
+      kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
+    }
+  };
   let mode = "tronco", modeSince = 0;
   let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
@@ -1089,12 +1109,21 @@ async function startWorkout() {
         if (!torsoOk) counter.sumiu(now);
         else if (counter.update(lm, vw, vh, now)) {
           W.tempos.push(now);
-          if (counter.count % 10 === 0) {
+          if (counter.pulou) {
+            if (profile.ropeSound) somCorda(actx, counter.period);
+            else beep(880, 45);
+            premiarSaltos(counter.saltos);
+          } else if ((ex === "misto" ? counter.doAtual : counter.count) % 10 === 0) {
             beep(880, 90);
             setTimeout(() => beep(1320, 160), 100);
           } else beep(880, 70);
           buzz(20);
-          mostrarContagem(counter.count);
+          if (ex === "misto") {
+            // número grande = exercício do momento; embaixo, o total de cada um
+            mostrarContagem(counter.doAtual);
+            $("hUn").textContent = counter.atual ? t(EXERCICIOS[counter.atual].nome) : t("Pulo");
+            $("hPartes").textContent = textoPartes(counter.partes(active));
+          } else mostrarContagem(counter.count);
         }
       }
       if (!ex && scale > 0 && novo) {
@@ -1107,22 +1136,12 @@ async function startWorkout() {
           if (profile.ropeSound) somCorda(actx, counter.period);
           else beep(880, 45);
           buzz(12);
-          if (counter.count % 10 === 0 && !comemorando() && !BONUS[counter.count]) {
-            mostrarBolsa(moedasDe(counter.count));
-            if (profile.sound && actx && counter.count % 50) somMoedinha(actx);
-          }
-          if (counter.count % 50 === 0) {
-            profile.premios = (profile.premios || 0) + 1;
-            saveProfile();
-            renderProfile();
-            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound, chegou: () => mostrarBolsa(moedasDe(counter.count)) });
-            const k50 = kcal(active, profile.kg), cf50 = comida(k50);
-            kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
-          }
+          premiarSaltos(counter.count);
           mostrarContagem(counter.count);
         }
       }
-      const k = kcalDe(active, profile.kg, ex);
+      const k = kcalAgora();
+      if (ex === "misto") W.partes = counter.partes(active);
       $("hTime").textContent = mmss(active);
       if (goal.type !== "free") {
         const frac = goal.type === "time" ? active / goal.v : goal.type === "kcal" ? k / goal.v : counter.count / goal.v;
@@ -1323,14 +1342,14 @@ function comecarVideo(counter, goal) {
     actx,
     tema: () => TEMA,
     lerEstado: () => {
-      const segs = W.end ? W.end.secs : 0, k = kcalDe(segs, profile.kg, W.ex);
+      const segs = W.end ? W.end.secs : 0, k = W.partes ? kcalPartes(W.partes) : kcalDe(segs, profile.kg, W.ex), misto = W.ex === "misto";
       return {
-        saltos: counter.count,
-        rotulo: unidade(counter.count, W.ex),
+        saltos: misto ? counter.doAtual : counter.count,
+        rotulo: misto ? counter.count ? unidade(counter.doAtual, counter.atual) : t("Tudo junto") : unidade(counter.count, W.ex),
         segs,
         kcal: k,
         frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
-        moedas: W.ex ? null : +$("bolsaN").textContent
+        moedas: W.ex && !misto ? null : +$("bolsaN").textContent
       };
     },
     aoLimite: () => {
@@ -1428,11 +1447,18 @@ function finish() {
     toast(t("Treino muito curto, nada foi salvo."));
     return;
   }
-  // exercício guarda jumps: 0 e reps: N, para nunca somar nos saltos nem no ranking
-  const feito = ex ? { jumps: 0, ex, reps: e.jumps, ...ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: e.jumps };
-  const k = kcalDe(e.secs, profile.kg, ex), item = { t: Date.now(), ...feito, secs: e.secs, kcal: +k.toFixed(1) };
+  // exercício guarda jumps: 0 e reps: N, para nunca somar nos saltos nem no ranking.
+  // "Tudo junto" vira um treino por exercício; os saltos dele valem moedas e ranking.
+  const partes = ex === "misto" ? W.partes || [] : [{ ex, n: e.jumps, secs: e.secs }];
+  const agora = Date.now();
+  const itens = partes.map((x, i) => {
+    const secs = ex === "misto" ? Math.max(x.ex ? 3 : 5, Math.ceil(x.n / 2.5), Math.round(x.secs)) : x.secs;
+    const feito = x.ex ? { jumps: 0, ex: x.ex, reps: x.n, ...x.ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: x.n };
+    return { t: agora - i, ...feito, secs, kcal: +kcalDe(x.secs, profile.kg, x.ex).toFixed(1) };
+  });
+  const k = kcalPartes(partes), item = { ...itens[0], jumps: itens.reduce((a, x) => a + x.jumps, 0), secs: e.secs, kcal: +k.toFixed(1), ...ex ? { ex } : {} };
   const ganhou = moedasDe(item.jumps), saldo = saldoMoedas() + ganhou;
-  history.unshift(item);
+  history.unshift(...itens);
   store.set("rj.moedas", saldo);
   history = history.slice(0, 500);
   store.set("rj.hist", history);
@@ -1440,6 +1466,7 @@ function finish() {
   renderAlturas();
   $("rJumps").textContent = num(e.jumps);
   $("rUn").textContent = unidade(e.jumps, ex);
+  $("rPartes").textContent = ex === "misto" ? textoPartes(partes) : "";
   $("rPaceUn").textContent = ex ? t("por minuto") : t("saltos/min");
   $("rTime").textContent = mmss(e.secs);
   $("rKcal").textContent = num(k, 1);
@@ -1461,16 +1488,17 @@ function finish() {
   $("rMeta").hidden = !W.meta;
   const rt = ex ? null : ritmoDe(W.tempos || []);
   $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, moedas: ganhou, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, moedas: ganhou, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : ex === "misto" ? textoPartes(partes) : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
   if (W.gravou) fecharVideo();
   if (!token) {
-    $("rRank").textContent = ex ? t("Treino salvo neste celular.") : t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
+    $("rRank").textContent = !item.jumps ? t("Treino salvo neste celular.") : t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
     renderHome();
     return;
   }
-  pending.push({ t: item.t, ...feito, secs: e.secs });
+  // o pulo vai por último: a resposta dele traz a posição no ranking
+  pending.push(...itens.map(({ kcal: _, ...x }) => x).reverse());
   store.set("rj.pending", pending);
   $("rRank").textContent = t("Enviando\u2026");
   flush().then((d) => {
@@ -1502,7 +1530,7 @@ $("stop").addEventListener("click", () => {
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
   pararComemoracao();
-  $("pausaInfo").textContent = `${num(e.jumps)} ${unidade(e.jumps, W.ex)} \xB7 ${mmss(e.secs)}`;
+  $("pausaInfo").textContent = `${W.partes && W.partes.length ? textoPartes(W.partes) : `${num(e.jumps)} ${unidade(e.jumps, W.ex)}`} \xB7 ${mmss(e.secs)}`;
   pausarGravacao(true);
   $("recPill").classList.add("parado");
   $("pausa").hidden = false;
