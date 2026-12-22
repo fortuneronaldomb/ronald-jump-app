@@ -1,6 +1,7 @@
 // Grava o treino em vídeo, no próprio celular (nada é enviado): a imagem do treino, a comemoração,
 // o contador e os sons do app. A música que toca em OUTRO app não entra: nenhum navegador deixa.
 import { LOCALE } from "./i18n.js";
+import { desenharMoeda } from "./moedas.js";
 
 const LADO = 720;                 // lado menor do vídeo
 const FPS = 30;
@@ -20,7 +21,7 @@ const pad = (n) => String(Math.floor(n)).padStart(2, "0");
 
 let g = null;
 
-// camadas: canvas empilhados como na tela. lerEstado(): { saltos, rotulo, segs, kcal, frac }
+// camadas: canvas empilhados como na tela. lerEstado(): { saltos, rotulo, segs, kcal, frac, moedas (null = não mostra) }
 export function iniciarGravacao({ camadas, lerEstado, actx, tema, aoLimite }) {
   descartarGravacao();
   if (!podeGravar()) return false;
@@ -140,12 +141,7 @@ function desenhar(s, agora) {
   const F = (n, f = s.fonte) => `700 ${Math.round(n)}px ${f}`, SANS = '"DM Sans",system-ui,sans-serif';
   x.fillStyle = "#000";
   x.fillRect(0, 0, W, H);
-  for (const cam of s.camadas) {
-    if (!cam.width || !cam.height) continue;
-    x.globalAlpha = cam.style.opacity === "" ? 1 : +cam.style.opacity;
-    x.drawImage(cam, 0, 0, W, H);
-  }
-  x.globalAlpha = 1;
+  for (const cam of s.camadas) if (cam.width && cam.height) x.drawImage(cam, 0, 0, W, H);
 
   // topo: marca e tempo
   const m = 32, topo = Math.min(80, H * 0.06);
@@ -157,6 +153,11 @@ function desenhar(s, agora) {
     x.fillRect(m, topo + 96, W - 2 * m, 8);
     x.fillStyle = cor.c1;
     x.fillRect(m, topo + 96, (W - 2 * m) * Math.min(1, e.frac), 8);
+  }
+
+  if (e.moedas != null) {
+    texto(x, String(e.moedas), W - m, topo + 154, F(42), "#f6bd3c", "right");
+    desenharMoeda(x, W - m - x.measureText(String(e.moedas)).width - 30, topo + 139, 20);
   }
 
   // embaixo: contador (dá um pulinho a cada salto) e calorias

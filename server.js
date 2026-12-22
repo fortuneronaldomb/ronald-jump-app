@@ -48,9 +48,12 @@ function infoBuild() { // muda sempre que qualquer arquivo do app mudar; serve p
 }
 const PORT = process.env.PORT || 3000;
 const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.html = modo "plano" (upload sem pastas no site do GitHub). Não basta olhar a pasta: o modelo é baixado em public/model/, que continua lá quando o servidor reinicia
-const VERSAO_APP = 29;
+// Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
+const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
+const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
+const VERSAO_APP = 30;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Conquistas novas: seus saltos viram altura, da girafa (50) ao Big Ben (1.000), e ficam na coleção do Perfil', 'Novo: conte agachamentos, rosca de bíceps e flexões pela câmera', 'Grave o treino em vídeo, com o contador na tela, e compartilhe no fim', 'Visual novo, estilo painel esportivo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Abertura animada: o logo entra pulando com Vamos pular!', 'App em inglês: quem usa o celular em outro idioma vê o app em inglês (dá para trocar no Perfil)', 'Esqueci minha senha: receba um link no e-mail para criar uma nova', 'Câmera mais confiável e ranking mais rápido'];
+const NOVIDADES = ['Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: ganhe 1 a cada 10 saltos e bônus de 50 a 1.000. O saldo aparece no início e no Perfil', 'Novo: conte agachamentos, rosca de bíceps e flexões pela câmera', 'Grave o treino em vídeo, com o contador na tela, e compartilhe no fim', 'Visual novo, estilo painel esportivo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Abertura animada: o logo entra pulando com Vamos pular!', 'App em inglês: quem usa o celular em outro idioma vê o app em inglês (dá para trocar no Perfil)', 'Esqueci minha senha: receba um link no e-mail para criar uma nova', 'Câmera mais confiável e ranking mais rápido'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -472,7 +475,7 @@ async function api(req, res, url, ip) {
     const todos = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts);
     const workouts = todos.filter(s => !s.ex).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
     const exercicios = todos.filter(s => s.ex).slice(0, 300).map(s => ({ t: s.ts, ex: s.ex, reps: s.reps, carga: s.carga, secs: s.secs }));
-    return json(res, 200, { user: pub(u), workouts, exercicios, emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL });
+    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL });
   }
   if (p === '/api/me' && m === 'PATCH') {
     const b = await readBody(req), merged = { name: b.name ?? u.name, country: b.country ?? u.country, kg: b.kg ?? u.kg };
