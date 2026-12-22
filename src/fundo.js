@@ -5,7 +5,7 @@
 // mais uma miniatura 210x280, e uma linha aqui.
 export const FUNDOS = {
   paris: { nome: "Paris", foto: "/fundo-paris.jpg", mini: "/fundo-paris-mini.jpg" },
-  "paris-noite": { nome: "Paris à noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", tom: "rgba(8,12,34,.3)" },
+  "paris-noite": { nome: "Paris à noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", tom: "rgba(8,12,34,.14)" },
   londres: { nome: "Londres", foto: "/fundo-londres.jpg", mini: "/fundo-londres-mini.jpg" },
 };
 export const fundoValido = (id) => Object.prototype.hasOwnProperty.call(FUNDOS, id);

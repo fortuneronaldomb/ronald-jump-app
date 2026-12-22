@@ -3356,7 +3356,7 @@ function somCorda(a, periodoMs = 500, volume = 1) {
 // src/fundo.js
 var FUNDOS = {
   paris: { nome: "Paris", foto: "/fundo-paris.jpg", mini: "/fundo-paris-mini.jpg" },
-  "paris-noite": { nome: "Paris \xE0 noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", tom: "rgba(8,12,34,.3)" },
+  "paris-noite": { nome: "Paris \xE0 noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", tom: "rgba(8,12,34,.14)" },
   londres: { nome: "Londres", foto: "/fundo-londres.jpg", mini: "/fundo-londres-mini.jpg" }
 };
 var fundoValido = (id) => Object.prototype.hasOwnProperty.call(FUNDOS, id);
@@ -3720,7 +3720,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 29;
+var VERSAO = 30;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
