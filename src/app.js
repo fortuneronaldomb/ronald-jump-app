@@ -955,7 +955,10 @@ async function startWorkout() {
     if (comFundo) fundo.desenharFoto(ctx, cw, ch);
     ctx.translate(cw, 0);
     ctx.scale(-1, 1);
-    if (comFundo) fundo.desenharPessoa(ctx, ox, oy, vw * sc, vh * sc);
+    if (comFundo) {
+      fundo.desenharSombra(ctx, ox, oy, vw * sc, vh * sc);
+      fundo.desenharPessoa(ctx, ox, oy, vw * sc, vh * sc);
+    }
     else ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
     ctx.fillStyle = comFundo ? "rgba(0,0,0,.1)" : "rgba(0,0,0,.28)";
     ctx.fillRect(0, 0, cw, ch);
