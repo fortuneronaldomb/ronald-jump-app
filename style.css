@@ -287,7 +287,7 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 @media(prefers-reduced-motion:reduce){.pill.rec i{animation:none}}
 #rVideoBox{margin:14px 0 4px}
 #rVideo{display:block;max-width:100%;max-height:44vh;margin:0 auto;border-radius:16px;background:#000}
-/* conquistas: alturas */
+/* conquistas: moedas */
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 #workout.altura .hud,#workout.altura .goalbar{z-index:4}
 #workout.altura .center{z-index:4;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
@@ -298,10 +298,18 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 @keyframes brilho{0%{filter:none;transform:none}25%{filter:brightness(1.5) drop-shadow(0 0 26px var(--yellow));transform:scale(1.16)}100%{filter:none;transform:none}}
 .altTit{display:flex!important;justify-content:space-between}
 .alturas{list-style:none;margin:12px 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
-.alturas canvas{display:block;width:100%;height:auto;border-radius:14px}
-.alturas b{display:block;font:var(--dw) 22px/1 var(--disp);margin-top:8px}.alturas small{display:block;font-size:12.5px;line-height:1.25;color:var(--muted);margin-top:3px}
+.alturas canvas{display:block;width:100%;height:auto}
+.alturas li{text-align:center}.alturas b{display:block;font:var(--dw) 20px/1 var(--disp);margin-top:8px}.alturas small{display:block;font-size:12.5px;line-height:1.25;color:var(--muted);margin-top:3px}
 .alturas .falta canvas{filter:grayscale(1) brightness(.5);opacity:.55}.alturas .falta b{color:var(--muted)}
 .altRes{display:flex;align-items:center;gap:14px;text-align:left;margin:16px 0 4px}.altRes[hidden]{display:none}
-.altRes canvas{width:128px;height:160px;border-radius:16px;flex:none}
-.altRes small,.altRes span{display:block;font-size:14px;color:var(--muted)}.altRes b{display:block;font:var(--dw) 30px/1 var(--disp);margin:4px 0 6px}
+.altRes canvas{width:112px;height:112px;flex:none}
+.altRes small,.altRes span{display:block;font-size:14px;color:var(--muted)}.altRes b{display:block;font:var(--dw) 36px/1 var(--disp);color:#f6bd3c;margin:0 0 6px}
 @media(prefers-reduced-motion:reduce){.center.brilho{animation:none}}
+.saldo{display:inline-flex;align-items:center;gap:7px;background:var(--char);border-radius:999px;padding:6px 13px 6px 7px;flex:none;position:relative}.saldo[hidden]{display:none}
+.saldo canvas{width:24px;height:24px}.saldo b{font:var(--dw) 21px/1 var(--disp);color:#f6bd3c}
+#bolsa{position:absolute;top:calc(env(safe-area-inset-top,0px) + 86px);right:14px;z-index:4;background:#000a;border:1px solid #fff3}
+#bolsa.pop{animation:pop .3s ease-out}
+.cofre{display:flex;align-items:center;gap:16px;background:var(--char);border-radius:22px;padding:16px;margin:0 0 18px}
+.cofre canvas{width:84px;height:84px;flex:none}.cofre small,.cofre span{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
+.cofre b{display:block;font:var(--dw) 44px/1 var(--disp);color:#f6bd3c;margin:3px 0 5px}
+@media(prefers-reduced-motion:reduce){#bolsa.pop{animation:none}}

@@ -447,25 +447,21 @@ var en_default = {
   "{0} MB \xB7 s\xF3 neste celular. Salve antes de sair desta tela.": "{0} MB \xB7 only on this phone. Save it before leaving this screen.",
   "O v\xEDdeo ainda n\xE3o foi salvo. Sair mesmo assim?": "The video hasn't been saved yet. Leave anyway?",
   "V\xEDdeo salvo nos downloads.": "Video saved to downloads.",
-  "Conquiste alturas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: s\xF3 voc\xEA decide se quer gravar e compartilhar.": "Reach new heights, hit goals and compare yourself with the world. Your video never leaves your phone: only you decide whether to record and share it.",
   Girafa: "Giraffe",
   "Trampolim ol\xEDmpico": "Olympic diving platform",
   "Esfinge de Giz\xE9": "Great Sphinx of Giza",
   "Cristo Redentor": "Christ the Redeemer",
   "Arco do Triunfo": "Arc de Triomphe",
   "Big Ben": "Big Ben",
-  "Voc\xEA j\xE1 subiu a altura de uma girafa": "You've climbed the height of a giraffe",
-  "A plataforma mais alta dos saltos ornamentais": "The highest platform in diving",
-  "Quatro mil e quinhentos anos aos seus p\xE9s": "Four and a half thousand years at your feet",
-  "Do p\xE9 ao topo da est\xE1tua, pulando": "From the statue's feet to its head, jumping",
-  "Paris vista de cima da corda": "Paris seen from above your rope",
-  "Quatro metros acima da torre de Londres": "Four meters above London's clock tower",
-  metros: "meters",
-  "Suas alturas": "Your heights",
   "{0} de {1}": "{0} of {1}",
-  "Cada salto vale 10 cm de subida. Conta o seu melhor treino.": "Every jump counts as 10 cm of climbing. Your best workout counts.",
-  "Altura alcan\xE7ada": "Height reached",
-  "Conquistas novas: seus saltos viram altura, da girafa (50) ao Big Ben (1.000), e ficam na cole\xE7\xE3o do Perfil": "New achievements: your jumps become height, from the giraffe (50) to Big Ben (1,000), collected in your Profile"
+  "Junte moedas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: s\xF3 voc\xEA decide se quer gravar e compartilhar.": "Collect coins, hit goals and compare yourself with the world. Your video never leaves your phone: only you decide whether to record and share it.",
+  moeda: "coin",
+  moedas: "coins",
+  "Suas moedas": "Your coins",
+  "Moedas especiais": "Special coins",
+  "Saldo: {0}": "Balance: {0}",
+  "1 moeda a cada 10 saltos, mais o b\xF4nus das moedas especiais.": "1 coin for every 10 jumps, plus the special coin bonuses.",
+  "Moedas: ganhe 1 a cada 10 saltos e b\xF4nus de 50 a 1.000. O saldo aparece no in\xEDcio e no Perfil": "Coins: earn 1 for every 10 jumps, plus bonuses from 50 to 1,000. Your balance is on Home and in your Profile"
 };
 
 // src/i18n.js
@@ -738,8 +734,6 @@ var disc = (c, col, x, y, r) => {
   c.arc(x, y, r, 0, TAU);
   c.fill();
 };
-var G = 400;
-var T = 120;
 function pulador(c, x, y, h, col, rope, ph) {
   const s = h / 100;
   c.save();
@@ -787,7 +781,7 @@ function pulador(c, x, y, h, col, rope, ph) {
   c.restore();
 }
 var ALTURAS = [
-  { n: 50, nome: "Girafa", frase: "Voc\xEA j\xE1 subiu a altura de uma girafa", sky: "#f0983a", sun: ["#f8c566", 205, 190, 78], g: "#43180f", j: "#fff6e4", r: "#1b7f8c", x: 222, m: 5, f(c) {
+  { n: 50, nome: "Girafa", f(c) {
     const k = "#7a2f1b", p = "#f3b45f";
     poly(c, k, [112, 274, 196, 292, 204, 318, 200, 400, 190, 400, 186, 330, 176, 332, 172, 400, 162, 400, 160, 334, 130, 330, 128, 400, 118, 400, 116, 334, 108, 336, 102, 400, 92, 400, 96, 322]);
     poly(c, k, [96, 318, 112, 274, 140, 280, 108, 152, 90, 150]);
@@ -813,7 +807,7 @@ var ALTURAS = [
     disc(c, p, 84, 140, 2.4);
     for (const q of [[97, 172, 107, 170, 109, 184, 99, 186], [100, 194, 112, 191, 114, 206, 102, 209], [102, 218, 117, 214, 120, 231, 104, 234], [104, 244, 122, 239, 126, 258, 106, 262], [106, 272, 128, 267, 134, 283, 110, 290], [104, 300, 122, 294, 126, 314, 106, 318], [132, 292, 150, 290, 152, 308, 134, 312], [158, 292, 176, 294, 174, 312, 160, 310], [182, 298, 194, 300, 195, 314, 183, 316], [136, 318, 154, 314, 156, 326, 138, 326]]) poly(c, p, q);
   } },
-  { n: 100, nome: "Trampolim ol\xEDmpico", frase: "A plataforma mais alta dos saltos ornamentais", sky: "#35b9c9", sun: ["#6fd3dc", 84, 180, 60], g: "#0b4a72", j: "#0c2c4a", r: "#f58b3c", x: 92, m: 10, f(c) {
+  { n: 100, nome: "Trampolim ol\xEDmpico", f(c) {
     rect(c, "#f7f3e8", 196, 134, 30, 266);
     rect(c, "#b9d5d6", 214, 134, 12, 266);
     for (const [y, x] of [[132, 66], [222, 112], [310, 104]]) {
@@ -852,7 +846,7 @@ var ALTURAS = [
     }
     c.globalAlpha = 1;
   } },
-  { n: 200, nome: "Esfinge de Giz\xE9", frase: "Quatro mil e quinhentos anos aos seus p\xE9s", sky: "#dd5530", sun: ["#f7b15a", 226, 206, 46], g: "#6d2415", j: "#fff4df", r: "#46cbd8", x: 98, m: 20, f(c) {
+  { n: 200, nome: "Esfinge de Giz\xE9", f(c) {
     poly(c, "#c2431f", [120, 400, 238, 232, 340, 400]);
     poly(c, "#a93617", [238, 232, 340, 400, 262, 400]);
     const L2 = "#f3bd72", S = "#a94f24", M = "#d18643";
@@ -888,7 +882,7 @@ var ALTURAS = [
     poly(c, S, [97, 196, 103, 196, 107, 220, 93, 220]);
     rect(c, "#7d3216", 86, 238, 28, 5);
   } },
-  { n: 300, nome: "Cristo Redentor", frase: "Do p\xE9 ao topo da est\xE1tua, pulando", sky: "#2689a6", sun: ["#f7d38a", 150, 196, 92], g: "#08293b", j: "#0a2436", r: "#f26b21", x: 150, m: 30, f(c) {
+  { n: 300, nome: "Cristo Redentor", f(c) {
     poly(c, "#1a6480", [-1500, 340, 0, 340, 50, 300, 96, 334, 140, 310, 214, 344, 262, 296, 300, 322, 1800, 322, 1800, 400, -1500, 400]);
     const L2 = "#fbf5e6", S = "#cdbf9f";
     poly(c, "#0d3d54", [60, 400, 112, 368, 188, 368, 244, 400]);
@@ -914,7 +908,7 @@ var ALTURAS = [
       c.stroke();
     }
   } },
-  { n: 500, nome: "Arco do Triunfo", frase: "Paris vista de cima da corda", sky: "#e58b8f", sun: ["#f9c7a5", 86, 176, 56], g: "#4a1d3f", j: "#4a1d3f", r: "#fff", x: 150, m: 50, f(c) {
+  { n: 500, nome: "Arco do Triunfo", f(c) {
     const L2 = "#fbe8cc", M = "#e6c39f", S = "#8a3f60";
     poly(c, "#c96c7c", [-1500, 400, -1500, 350, 30, 350, 30, 336, 58, 336, 58, 358, 250, 358, 250, 340, 276, 340, 276, 352, 1800, 352, 1800, 400]);
     rect(c, L2, 52, 134, 196, 266);
@@ -946,7 +940,7 @@ var ALTURAS = [
       poly(c, S, [x + 6, 370, x + 17, 304, x + 28, 370]);
     }
   } },
-  { n: 1e3, nome: "Big Ben", frase: "Quatro metros acima da torre de Londres", sky: "#1c2f63", sun: ["#f6dc94", 222, 176, 40], g: "#080f22", j: "#fff", r: "#f58b3c", x: 128, m: 100, f(c) {
+  { n: 1e3, nome: "Big Ben", f(c) {
     const r = rng(8);
     for (let i = 0; i < 150; i++) disc(c, "#ffffff" + (i % 3 ? "66" : "cc"), r() * 600 - 150, r() * 460 - 160, 0.6 + r() * 1.1);
     const L2 = "#dfa450", M = "#a9692b", S = "#5b3318";
@@ -976,55 +970,117 @@ var ALTURAS = [
     for (let x = 104; x < 144; x += 11) for (let y = 290; y < 396; y += 27) rect(c, S, x, y, 5, 20);
   } }
 ];
-var ease = (v) => 1 - (1 - v) ** 3;
-var TOPO = [190, 126, 130, 117, 128, 116];
 var altura = (n) => ALTURAS.find((a) => a.n === n) || null;
 var melhorAltura = (saltos) => ALTURAS.filter((a) => a.n <= saltos).pop() || null;
-var metros = (m) => `${m.toLocaleString(LOCALE)} ${t("metros")}`;
-function desenharAltura(c, a, W2, H, p = 1, chao = 0.78, ocupa = 0.62) {
-  const q = ease(p), i = ALTURAS.indexOf(a), k = Math.min(W2 / 300, H * ocupa / 310);
+
+// src/moedas.js
+var BONUS = { 50: 5, 100: 10, 200: 20, 300: 30, 500: 50, 1e3: 100 };
+var moedasDe = (saltos) => Math.floor((saltos || 0) / 10) + ALTURAS.reduce((s, a) => s + (a.n <= saltos ? BONUS[a.n] : 0), 0);
+var CLARO = "#ffe08a";
+var OURO = "#f6bd3c";
+var MEIO = "#dd9a24";
+var ESCURO = "#8f570d";
+var TAU2 = Math.PI * 2;
+var LADO = 512;
+var faces = /* @__PURE__ */ new Map();
+var circulo = (c, x, y, r, cor) => {
+  c.fillStyle = cor;
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU2);
+  c.fill();
+};
+function cunhar(desenhar2) {
+  const k = document.createElement("canvas");
+  k.width = k.height = LADO;
+  const c = k.getContext("2d", { willReadFrequently: true });
+  desenhar2(c);
+  const im = c.getImageData(0, 0, LADO, LADO), d = im.data, A = [122, 70, 6], B = [255, 240, 190];
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255;
+    for (let j = 0; j < 3; j++) d[i + j] = A[j] + (B[j] - A[j]) * l;
+  }
+  c.putImageData(im, 0, 0);
+  return k;
+}
+function face(a) {
+  const id = a ? a.n : 0;
+  if (faces.has(id)) return faces.get(id);
+  const k = document.createElement("canvas"), M = LADO / 2;
+  k.width = k.height = LADO;
+  const c = k.getContext("2d");
+  circulo(c, M, M, M, CLARO);
+  circulo(c, M, M, M * 0.95, OURO);
+  c.fillStyle = MEIO;
+  for (let i = 0; i < 60; i++) {
+    c.save();
+    c.translate(M, M);
+    c.rotate(i * TAU2 / 60);
+    c.fillRect(-2.5, -M * 0.93, 5, M * 0.07);
+    c.restore();
+  }
+  circulo(c, M, M, M * 0.82, ESCURO);
   c.save();
   c.beginPath();
-  c.rect(0, 0, W2, H);
+  c.arc(M, M + 4, M * 0.805, 0, TAU2);
   c.clip();
-  c.fillStyle = a.sky;
-  c.fillRect(0, 0, W2, H);
-  c.translate(W2 / 2 - 150 * k, H * chao - G * k);
-  c.scale(k, k);
-  disc(c, ...a.sun);
-  rect(c, a.g, -1500, G, 3300, 2e3);
-  a.f(c);
-  const h = Math.max(30, Math.min(96, 1.75 / a.m * 280)), y = G + (TOPO[i] - G) * q - Math.abs(Math.sin(p * Math.PI * 9)) * 14 * (1 - p), yq = G + (T - G) * q;
-  c.strokeStyle = a.j;
-  c.lineCap = "round";
-  c.lineWidth = 2.5;
-  c.globalAlpha = 0.75;
-  c.setLineDash([2, 7]);
+  c.fillStyle = a ? MEIO : OURO;
+  c.fillRect(0, 0, LADO, LADO);
+  if (a) {
+    const e = LADO / 2 * 47e-4;
+    const arte = cunhar((x) => {
+      x.translate(M - 150 * e, M - 256 * e);
+      x.scale(e, e);
+      a.f(x);
+    });
+    circulo(c, M, M - 10, M * 0.52, OURO);
+    c.drawImage(arte, 0, 0);
+    c.fillStyle = ESCURO;
+    c.fillRect(0, M + (400 - 256) * e, LADO, LADO);
+  } else {
+    pulador(c, M + 4, M + 162, 330, MEIO, MEIO);
+    pulador(c, M, M + 156, 330, ESCURO, ESCURO);
+  }
+  c.restore();
+  faces.set(id, k);
+  return k;
+}
+function desenharMoeda(c, x, y, R, a = null, giro = 0) {
+  const cos = Math.cos(giro), w = Math.max(0.02, Math.abs(cos)), esp = R * 0.16 * Math.sin(giro) * Math.sign(cos || 1);
+  c.save();
+  c.translate(x, y);
+  for (let i = 10; i >= 1; i--) {
+    c.fillStyle = i % 2 ? MEIO : ESCURO;
+    c.beginPath();
+    c.ellipse(esp * i / 10, 0, R * w, R, 0, 0, TAU2);
+    c.fill();
+  }
+  c.scale(w, 1);
+  c.imageSmoothingQuality = "high";
+  c.drawImage(face(cos >= 0 ? a : null), -R, -R, R * 2, R * 2);
   c.beginPath();
-  c.moveTo(286, G);
-  c.lineTo(286, yq);
-  c.stroke();
-  c.setLineDash([]);
-  c.globalAlpha = 1;
-  c.beginPath();
-  c.moveTo(278, yq);
-  c.lineTo(294, yq);
-  c.stroke();
-  pulador(c, a.x, y, h, a.j, a.r);
+  c.arc(0, 0, R, 0, TAU2);
+  c.clip();
+  c.rotate(0.5);
+  c.fillStyle = "rgba(255,255,255,.26)";
+  const f = (Math.sin(giro) * 1.6 - 0.42) * R;
+  c.fillRect(f, -R * 1.2, R * 0.2, R * 2.4);
+  c.fillRect(f + R * 0.28, -R * 1.2, R * 0.07, R * 2.4);
   c.restore();
 }
-function pintarCanvas(cv2, a, anima = false) {
-  const W2 = cv2.width, H = cv2.height, c = cv2.getContext("2d");
+function pintarMoeda(cv2, a = null, gira = false) {
+  const c = cv2.getContext("2d"), M = cv2.width / 2, R = M * 0.94;
   cancelAnimationFrame(cv2.rjRaf || 0);
-  if (!anima) {
-    desenharAltura(c, a, W2, H, 1, 0.88, 0.76);
-    return;
-  }
+  const pinta = (ang) => {
+    c.clearRect(0, 0, cv2.width, cv2.height);
+    desenharMoeda(c, M, M, R, a, ang);
+  };
+  if (!gira) return pinta(0);
   let t0 = 0;
   const q = (agora) => {
     t0 = t0 || agora;
-    const p = Math.min(1, (agora - t0) / 1800);
-    desenharAltura(c, a, W2, H, p, 0.88, 0.76);
+    const p = Math.min(1, (agora - t0) / 1600);
+    pinta((1 - p) ** 3 * TAU2 * 2);
     if (p < 1) cv2.rjRaf = requestAnimationFrame(q);
   };
   cv2.rjRaf = requestAnimationFrame(q);
@@ -1037,7 +1093,7 @@ var carregar = (url) => new Promise((ok, no) => {
   i.onerror = no;
   i.src = url;
 });
-async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, comida: comida2 = "", altura: altura2 = null, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
+async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, comida: comida2 = "", altura: altura2 = null, moedas = 0, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
   const W2 = 1080, H = 1920, c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -1054,15 +1110,8 @@ async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, c
   g2.addColorStop(1, "#241006");
   x.fillStyle = g2;
   x.fillRect(0, 0, W2, H);
-  if (altura2) {
-    x.save();
-    x.beginPath();
-    x.roundRect ? x.roundRect(190, 60, 700, 640, 44) : x.rect(190, 60, 700, 640);
-    x.clip();
-    x.translate(190, 60);
-    desenharAltura(x, altura2, 700, 640, 1, 0.93, 0.86);
-    x.restore();
-  } else ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
+  if (altura2) desenharMoeda(x, W2 / 2, 390, 300, altura2, 0);
+  else ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
     x.strokeStyle = cor + "66";
     x.lineWidth = 10;
     x.beginPath();
@@ -1073,7 +1122,7 @@ async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, c
     const img = await carregar(logoUrl);
     x.save();
     x.beginPath();
-    const [lx, ly, lr] = altura2 ? [812, 606, 72] : [W2 / 2, 520, 165];
+    const [lx, ly, lr] = altura2 ? [800, 610, 84] : [W2 / 2, 520, 165];
     x.arc(lx, ly, lr, 0, Math.PI * 2);
     x.clip();
     x.drawImage(img, lx - lr, ly - lr, lr * 2, lr * 2);
@@ -1102,10 +1151,10 @@ async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, c
   x.fillStyle = "#f5f0e8";
   x.font = f(SANS, 54);
   if (comida2) x.fillText(comida2, W2 / 2, 1590);
-  if (altura2) {
+  if (moedas) {
     x.font = f(DISP, 72);
     x.fillStyle = "#e8c231";
-    x.fillText(`${t(altura2.nome)}: ${metros(altura2.m)}`, W2 / 2, 1695);
+    x.fillText(`+${moedas} ${moedas === 1 ? t("moeda") : t("moedas")}`, W2 / 2, 1695);
   }
   if (ritmo) {
     x.font = f(SANS, 42);
@@ -2942,7 +2991,7 @@ function renderGuia(el, guia, link) {
 }
 
 // src/gravador.js
-var LADO = 720;
+var LADO2 = 720;
 var FPS = 30;
 var BITS = 35e5;
 var LIMITE_S = 600;
@@ -2957,7 +3006,7 @@ var g = null;
 function iniciarGravacao({ camadas, lerEstado, actx: actx2, tema, aoLimite }) {
   descartarGravacao();
   if (!podeGravar()) return false;
-  const w = innerWidth, h = innerHeight, k = LADO / Math.min(w, h);
+  const w = innerWidth, h = innerHeight, k = LADO2 / Math.min(w, h);
   const c = document.createElement("canvas");
   c.width = par(w * k);
   c.height = par(h * k);
@@ -3087,12 +3136,7 @@ function desenhar(s, agora) {
   const F = (n, f = s.fonte) => `700 ${Math.round(n)}px ${f}`, SANS = '"DM Sans",system-ui,sans-serif';
   x.fillStyle = "#000";
   x.fillRect(0, 0, W2, H);
-  for (const cam of s.camadas) {
-    if (!cam.width || !cam.height) continue;
-    x.globalAlpha = cam.style.opacity === "" ? 1 : +cam.style.opacity;
-    x.drawImage(cam, 0, 0, W2, H);
-  }
-  x.globalAlpha = 1;
+  for (const cam of s.camadas) if (cam.width && cam.height) x.drawImage(cam, 0, 0, W2, H);
   const m = 32, topo = Math.min(80, H * 0.06);
   if (s.logo.complete && s.logo.naturalWidth) x.drawImage(s.logo, m, topo, 76, 76);
   texto(x, "RONALD JUMP", m + 90, topo + 52, F(40), "#fff", "left");
@@ -3102,6 +3146,10 @@ function desenhar(s, agora) {
     x.fillRect(m, topo + 96, W2 - 2 * m, 8);
     x.fillStyle = cor.c1;
     x.fillRect(m, topo + 96, (W2 - 2 * m) * Math.min(1, e.frac), 8);
+  }
+  if (e.moedas != null) {
+    texto(x, String(e.moedas), W2 - m, topo + 154, F(42), "#f6bd3c", "right");
+    desenharMoeda(x, W2 - m - x.measureText(String(e.moedas)).width - 30, topo + 139, 20);
   }
   if (e.saltos !== s.ultSaltos) {
     s.ultSaltos = e.saltos;
@@ -3122,13 +3170,15 @@ var fx = fxc.getContext("2d");
 var treino = document.getElementById("workout");
 var aviso = document.getElementById("altAviso");
 var centro = treino.querySelector(".center");
+var bolsa = document.getElementById("bolsa");
+var OURO2 = "#f6bd3c";
 var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-var SUBIDA = 1800;
-var TOTAL = 3800;
-var ENTRA = 220;
-var SAI = 380;
+var SUBIDA = 1100;
+var VOO = 2900;
+var TOTAL = 3600;
 var raf = 0;
 var brilhoT = 0;
+var aoCair = null;
 function tone(a, f, t0, d, type = "triangle", v = 0.12) {
   const o = a.createOscillator(), g2 = a.createGain();
   o.type = type;
@@ -3140,10 +3190,18 @@ function tone(a, f, t0, d, type = "triangle", v = 0.12) {
   o.start(t0);
   o.stop(t0 + d + 0.02);
 }
-function somAltura(a) {
+function somMoeda(a) {
   const t0 = a.currentTime;
-  [392, 440, 523, 587, 659, 784, 880, 1047].forEach((f, i) => tone(a, f, t0 + i * 0.2, 0.35));
-  [523, 659, 784, 1047, 1319].forEach((f) => tone(a, f, t0 + 1.7, 1.3, "triangle", 0.09));
+  for (let i = 0; i < 6; i++) tone(a, 1300 + i * 90, t0 + i * 0.15, 0.09, "sine", 0.05);
+  [[988, 1], [1319, 1.09]].forEach(([f, d]) => tone(a, f, t0 + d, 0.9, "triangle", 0.13));
+  [[1568, 3.5], [2093, 3.57]].forEach(([f, d]) => tone(a, f, t0 + d, 0.35, "sine", 0.1));
+}
+function somMoedinha(a) {
+  try {
+    tone(a, 1568, a.currentTime, 0.12, "sine", 0.06);
+    tone(a, 2093, a.currentTime + 0.06, 0.22, "sine", 0.06);
+  } catch {
+  }
 }
 function somBrilho(a) {
   tone(a, 784, a.currentTime, 0.25);
@@ -3156,7 +3214,7 @@ function letras(txt, x, y, px, peso, familia, cor, larg) {
   fx.fillStyle = cor;
   fx.fillText(txt, x, y);
 }
-function cena(a, p, opac) {
+function cena(a, dt) {
   const d = Math.min(devicePixelRatio || 1, 2), W2 = innerWidth, H = innerHeight;
   if (fxc.width !== Math.round(W2 * d) || fxc.height !== Math.round(H * d)) {
     fxc.width = Math.round(W2 * d);
@@ -3164,15 +3222,25 @@ function cena(a, p, opac) {
   }
   fx.setTransform(d, 0, 0, d, 0, 0);
   fx.clearRect(0, 0, W2, H);
-  fx.save();
-  desenharAltura(fx, a, W2, H, p, 0.72, 0.43);
-  const disp = getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif", deitado = W2 > H * 1.1, y = deitado ? H * 0.42 : Math.max(104, H * 0.155), x = deitado ? W2 * 0.2 : W2 / 2, larg = deitado ? W2 * 0.34 : W2 - 40, px = Math.min(46, H * 0.09);
+  const css = getComputedStyle(document.documentElement), disp = css.getPropertyValue("--disp") || "sans-serif", sans = '"DM Sans",system-ui,sans-serif';
+  const deitado = W2 > H * 1.1, cx = W2 / 2, cy = H * (deitado ? 0.42 : 0.43), R = Math.min(W2 * 0.31, H * (deitado ? 0.26 : 0.17));
+  const vis2 = Math.min(1, dt / 250, (TOTAL - dt) / 350), txt = Math.max(0, Math.min(1, (dt - SUBIDA + 150) / 200, (VOO - dt) / 180 + 1));
+  fx.globalAlpha = Math.max(0, vis2) * 0.86;
+  fx.fillStyle = css.getPropertyValue("--ink") || "#000";
+  fx.fillRect(0, 0, W2, H);
+  fx.globalAlpha = txt;
   fx.textAlign = "center";
   fx.textBaseline = "alphabetic";
-  letras(t(a.nome), x, y + px * 0.55, px, 700, disp, a.j, larg);
-  letras(metros(Math.round(a.m * (1 - (1 - p) ** 3))), x, y + px * 0.55 + 26, 19, 700, '"DM Sans",system-ui,sans-serif', a.j, larg);
-  fx.restore();
-  fxc.style.opacity = opac;
+  const px = Math.min(64, H * 0.1), x = deitado ? W2 * 0.2 : cx, larg = deitado ? W2 * 0.32 : W2 - 40;
+  letras(`+${BONUS[a.n]} ${t("moedas")}`, x, deitado ? H * 0.42 : cy - R - H * 0.045, px, 700, disp, OURO2, larg);
+  letras(t(a.nome), x, deitado ? H * 0.42 + 32 : cy + R + 36, 20, 700, sans, css.getPropertyValue("--bone") || "#fff", larg);
+  fx.globalAlpha = 1;
+  const s = Math.min(1, dt / SUBIDA), v = Math.max(0, (dt - VOO) / (TOTAL - VOO)), e = v * v * (3 - 2 * v);
+  const pulo = 1 - (1 - s) ** 2.4, passa = Math.sin(s * Math.PI) * H * 0.05;
+  const b = bolsa.getBoundingClientRect(), alvo = [b.left + 18, b.top + b.height / 2];
+  const y0 = H + R - (H + R - cy) * pulo - passa;
+  const giro = (1 - s) ** 2 * Math.PI * 7 + (s === 1 ? Math.sin((dt - SUBIDA) / 520) * 0.22 : 0) + e * Math.PI * 2;
+  desenharMoeda(fx, cx + (alvo[0] - cx) * e, y0 + (alvo[1] - y0) * e, R + (12 - R) * e, a, giro);
 }
 var comemorando = () => raf !== 0 || centro.classList.contains("brilho");
 function pararComemoracao() {
@@ -3180,11 +3248,12 @@ function pararComemoracao() {
   raf = 0;
   fx.setTransform(1, 0, 0, 1, 0, 0);
   fx.clearRect(0, 0, fxc.width, fxc.height);
-  fxc.style.opacity = "";
+  if (aoCair) aoCair();
+  aoCair = null;
   treino.classList.remove("altura");
   centro.classList.remove("brilho");
 }
-function celebrate(n, { actx: actx2 = null, vibrate = false } = {}) {
+function celebrate(n, { actx: actx2 = null, vibrate = false, chegou = null } = {}) {
   const a = altura(n);
   if (!a) {
     centro.classList.remove("brilho");
@@ -3201,17 +3270,18 @@ function celebrate(n, { actx: actx2 = null, vibrate = false } = {}) {
   }
   pararComemoracao();
   treino.classList.add("altura");
-  aviso.textContent = `${t(a.nome)}. ${t(a.frase)}`;
+  aoCair = chegou;
+  aviso.textContent = `+${BONUS[n]} ${t("moedas")}. ${t(a.nome)}`;
   const t0 = performance.now();
   const quadro = () => {
     const dt = performance.now() - t0;
     if (dt >= TOTAL) return pararComemoracao();
     raf = requestAnimationFrame(quadro);
-    cena(a, reduce ? 1 : Math.min(1, dt / SUBIDA), Math.min(1, dt / ENTRA, (TOTAL - dt) / SAI));
+    cena(a, reduce ? SUBIDA : dt);
   };
   raf = requestAnimationFrame(quadro);
   if (actx2) try {
-    somAltura(actx2);
+    somMoeda(actx2);
   } catch {
   }
   if (vibrate && navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 140]);
@@ -3539,7 +3609,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 28;
+var VERSAO = 29;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -3646,7 +3716,7 @@ function sairLocal() {
   user = null;
   history = [];
   pending = [];
-  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura"].forEach((k) => {
+  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas"].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {
@@ -3854,9 +3924,20 @@ function renderProfile() {
 function renderAlturas() {
   const melhor = Math.max(store.get("rj.altura", 0) || 0, ...history.map((h) => h.jumps || 0));
   $("altTotal").textContent = tt`${ALTURAS.filter((a) => a.n <= melhor).length} de ${ALTURAS.length}`;
-  $("altLista").innerHTML = ALTURAS.map((a) => `<li class="${a.n <= melhor ? "" : "falta"}"><canvas width="240" height="330" aria-hidden="true"></canvas><b>${num(a.n)}</b><small>${t(a.nome)}</small></li>`).join("");
-  $("altLista").querySelectorAll("canvas").forEach((c, i) => pintarCanvas(c, ALTURAS[i]));
+  $("altLista").innerHTML = ALTURAS.map((a) => `<li class="${a.n <= melhor ? "" : "falta"}"><canvas width="240" height="240" aria-hidden="true"></canvas><b>${tt`${num(a.n)} saltos`}</b><small>${t(a.nome)}, +${BONUS[a.n]}</small></li>`).join("");
+  $("altLista").querySelectorAll("canvas").forEach((c, i) => pintarMoeda(c, ALTURAS[i]));
+  renderMoedas();
 }
+function saldoMoedas() {
+  const s = store.get("rj.moedas", null);
+  return Number.isFinite(s) ? s : history.reduce((a, h) => a + moedasDe(h.jumps), 0);
+}
+function renderMoedas() {
+  const n = num(saldoMoedas());
+  $("hMoedas").textContent = n;
+  $("pMoedas").textContent = n;
+}
+document.querySelectorAll(".moedaIc").forEach((c) => pintarMoeda(c));
 async function salvarConta() {
   saveProfile();
   if (!token) return;
@@ -4209,6 +4290,14 @@ function fit() {
   return [w, h];
 }
 var vis = (lm, i) => lm[i] ? lm[i].visibility ?? 1 : 0;
+function mostrarBolsa(n) {
+  const el = $("bolsaN");
+  if (el.textContent === String(n)) return;
+  el.textContent = n;
+  el.parentNode.classList.remove("pop");
+  void el.offsetWidth;
+  el.parentNode.classList.add("pop");
+}
 function mostrarContagem(n) {
   const el = $("hCount");
   el.textContent = n;
@@ -4232,6 +4321,8 @@ async function startWorkout() {
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
   const ex = W.ex = exAtual();
+  $("bolsa").hidden = !!ex;
+  $("bolsaN").textContent = "0";
   $("hUn").textContent = ex ? t(EXERCICIOS[ex].nome) : "";
   const goal = goalOf(metaAtual());
   $("goalbar").hidden = goal.type === "free";
@@ -4554,11 +4645,15 @@ async function startWorkout() {
           if (profile.ropeSound) somCorda(actx, counter.period);
           else beep(880, 45);
           buzz(12);
+          if (counter.count % 10 === 0 && !comemorando() && !BONUS[counter.count]) {
+            mostrarBolsa(moedasDe(counter.count));
+            if (profile.sound && actx && counter.count % 50) somMoedinha(actx);
+          }
           if (counter.count % 50 === 0) {
             profile.premios = (profile.premios || 0) + 1;
             saveProfile();
             renderProfile();
-            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound });
+            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound, chegou: () => mostrarBolsa(moedasDe(counter.count)) });
             const k50 = kcal(active, profile.kg), cf50 = comida(k50);
             kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
           }
@@ -4771,7 +4866,8 @@ function comecarVideo(counter, goal) {
         rotulo: unidade(counter.count, W.ex),
         segs,
         kcal: k,
-        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v
+        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
+        moedas: W.ex ? null : +$("bolsaN").textContent
       };
     },
     aoLimite: () => {
@@ -4874,7 +4970,9 @@ function finish() {
   }
   const feito = ex ? { jumps: 0, ex, reps: e.jumps, ...ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: e.jumps };
   const k = kcalDe(e.secs, profile.kg, ex), item = { t: Date.now(), ...feito, secs: e.secs, kcal: +k.toFixed(1) };
+  const ganhou = moedasDe(item.jumps), saldo = saldoMoedas() + ganhou;
   history.unshift(item);
+  store.set("rj.moedas", saldo);
   history = history.slice(0, 500);
   store.set("rj.hist", history);
   store.set("rj.altura", Math.max(store.get("rj.altura", 0) || 0, item.jumps));
@@ -4893,16 +4991,16 @@ function finish() {
     $("rFood").textContent = cf.texto;
   }
   const alt = melhorAltura(item.jumps);
-  $("rAltura").hidden = !alt;
-  if (alt) {
-    $("rAltNome").textContent = t(alt.nome);
-    $("rAltFrase").textContent = `${metros(alt.m)}. ${t(alt.frase)}`;
-    pintarCanvas($("rAltCv"), alt, !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  $("rAltura").hidden = !ganhou;
+  if (ganhou) {
+    $("rAltNome").textContent = `+${num(ganhou)} ${ganhou === 1 ? t("moeda") : t("moedas")}`;
+    $("rAltSaldo").textContent = tt`Saldo: ${num(saldo)}`;
+    pintarMoeda($("rAltCv"), alt, !matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
   $("rMeta").hidden = !W.meta;
   const rt = ex ? null : ritmoDe(W.tempos || []);
   $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, moedas: ganhou, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
   if (W.gravou) fecharVideo();
@@ -4973,7 +5071,7 @@ $("rShare").addEventListener("click", async () => {
   if (!it) return;
   const text = it.ex ? tt`Fiz ${it.n} ${nomeReps(it.ex, it.n)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
-    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, ritmo: it.ritmo, site: location.host });
+    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, moedas: it.moedas, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Ronald Jump", text });
@@ -5215,6 +5313,7 @@ async function iniciar() {
   if (precisaComprar()) mostrarPaywall();
   const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, r.d.user.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
+  if (Number.isFinite(r.d.moedas)) store.set("rj.moedas", r.d.moedas + pending.filter((p) => !ts.has(p.t)).reduce((a, p) => a + moedasDe(p.jumps), 0));
   history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ ...p, kcal: +kcalDe(p.secs, profile.kg, p.ex).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
   store.set("rj.hist", history);
   entrar();

@@ -5,8 +5,9 @@ import { JumpCounter, MET_PULO, kcal, comida, ritmoDe } from "./jump-counter.js"
 import { nivelCorda, visivelCorda } from "./rope-shape.js";
 import { gerarCartao } from "./cartao.js";
 import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js";
-import { celebrate, comemorando, pararComemoracao } from "./celebration.js";
-import { ALTURAS, melhorAltura, metros, pintarCanvas } from "./alturas.js";
+import { celebrate, comemorando, pararComemoracao, somMoedinha } from "./celebration.js";
+import { ALTURAS, melhorAltura } from "./alturas.js";
+import { BONUS, moedasDe, pintarMoeda } from "./moedas.js";
 import { somCorda } from "./rope-sound.js";
 import { EXERCICIOS, ContadorExercicio, desenharExercicio, exercicioValido, nomeReps } from "./exercicios.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
@@ -17,7 +18,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 28;
+var VERSAO = 29;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -118,7 +119,7 @@ function sairLocal() {
   user = null;
   history = [];
   pending = [];
-  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura"].forEach((k) => {
+  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas"].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {
@@ -328,9 +329,21 @@ function renderProfile() {
 function renderAlturas() {
   const melhor = Math.max(store.get("rj.altura", 0) || 0, ...history.map((h) => h.jumps || 0));
   $("altTotal").textContent = tt`${ALTURAS.filter((a) => a.n <= melhor).length} de ${ALTURAS.length}`;
-  $("altLista").innerHTML = ALTURAS.map((a) => `<li class="${a.n <= melhor ? "" : "falta"}"><canvas width="240" height="330" aria-hidden="true"></canvas><b>${num(a.n)}</b><small>${t(a.nome)}</small></li>`).join("");
-  $("altLista").querySelectorAll("canvas").forEach((c, i) => pintarCanvas(c, ALTURAS[i]));
+  $("altLista").innerHTML = ALTURAS.map((a) => `<li class="${a.n <= melhor ? "" : "falta"}"><canvas width="240" height="240" aria-hidden="true"></canvas><b>${tt`${num(a.n)} saltos`}</b><small>${t(a.nome)}, +${BONUS[a.n]}</small></li>`).join("");
+  $("altLista").querySelectorAll("canvas").forEach((c, i) => pintarMoeda(c, ALTURAS[i]));
+  renderMoedas();
 }
+// Saldo de moedas. Com conta, vale o total do servidor (todos os treinos); sem conta, o que está neste celular.
+function saldoMoedas() {
+  const s = store.get("rj.moedas", null);
+  return Number.isFinite(s) ? s : history.reduce((a, h) => a + moedasDe(h.jumps), 0);
+}
+function renderMoedas() {
+  const n = num(saldoMoedas());
+  $("hMoedas").textContent = n;
+  $("pMoedas").textContent = n;
+}
+document.querySelectorAll(".moedaIc").forEach((c) => pintarMoeda(c));
 async function salvarConta() {
   saveProfile();
   if (!token) return;
@@ -683,6 +696,14 @@ function fit() {
   return [w, h];
 }
 var vis = (lm, i) => lm[i] ? lm[i].visibility ?? 1 : 0;
+function mostrarBolsa(n) {
+  const el = $("bolsaN");
+  if (el.textContent === String(n)) return;
+  el.textContent = n;
+  el.parentNode.classList.remove("pop");
+  void el.offsetWidth;
+  el.parentNode.classList.add("pop");
+}
 function mostrarContagem(n) {
   const el = $("hCount");
   el.textContent = n;
@@ -706,6 +727,8 @@ async function startWorkout() {
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
   const ex = W.ex = exAtual();
+  $("bolsa").hidden = !!ex;
+  $("bolsaN").textContent = "0";
   $("hUn").textContent = ex ? t(EXERCICIOS[ex].nome) : "";
   const goal = goalOf(metaAtual());
   $("goalbar").hidden = goal.type === "free";
@@ -1028,11 +1051,15 @@ async function startWorkout() {
           if (profile.ropeSound) somCorda(actx, counter.period);
           else beep(880, 45);
           buzz(12);
+          if (counter.count % 10 === 0 && !comemorando() && !BONUS[counter.count]) {
+            mostrarBolsa(moedasDe(counter.count));
+            if (profile.sound && actx && counter.count % 50) somMoedinha(actx);
+          }
           if (counter.count % 50 === 0) {
             profile.premios = (profile.premios || 0) + 1;
             saveProfile();
             renderProfile();
-            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound });
+            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound, chegou: () => mostrarBolsa(moedasDe(counter.count)) });
             const k50 = kcal(active, profile.kg), cf50 = comida(k50);
             kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
           }
@@ -1246,7 +1273,8 @@ function comecarVideo(counter, goal) {
         rotulo: unidade(counter.count, W.ex),
         segs,
         kcal: k,
-        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v
+        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
+        moedas: W.ex ? null : +$("bolsaN").textContent
       };
     },
     aoLimite: () => {
@@ -1347,7 +1375,9 @@ function finish() {
   // exercício guarda jumps: 0 e reps: N, para nunca somar nos saltos nem no ranking
   const feito = ex ? { jumps: 0, ex, reps: e.jumps, ...ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: e.jumps };
   const k = kcalDe(e.secs, profile.kg, ex), item = { t: Date.now(), ...feito, secs: e.secs, kcal: +k.toFixed(1) };
+  const ganhou = moedasDe(item.jumps), saldo = saldoMoedas() + ganhou;
   history.unshift(item);
+  store.set("rj.moedas", saldo);
   history = history.slice(0, 500);
   store.set("rj.hist", history);
   store.set("rj.altura", Math.max(store.get("rj.altura", 0) || 0, item.jumps));
@@ -1366,16 +1396,16 @@ function finish() {
     $("rFood").textContent = cf.texto;
   }
   const alt = melhorAltura(item.jumps);
-  $("rAltura").hidden = !alt;
-  if (alt) {
-    $("rAltNome").textContent = t(alt.nome);
-    $("rAltFrase").textContent = `${metros(alt.m)}. ${t(alt.frase)}`;
-    pintarCanvas($("rAltCv"), alt, !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  $("rAltura").hidden = !ganhou;
+  if (ganhou) {
+    $("rAltNome").textContent = `+${num(ganhou)} ${ganhou === 1 ? t("moeda") : t("moedas")}`;
+    $("rAltSaldo").textContent = tt`Saldo: ${num(saldo)}`;
+    pintarMoeda($("rAltCv"), alt, !matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
   $("rMeta").hidden = !W.meta;
   const rt = ex ? null : ritmoDe(W.tempos || []);
   $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, moedas: ganhou, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
   if (W.gravou) fecharVideo();
@@ -1446,7 +1476,7 @@ $("rShare").addEventListener("click", async () => {
   if (!it) return;
   const text = it.ex ? tt`Fiz ${it.n} ${nomeReps(it.ex, it.n)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
-    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, ritmo: it.ritmo, site: location.host });
+    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, moedas: it.moedas, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Ronald Jump", text });
@@ -1688,6 +1718,7 @@ async function iniciar() {
   if (precisaComprar()) mostrarPaywall();
   const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, r.d.user.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
+  if (Number.isFinite(r.d.moedas)) store.set("rj.moedas", r.d.moedas + pending.filter((p) => !ts.has(p.t)).reduce((a, p) => a + moedasDe(p.jumps), 0));
   history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ ...p, kcal: +kcalDe(p.secs, profile.kg, p.ex).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
   store.set("rj.hist", history);
   entrar();

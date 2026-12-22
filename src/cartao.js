@@ -1,12 +1,12 @@
 import { t } from "./i18n.js";
-import { desenharAltura, metros } from "./alturas.js";
+import { desenharMoeda } from "./moedas.js";
 var carregar = (url) => new Promise((ok, no) => {
   const i = new Image();
   i.onload = () => ok(i);
   i.onerror = no;
   i.src = url;
 });
-async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: comida2 = "", altura = null, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
+async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: comida2 = "", altura = null, moedas = 0, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
   const W2 = 1080, H = 1920, c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -23,16 +23,8 @@ async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: com
   g.addColorStop(1, "#241006");
   x.fillStyle = g;
   x.fillRect(0, 0, W2, H);
-  if (altura) {
-    // cartaz da altura conquistada, com o logo no canto
-    x.save();
-    x.beginPath();
-    x.roundRect ? x.roundRect(190, 60, 700, 640, 44) : x.rect(190, 60, 700, 640);
-    x.clip();
-    x.translate(190, 60);
-    desenharAltura(x, altura, 700, 640, 1, 0.93, 0.86);
-    x.restore();
-  } else ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
+  if (altura) desenharMoeda(x, W2 / 2, 390, 300, altura, 0); // moeda especial, com o logo no canto
+  else ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
     x.strokeStyle = cor + "66";
     x.lineWidth = 10;
     x.beginPath();
@@ -43,7 +35,7 @@ async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: com
     const img = await carregar(logoUrl);
     x.save();
     x.beginPath();
-    const [lx, ly, lr] = altura ? [812, 606, 72] : [W2 / 2, 520, 165];
+    const [lx, ly, lr] = altura ? [800, 610, 84] : [W2 / 2, 520, 165];
     x.arc(lx, ly, lr, 0, Math.PI * 2);
     x.clip();
     x.drawImage(img, lx - lr, ly - lr, lr * 2, lr * 2);
@@ -72,10 +64,10 @@ async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: com
   x.fillStyle = "#f5f0e8";
   x.font = f(SANS, 54);
   if (comida2) x.fillText(comida2, W2 / 2, 1590);
-  if (altura) {
+  if (moedas) {
     x.font = f(DISP, 72);
     x.fillStyle = "#e8c231";
-    x.fillText(`${t(altura.nome)}: ${metros(altura.m)}`, W2 / 2, 1695);
+    x.fillText(`+${moedas} ${moedas === 1 ? t("moeda") : t("moedas")}`, W2 / 2, 1695);
   }
   if (ritmo) {
     x.font = f(SANS, 42);
