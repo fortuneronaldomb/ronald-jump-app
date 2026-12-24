@@ -249,8 +249,8 @@ export function desenharExercicio(ctx, pt, lm, cont, cores, cw, ch, mostrarBarra
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     for (const [x, y] of [[x1, y1], [x2, y2]]) { ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); }
   }
-  if (mostrarBarra) { // o desenho é espelhado: x pequeno = lado direito da tela
-    const h = ch * 0.34, y0 = ch * 0.42, x = 22;
+  if (mostrarBarra) { // o desenho é espelhado: x grande = lado esquerdo da tela (a contagem fica no direito)
+    const h = ch * 0.34, y0 = ch * 0.42, x = cw - 22;
     ctx.lineWidth = 12; ctx.strokeStyle = "rgba(255,255,255,.22)";
     ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + h); ctx.stroke();
     if (cont.nivel > 0.02) { ctx.strokeStyle = cor; ctx.beginPath(); ctx.moveTo(x, y0 + h); ctx.lineTo(x, y0 + h - h * cont.nivel); ctx.stroke(); }
