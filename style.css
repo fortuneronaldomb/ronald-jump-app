@@ -189,6 +189,7 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 /* atualização */
 .atu-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--char);border:1.5px solid var(--mid);border-radius:16px;padding:12px 14px;margin:0 0 10px}
 .atu-card b{display:block;font-size:17px}.atu-card small{display:block;color:var(--muted);font-size:13px}
+.atu-card .conv-link{display:inline-block;margin-top:4px;color:var(--yellow);font-size:14px;overflow-wrap:anywhere}
 .atu-card .btn{width:auto;margin-top:0;flex:none;padding:12px 16px}
 .novidades{margin:0 0 12px;padding:10px 16px 10px 32px;background:color-mix(in srgb,var(--yellow) 12%,var(--char));border:1.5px solid var(--yellow);border-radius:14px;font-size:14px;color:var(--bone)}
 .avisoAtu{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--yellow);color:var(--onacc);border-radius:14px;padding:10px 12px 10px 14px;margin:0 0 12px;font-weight:700;font-size:14px}

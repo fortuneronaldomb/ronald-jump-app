@@ -19,7 +19,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 32;
+var VERSAO = 33;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -1590,6 +1590,25 @@ $("rShare").addEventListener("click", async () => {
       toast(t("Texto copiado."));
     }
   } catch {
+  }
+});
+// ---- compartilhar o app (Perfil): sempre o endereço oficial, mesmo no site de teste ou no app das lojas
+var LINK_CONVITE = "https://app.ronaldjump.com.br";
+$("convBtn").addEventListener("click", async () => {
+  const text = t("Pule comigo no Ronald Jump! O app conta seus saltos pela c\xE2mera do celular.");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Ronald Jump", text, url: LINK_CONVITE });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text + " " + LINK_CONVITE);
+    toast(t("Link copiado. Agora \xE9 s\xF3 colar na conversa."));
+  } catch {
+    toast(tt`Copie o link: ${LINK_CONVITE}`);
   }
 });
 document.addEventListener("visibilitychange", () => {

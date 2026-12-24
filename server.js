@@ -51,9 +51,9 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 32;
+const VERSAO_APP = 33;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Fundo do treino mais natural: contorno melhor em volta de você, luz da cidade e sombra no chão', 'Treino Tudo junto: o app reconhece sozinho pulo, agachamento e flexão', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: ganhe 1 a cada 10 saltos e bônus de 50 a 1.000. O saldo aparece no início e no Perfil', 'Novo: conte agachamentos, rosca de bíceps e flexões pela câmera', 'Grave o treino em vídeo, com o contador na tela, e compartilhe no fim', 'Visual novo, estilo painel esportivo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Abertura animada: o logo entra pulando com Vamos pular!', 'App em inglês: quem usa o celular em outro idioma vê o app em inglês (dá para trocar no Perfil)', 'Esqueci minha senha: receba um link no e-mail para criar uma nova', 'Câmera mais confiável e ranking mais rápido'];
+const NOVIDADES = ['Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
