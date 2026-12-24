@@ -21,7 +21,7 @@ const pad = (n) => String(Math.floor(n)).padStart(2, "0");
 
 let g = null;
 
-// camadas: canvas empilhados como na tela. lerEstado(): { saltos, rotulo, segs, kcal, frac, moedas (null = não mostra) }
+// camadas: canvas empilhados como na tela. lerEstado(): { contagens: [{ n, rotulo, atual }], moedaNoAr, segs, kcal, frac, moedas (null = não mostra) }
 export function iniciarGravacao({ camadas, lerEstado, actx, tema, aoLimite }) {
   descartarGravacao();
   if (!podeGravar()) return false;
@@ -30,7 +30,7 @@ export function iniciarGravacao({ camadas, lerEstado, actx, tema, aoLimite }) {
   c.width = par(w * k);
   c.height = par(h * k);
   const x = c.getContext("2d", { alpha: false });
-  const s = { c, x, camadas, lerEstado, tema, aoLimite, partes: [], raf: 0, ultimo: 0, gravados: 0, tick: 0, ultSaltos: 0, popT: 0, logo: new Image(), rec: null, stream: null, som: null, fonte: getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif" };
+  const s = { c, x, camadas, lerEstado, tema, aoLimite, partes: [], raf: 0, ultimo: 0, gravados: 0, tick: 0, ult: [], popT: [], logo: new Image(), rec: null, stream: null, som: null, fonte: getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif" };
   s.logo.src = "/icons/logo.png";
   try {
     s.stream = c.captureStream(FPS);
@@ -160,13 +160,29 @@ function desenhar(s, agora) {
     desenharMoeda(x, W - m - x.measureText(String(e.moedas)).width - 30, topo + 139, 20);
   }
 
-  // embaixo: contador (dá um pulinho a cada salto) e calorias
-  if (e.saltos !== s.ultSaltos) { s.ultSaltos = e.saltos; s.popT = agora; }
-  const pop = 1 + 0.16 * Math.max(0, 1 - (agora - s.popT) / 160), base = H - Math.max(110, H * 0.1);
-  x.save();
-  x.translate(cx, base - 60);
-  x.scale(pop, pop);
-  texto(x, String(e.saltos), 0, 0, F(210), cor.c1);
-  x.restore();
-  texto(x, `${e.rotulo.toUpperCase()}  ·  ${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
+  // contagem ao lado da pessoa, como na tela; enquanto a moeda está no ar, desce para não ficar em cima dela
+  const base = H - Math.max(110, H * 0.1), n = e.contagens.length, embaixo = e.moedaNoAr;
+  const y0 = topo + (e.moedas != null ? 184 : 126);
+  const px = embaixo ? (n > 1 ? 110 : 190) : Math.min(n > 1 ? 122 : 200, (base - 60 - y0) / (n * 1.3));
+  const larg = embaixo ? (W - 2 * m) / n - 16 : Math.min(W * 0.36, 260);
+  e.contagens.forEach((q, i) => {
+    if (q.n !== s.ult[i]) { s.popT[i] = s.ult[i] === undefined ? -1e4 : agora; s.ult[i] = q.n; }
+    const pop = 1 + 0.16 * Math.max(0, 1 - (agora - s.popT[i]) / 160), c1 = q.atual ? cor.c1 : "#fff";
+    const lado = embaixo ? "center" : "right";
+    const bx = embaixo ? m + (W - 2 * m) * (i + 0.5) / n : W - m, by = embaixo ? base - 88 : y0 + px * 0.76 + i * px * 1.3;
+    x.save();
+    x.translate(bx, by);
+    x.scale(pop, pop);
+    texto(x, String(q.n), 0, 0, F(caber(x, String(q.n), px, larg, F)), c1, lado);
+    x.restore();
+    const rot = q.rotulo.toUpperCase(), fr = (z) => F(z);
+    texto(x, rot, bx, by + px * 0.1 + 26, fr(caber(x, rot, n > 1 ? 32 : 40, larg, fr)), n > 1 ? c1 : "#fff", lado);
+  });
+  texto(x, `${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
+}
+
+// tamanho da letra que cabe na largura
+function caber(x, txt, px, larg, F) {
+  x.font = F(px);
+  return Math.min(px, px * larg / x.measureText(txt).width);
 }

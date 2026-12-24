@@ -19,7 +19,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 32;
+var VERSAO = 34;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -737,8 +737,18 @@ function mostrarBolsa(n) {
   void el.offsetWidth;
   el.parentNode.classList.add("pop");
 }
-function mostrarContagem(n) {
-  const el = $("hCount");
+// Contagem na lateral da tela: um número só, ou os três do "Tudo junto" (o do momento fica colorido).
+var exsDoPlacar = (ex) => ex === "misto" ? ["", "agachamento", "flexao"] : [ex];
+var nomeNoPlacar = (ex) => ex ? t(EXERCICIOS[ex].varios) : t("saltos");
+function montarPlacar(ex) {
+  const p = $("placar");
+  p.classList.toggle("tres", ex === "misto");
+  p.innerHTML = exsDoPlacar(ex).map((e) => `<div class="cont" data-ex="${e}"><div class="count">0</div><div class="hUn">${esc(nomeNoPlacar(e))}</div></div>`).join("");
+}
+function mostrarContagem(n, ex) {
+  const caixa = $("placar").querySelector(`[data-ex="${ex}"]`), el = caixa.firstChild;
+  for (const c of $("placar").children) c.classList.toggle("atual", c === caixa);
+  el.dataset.digitos = String(n).length;
   el.textContent = n;
   el.classList.remove("pop");
   void el.offsetWidth;
@@ -754,17 +764,15 @@ async function startWorkout() {
   }
   $("workout").hidden = false;
   $("stop").hidden = true;
-  $("hCount").textContent = "0";
   $("hFood").textContent = t("Continue pulando\u2026");
   $("hKcalBig").textContent = "0";
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
   const ex = W.ex = exAtual();
   $("bolsa").hidden = !!ex && ex !== "misto";
-  $("hPartes").textContent = "";
   W.partes = null;
   $("bolsaN").textContent = "0";
-  $("hUn").textContent = ex ? t(EXERCICIOS[ex].nome) : "";
+  montarPlacar(ex);
   const goal = goalOf(metaAtual());
   $("goalbar").hidden = goal.type === "free";
   $("goalfill").style.width = "0";
@@ -1121,12 +1129,8 @@ async function startWorkout() {
             setTimeout(() => beep(1320, 160), 100);
           } else beep(880, 70);
           buzz(20);
-          if (ex === "misto") {
-            // número grande = exercício do momento; embaixo, o total de cada um
-            mostrarContagem(counter.doAtual);
-            $("hUn").textContent = counter.atual ? t(EXERCICIOS[counter.atual].nome) : t("Pulo");
-            $("hPartes").textContent = textoPartes(counter.partes(active));
-          } else mostrarContagem(counter.count);
+          if (ex === "misto") mostrarContagem(counter.doAtual, counter.atual);
+          else mostrarContagem(counter.count, ex);
         }
       }
       if (!ex && scale > 0 && novo) {
@@ -1140,7 +1144,7 @@ async function startWorkout() {
           else beep(880, 45);
           buzz(12);
           premiarSaltos(counter.count);
-          mostrarContagem(counter.count);
+          mostrarContagem(counter.count, ex);
         }
       }
       const k = kcalAgora();
@@ -1347,8 +1351,8 @@ function comecarVideo(counter, goal) {
     lerEstado: () => {
       const segs = W.end ? W.end.secs : 0, k = W.partes ? kcalPartes(W.partes) : kcalDe(segs, profile.kg, W.ex), misto = W.ex === "misto";
       return {
-        saltos: misto ? counter.doAtual : counter.count,
-        rotulo: misto ? counter.count ? unidade(counter.doAtual, counter.atual) : t("Tudo junto") : unidade(counter.count, W.ex),
+        contagens: exsDoPlacar(W.ex).map((e) => ({ n: misto ? counter.feitos[e] || 0 : counter.count, rotulo: nomeNoPlacar(e), atual: !misto || counter.count > 0 && counter.atual === e })),
+        moedaNoAr: $("workout").classList.contains("altura"),
         segs,
         kcal: k,
         frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
@@ -1590,6 +1594,25 @@ $("rShare").addEventListener("click", async () => {
       toast(t("Texto copiado."));
     }
   } catch {
+  }
+});
+// ---- compartilhar o app (Perfil): sempre o endereço oficial, mesmo no site de teste ou no app das lojas
+var LINK_CONVITE = "https://app.ronaldjump.com.br";
+$("convBtn").addEventListener("click", async () => {
+  const text = t("Pule comigo no Ronald Jump! O app conta seus saltos pela c\xE2mera do celular.");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Ronald Jump", text, url: LINK_CONVITE });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text + " " + LINK_CONVITE);
+    toast(t("Link copiado. Agora \xE9 s\xF3 colar na conversa."));
+  } catch {
+    toast(tt`Copie o link: ${LINK_CONVITE}`);
   }
 });
 document.addEventListener("visibilitychange", () => {
