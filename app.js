@@ -3034,7 +3034,7 @@ function iniciarGravacao({ camadas, lerEstado, actx: actx2, tema, aoLimite }) {
   c.width = par(w * k);
   c.height = par(h * k);
   const x = c.getContext("2d", { alpha: false });
-  const s = { c, x, camadas, lerEstado, tema, aoLimite, partes: [], raf: 0, ultimo: 0, gravados: 0, tick: 0, ultSaltos: 0, popT: 0, logo: new Image(), rec: null, stream: null, som: null, fonte: getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif" };
+  const s = { c, x, camadas, lerEstado, tema, aoLimite, partes: [], raf: 0, ultimo: 0, gravados: 0, tick: 0, ult: [], popT: [], logo: new Image(), rec: null, stream: null, som: null, fonte: getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif" };
   s.logo.src = "/icons/logo.png";
   try {
     s.stream = c.captureStream(FPS);
@@ -3156,7 +3156,7 @@ function texto(x, txt, px, py, fonte, cor, alinhar = "center") {
 }
 function desenhar(s, agora) {
   const { x, c } = s, W2 = c.width, H = c.height, cx = W2 / 2, e = s.lerEstado(), cor = s.tema();
-  const F = (n, f = s.fonte) => `700 ${Math.round(n)}px ${f}`, SANS = '"DM Sans",system-ui,sans-serif';
+  const F = (n2, f = s.fonte) => `700 ${Math.round(n2)}px ${f}`, SANS = '"DM Sans",system-ui,sans-serif';
   x.fillStyle = "#000";
   x.fillRect(0, 0, W2, H);
   for (const cam of s.camadas) if (cam.width && cam.height) x.drawImage(cam, 0, 0, W2, H);
@@ -3174,17 +3174,31 @@ function desenhar(s, agora) {
     texto(x, String(e.moedas), W2 - m, topo + 154, F(42), "#f6bd3c", "right");
     desenharMoeda(x, W2 - m - x.measureText(String(e.moedas)).width - 30, topo + 139, 20);
   }
-  if (e.saltos !== s.ultSaltos) {
-    s.ultSaltos = e.saltos;
-    s.popT = agora;
-  }
-  const pop = 1 + 0.16 * Math.max(0, 1 - (agora - s.popT) / 160), base = H - Math.max(110, H * 0.1);
-  x.save();
-  x.translate(cx, base - 60);
-  x.scale(pop, pop);
-  texto(x, String(e.saltos), 0, 0, F(210), cor.c1);
-  x.restore();
-  texto(x, `${e.rotulo.toUpperCase()}  \xB7  ${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
+  const base = H - Math.max(110, H * 0.1), n = e.contagens.length, embaixo = e.moedaNoAr;
+  const y0 = topo + (e.moedas != null ? 184 : 126);
+  const px = embaixo ? n > 1 ? 110 : 190 : Math.min(n > 1 ? 122 : 200, (base - 60 - y0) / (n * 1.3));
+  const larg = embaixo ? (W2 - 2 * m) / n - 16 : Math.min(W2 * 0.36, 260);
+  e.contagens.forEach((q, i) => {
+    if (q.n !== s.ult[i]) {
+      s.popT[i] = s.ult[i] === void 0 ? -1e4 : agora;
+      s.ult[i] = q.n;
+    }
+    const pop = 1 + 0.16 * Math.max(0, 1 - (agora - s.popT[i]) / 160), c1 = q.atual ? cor.c1 : "#fff";
+    const lado = embaixo ? "center" : "right";
+    const bx = embaixo ? m + (W2 - 2 * m) * (i + 0.5) / n : W2 - m, by = embaixo ? base - 88 : y0 + px * 0.76 + i * px * 1.3;
+    x.save();
+    x.translate(bx, by);
+    x.scale(pop, pop);
+    texto(x, String(q.n), 0, 0, F(caber(x, String(q.n), px, larg, F)), c1, lado);
+    x.restore();
+    const rot = q.rotulo.toUpperCase(), fr = (z) => F(z);
+    texto(x, rot, bx, by + px * 0.1 + 26, fr(caber(x, rot, n > 1 ? 32 : 40, larg, fr)), n > 1 ? c1 : "#fff", lado);
+  });
+  texto(x, `${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
+}
+function caber(x, txt, px, larg, F) {
+  x.font = F(px);
+  return Math.min(px, px * larg / x.measureText(txt).width);
 }
 
 // src/celebration.js
@@ -4047,7 +4061,7 @@ function desenharExercicio(ctx2, pt, lm, cont, cores, cw, ch, mostrarBarra) {
     }
   }
   if (mostrarBarra) {
-    const h = ch * 0.34, y0 = ch * 0.42, x = 22;
+    const h = ch * 0.34, y0 = ch * 0.42, x = cw - 22;
     ctx2.lineWidth = 12;
     ctx2.strokeStyle = "rgba(255,255,255,.22)";
     ctx2.beginPath();
@@ -4080,7 +4094,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 33;
+var VERSAO = 34;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4799,8 +4813,17 @@ function mostrarBolsa(n) {
   void el.offsetWidth;
   el.parentNode.classList.add("pop");
 }
-function mostrarContagem(n) {
-  const el = $("hCount");
+var exsDoPlacar = (ex) => ex === "misto" ? ["", "agachamento", "flexao"] : [ex];
+var nomeNoPlacar = (ex) => ex ? t(EXERCICIOS[ex].varios) : t("saltos");
+function montarPlacar(ex) {
+  const p = $("placar");
+  p.classList.toggle("tres", ex === "misto");
+  p.innerHTML = exsDoPlacar(ex).map((e) => `<div class="cont" data-ex="${e}"><div class="count">0</div><div class="hUn">${esc(nomeNoPlacar(e))}</div></div>`).join("");
+}
+function mostrarContagem(n, ex) {
+  const caixa = $("placar").querySelector(`[data-ex="${ex}"]`), el = caixa.firstChild;
+  for (const c of $("placar").children) c.classList.toggle("atual", c === caixa);
+  el.dataset.digitos = String(n).length;
   el.textContent = n;
   el.classList.remove("pop");
   void el.offsetWidth;
@@ -4816,17 +4839,15 @@ async function startWorkout() {
   }
   $("workout").hidden = false;
   $("stop").hidden = true;
-  $("hCount").textContent = "0";
   $("hFood").textContent = t("Continue pulando\u2026");
   $("hKcalBig").textContent = "0";
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
   const ex = W.ex = exAtual();
   $("bolsa").hidden = !!ex && ex !== "misto";
-  $("hPartes").textContent = "";
   W.partes = null;
   $("bolsaN").textContent = "0";
-  $("hUn").textContent = ex ? t(EXERCICIOS[ex].nome) : "";
+  montarPlacar(ex);
   const goal = goalOf(metaAtual());
   $("goalbar").hidden = goal.type === "free";
   $("goalfill").style.width = "0";
@@ -5181,11 +5202,8 @@ async function startWorkout() {
             setTimeout(() => beep(1320, 160), 100);
           } else beep(880, 70);
           buzz(20);
-          if (ex === "misto") {
-            mostrarContagem(counter.doAtual);
-            $("hUn").textContent = counter.atual ? t(EXERCICIOS[counter.atual].nome) : t("Pulo");
-            $("hPartes").textContent = textoPartes(counter.partes(active));
-          } else mostrarContagem(counter.count);
+          if (ex === "misto") mostrarContagem(counter.doAtual, counter.atual);
+          else mostrarContagem(counter.count, ex);
         }
       }
       if (!ex && scale > 0 && novo) {
@@ -5199,7 +5217,7 @@ async function startWorkout() {
           else beep(880, 45);
           buzz(12);
           premiarSaltos(counter.count);
-          mostrarContagem(counter.count);
+          mostrarContagem(counter.count, ex);
         }
       }
       const k = kcalAgora();
@@ -5405,8 +5423,8 @@ function comecarVideo(counter, goal) {
     lerEstado: () => {
       const segs = W.end ? W.end.secs : 0, k = W.partes ? kcalPartes(W.partes) : kcalDe(segs, profile.kg, W.ex), misto = W.ex === "misto";
       return {
-        saltos: misto ? counter.doAtual : counter.count,
-        rotulo: misto ? counter.count ? unidade(counter.doAtual, counter.atual) : t("Tudo junto") : unidade(counter.count, W.ex),
+        contagens: exsDoPlacar(W.ex).map((e) => ({ n: misto ? counter.feitos[e] || 0 : counter.count, rotulo: nomeNoPlacar(e), atual: !misto || counter.count > 0 && counter.atual === e })),
+        moedaNoAr: $("workout").classList.contains("altura"),
         segs,
         kcal: k,
         frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
