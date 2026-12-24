@@ -1,6 +1,6 @@
 {
   "name": "ronald-jump-app",
-  "version": "1.22.0",
+  "version": "1.33.0",
   "description": "Ronald Jump: contador de saltos pela câmera (PWA) com conta, ranking e comemoração",
   "type": "module",
   "private": true,
@@ -9,6 +9,11 @@
     "node": ">=18"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "montar": "node scripts/montar.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "qrcode-generator": "^2.0.4"
   }
 }

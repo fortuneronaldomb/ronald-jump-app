@@ -1,4 +1,556 @@
-/* ARQUIVO GERADO por "npm run build". Não edite aqui: edite os arquivos em src/. */
+/* ARQUIVO GERADO por "npm run montar". Não edite aqui: edite os arquivos em src/. */
+
+// src/en.json
+var en_default = {
+  "Estados Unidos": "United States",
+  Col\u00F4mbia: "Colombia",
+  M\u00E9xico: "Mexico",
+  It\u00E1lia: "Italy",
+  Fran\u00E7a: "France",
+  "Reino Unido": "United Kingdom",
+  Jap\u00E3o: "Japan",
+  Mo\u00E7ambique: "Mozambique",
+  "1 min": "1 min",
+  "3 min": "3 min",
+  "5 min": "5 min",
+  "10 min": "10 min",
+  "50 kcal": "50 kcal",
+  "100 kcal": "100 kcal",
+  "Digite uma meta entre 10 e 5.000 saltos.": "Enter a goal between 10 and 5,000 jumps.",
+  "Meta definida: {0} saltos.": "Goal set: {0} jumps.",
+  "meta de {0} batida! \u{1F389}": "{0} goal reached! \u{1F389}",
+  "de {0} saltos hoje": "of {0} jumps today",
+  "Comece sua sequ\xEAncia hoje": "Start your streak today",
+  "{0} treinos, {1} saltos no total.": "{0} workouts, {1} jumps in total.",
+  "Seus treinos aparecem aqui depois do primeiro salto.": "Your workouts show up here after your first jump.",
+  "Carregando\u2026": "Loading\u2026",
+  "Ningu\xE9m no ranking ainda. Fa\xE7a um treino e seja o primeiro.": "Nobody on the leaderboard yet. Do a workout and be the first.",
+  "Sem conex\xE3o com o ranking. Confira a internet e abra a aba de novo.": "Can't reach the leaderboard. Check your internet and open this tab again.",
+  "\u{1F3C5} Pr\xEAmios conquistados: {0}": "\u{1F3C5} Rewards earned: {0}",
+  "Trocar foto": "Change photo",
+  "Escolher foto": "Choose photo",
+  "Escolha uma imagem.": "Choose an image.",
+  "N\xE3o foi poss\xEDvel salvar a foto.": "Couldn't save the photo.",
+  "Foto atualizada.": "Photo updated.",
+  "N\xE3o consegui usar essa foto. Tente outra.": "Couldn't use that photo. Try another one.",
+  "Foto removida.": "Photo removed.",
+  "N\xE3o foi poss\xEDvel remover agora.": "Couldn't remove it right now.",
+  "N\xE3o foi poss\xEDvel salvar agora.": "Couldn't save right now.",
+  "Carregando o detector de movimento\u2026": "Loading the motion detector\u2026",
+  "PODE COME\xC7AR": "GO!",
+  "FORA DA POSI\xC7\xC3O": "OUT OF POSITION",
+  "FORA DA \xC1REA \xB7 N\xC3O EST\xC1 CONTANDO": "OUT OF FRAME \xB7 NOT COUNTING",
+  "sem imagem": "no image",
+  "Continue pulando\u2026": "Keep jumping\u2026",
+  "Abrindo a c\xE2mera\u2026": "Opening the camera\u2026",
+  "Permita a c\xE2mera: no iPhone, abra Ajustes > Apps > Safari > C\xE2mera e escolha Permitir.": "Allow the camera: on iPhone, open Settings > Apps > Safari > Camera and choose Allow.",
+  "Permita o uso da c\xE2mera nas configura\xE7\xF5es do navegador e tente de novo.": "Allow camera access in your browser settings and try again.",
+  "A c\xE2mera n\xE3o mandou imagem. Feche outros apps que usam a c\xE2mera e tente de novo.": "The camera isn't sending video. Close other apps using the camera and try again.",
+  "N\xE3o consegui abrir a c\xE2mera neste aparelho.": "Couldn't open the camera on this device.",
+  "N\xE3o consegui carregar o detector. Verifique a internet e tente de novo.": "Couldn't load the detector. Check your internet and try again.",
+  "Reconectando a c\xE2mera\u2026": "Reconnecting the camera\u2026",
+  "A c\xE2mera parou de mandar imagem. Seu treino foi salvo at\xE9 aqui.": "The camera stopped sending video. Your workout was saved up to this point.",
+  "Fique de frente, com a cabe\xE7a e os ombros na tela": "Face the camera with your head and shoulders in view",
+  "Ajustando o detector para este celular\u2026": "Tuning the detector for this phone\u2026",
+  "N\xE3o consegui carregar o detector. Tente de novo.": "Couldn't load the detector. Try again.",
+  "Procurando voc\xEA\u2026 fique de frente para a c\xE2mera": "Looking for you\u2026 face the camera",
+  "Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura": "Step back until you're visible from head to waist",
+  "Chegue um pouco mais perto": "Come a little closer",
+  "Afaste s\xF3 um pouquinho": "Step back just a little",
+  "Fique no meio da tela, de frente para a c\xE2mera": "Stand in the middle of the screen, facing the camera",
+  "Pausado: n\xE3o estou te vendo. Volte para o enquadramento.": "Paused: I can't see you. Step back into the frame.",
+  "\u{1F525} {0} kcal queimadas": "\u{1F525} {0} kcal burned",
+  "Treino muito curto, nada foi salvo.": "Workout too short, nothing was saved.",
+  "Voc\xEA queimou {0} kcal": "You burned {0} kcal",
+  "Ritmo est\xE1vel: {0}% \xB7 cad\xEAncia m\xE9dia: {1} saltos/min": "Steady rhythm: {0}% \xB7 average pace: {1} jumps/min",
+  "Ritmo est\xE1vel {0}% \xB7 {1} saltos/min": "Steady rhythm {0}% \xB7 {1} jumps/min",
+  "Treino salvo neste celular. Crie uma conta para entrar no ranking.": "Workout saved on this phone. Create an account to join the leaderboard.",
+  "Enviando\u2026": "Sending\u2026",
+  "Voc\xEA est\xE1 em {0}\xBA no ranking da semana.": "You're #{0} on this week's leaderboard.",
+  "Treino salvo na sua conta.": "Workout saved to your account.",
+  "Sem conex\xE3o: o treino ser\xE1 enviado quando a internet voltar.": "Offline: your workout will be sent when you're back online.",
+  "{0} saltos \xB7 {1}": "{0} jumps \xB7 {1}",
+  "Fiz {0} saltos em {1} no Ronald Jump e queimei {2} kcal. Venha saltar tamb\xE9m!": "I did {0} jumps in {1} on Ronald Jump and burned {2} kcal. Come jump with me!",
+  "Imagem salva. Poste nos seus Stories!": "Image saved. Post it to your Stories!",
+  "Texto copiado.": "Text copied.",
+  "Criar conta": "Create account",
+  "Preencha e-mail e senha.": "Enter your email and password.",
+  "Escolha um nome para o ranking.": "Choose a leaderboard name.",
+  "A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros.": "Your password needs at least 8 characters, with letters and numbers.",
+  "Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade.": "Confirm you're 18 or older and accept the Privacy Policy.",
+  "N\xE3o foi poss\xEDvel continuar.": "Couldn't continue.",
+  "Sem conex\xE3o. Tente de novo.": "No connection. Try again.",
+  "Senha alterada. Os outros aparelhos foram desconectados.": "Password changed. Your other devices were signed out.",
+  "N\xE3o foi poss\xEDvel alterar agora.": "Couldn't change it right now.",
+  "Voc\xEA saiu de todos os aparelhos.": "You signed out of all devices.",
+  "N\xE3o foi poss\xEDvel baixar seus dados agora.": "Couldn't download your data right now.",
+  "Sair da conta neste celular?": "Sign out on this phone?",
+  "Digite sua senha para confirmar.": "Enter your password to confirm.",
+  "Conta exclu\xEDda.": "Account deleted.",
+  "N\xE3o foi poss\xEDvel excluir agora.": "Couldn't delete it right now.",
+  "\u2713 E-mail confirmado": "\u2713 Email confirmed",
+  "E-mail n\xE3o confirmado": "Email not confirmed",
+  "Seu e-mail j\xE1 est\xE1 confirmado.": "Your email is already confirmed.",
+  "Link enviado. Confira sua caixa de entrada e o spam.": "Link sent. Check your inbox and spam folder.",
+  "N\xE3o foi poss\xEDvel enviar agora.": "Couldn't send right now.",
+  "Ainda n\xE3o encontramos sua compra. Confira se usou o mesmo e-mail.": "We haven't found your purchase yet. Make sure you used the same email.",
+  "Acesso liberado! Bom treino.": "Access unlocked! Enjoy your workout.",
+  "Servidor indispon\xEDvel agora. Tente de novo em instantes.": "Server unavailable right now. Try again in a moment.",
+  Come\u00E7ar: "Start",
+  Pr\u00F3ximo: "Next",
+  "\u2705 App instalado neste aparelho": "\u2705 App installed on this device",
+  "No computador ou no celular (com c\xF3digo QR)": "On your computer or phone (with a QR code)",
+  "\xCDcone na tela inicial, abre como app": "Home screen icon, opens like an app",
+  "Instale no computador ou escaneie o QR para usar no celular.": "Install on your computer or scan the QR code to use it on your phone.",
+  "Abre como app, sem digitar o endere\xE7o.": "Opens like an app, no need to type the address.",
+  "Instalando\u2026": "Installing\u2026",
+  "App instalado! Abra pelo \xEDcone.": "App installed! Open it from the icon.",
+  "Vers\xE3o ": "Version ",
+  "H\xE1 uma vers\xE3o nova ({0}). Voc\xEA continua logado.": "A new version is available ({0}). You'll stay signed in.",
+  "Sem internet: n\xE3o consegui verificar.": "No internet: couldn't check.",
+  "Verificando\u2026": "Checking\u2026",
+  "\u2705 Voc\xEA est\xE1 na \xFAltima vers\xE3o.": "\u2705 You're on the latest version.",
+  "Atualizar agora": "Update now",
+  "Verificar atualiza\xE7\xE3o": "Check for updates",
+  "Termine o treino antes de atualizar.": "Finish your workout before updating.",
+  "Atualizando\u2026": "Updating\u2026",
+  "Atualizado! Voc\xEA est\xE1 na vers\xE3o {0}.": "Updated! You're on version {0}.",
+  "A vers\xE3o nova ainda n\xE3o chegou neste aparelho. Feche o app por completo e abra de novo.": "The new version hasn't reached this device yet. Fully close the app and open it again.",
+  "Voc\xEA j\xE1 est\xE1 na \xFAltima vers\xE3o.": "You're already on the latest version.",
+  "KCAL QUEIMADAS": "KCAL BURNED",
+  "Salte tamb\xE9m: ": "Jump with me: ",
+  "Salte tamb\xE9m no Ronald Jump": "Jump with me on Ronald Jump",
+  "Sua senha": "Your password",
+  "Crie uma senha": "Create a password",
+  "Preencha o e-mail e a senha.": "Enter your email and password.",
+  "A senha precisa seguir as tr\xEAs regras da lista.": "Your password must meet the three rules in the list.",
+  "O peso deve estar entre 30 e 250 kg.": "Weight must be between 30 and 250 kg.",
+  "Aguarde\u2026": "Please wait\u2026",
+  "N\xE3o foi poss\xEDvel continuar. Tente de novo.": "Couldn't continue. Try again.",
+  "Sem conex\xE3o com o servidor. Confira a internet e tente de novo.": "Can't reach the server. Check your internet and try again.",
+  "Link copiado!": "Link copied!",
+  "Copie o link:": "Copy the link:",
+  "Instale no computador ou use no celular com um c\xF3digo QR.": "Install on your computer or use it on your phone with a QR code.",
+  "Digite um e-mail v\xE1lido.": "Enter a valid email.",
+  "Pronto! Se existir uma conta com esse e-mail, o link chega em instantes. Confira tamb\xE9m o spam.": "Done! If an account exists with that email, the link will arrive shortly. Check your spam folder too.",
+  "Sem conex\xE3o. Confira a internet e tente de novo.": "No connection. Check your internet and try again.",
+  "Enviar link": "Send link",
+  "Salvando\u2026": "Saving\u2026",
+  "Salvar e entrar": "Save and sign in",
+  "\u2713 E-mail confirmado! Sua conta est\xE1 mais protegida.": "\u2713 Email confirmed! Your account is now more secure.",
+  "N\xE3o foi poss\xEDvel confirmar agora.": "Couldn't confirm right now.",
+  "Abrir o app": "Open the app",
+  "Sem conex\xE3o. Abra o link de novo quando estiver com internet.": "No connection. Open the link again when you're online.",
+  "Abra no navegador": "Open in your browser",
+  "Toque em <b>\u22EF</b> (ou <b>\u22EE</b>) no canto da tela.": "Tap <b>\u22EF</b> (or <b>\u22EE</b>) in the corner of the screen.",
+  "Escolha <b>Abrir no Safari</b>.": "Choose <b>Open in Safari</b>.",
+  "Escolha <b>Abrir no Chrome</b> (ou <b>Abrir no navegador</b>).": "Choose <b>Open in Chrome</b> (or <b>Open in browser</b>).",
+  "L\xE1, toque em <b>Transformar em app</b> de novo.": "There, tap <b>Add to Home Screen</b> again.",
+  "Adicionar \xE0 tela inicial": "Add to Home Screen",
+  "Toque em Compartilhar": "Tap Share",
+  "Toque no bot\xE3o <b>Compartilhar</b> (o quadrado com uma seta para cima).": "Tap the <b>Share</b> button (the square with an arrow pointing up).",
+  "Role a lista e toque em <b>Adicionar \xE0 Tela de In\xEDcio</b>.": "Scroll down and tap <b>Add to Home Screen</b>.",
+  "Toque em <b>Adicionar</b>.": "Tap <b>Add</b>.",
+  "Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial.": "Open <b>Ronald Jump</b> from the icon on your home screen.",
+  "Toque no bot\xE3o <b>Compartilhar</b> (quadrado com uma seta) na barra de endere\xE7o, no alto da tela.": "Tap the <b>Share</b> button (square with an arrow) in the address bar at the top of the screen.",
+  "Escolha <b>Adicionar \xE0 Tela de In\xEDcio</b> e toque em <b>Adicionar</b>.": "Choose <b>Add to Home Screen</b> and tap <b>Add</b>.",
+  "Se essa op\xE7\xE3o n\xE3o aparecer neste navegador, abra o link no <b>Safari</b> (use <b>Copiar link</b>) e repita.": "If that option doesn't show up in this browser, open the link in <b>Safari</b> (use <b>Copy link</b>) and repeat.",
+  "Toque no menu \u2261": "Tap the \u2261 menu",
+  "Toque no menu \u22EE": "Tap the \u22EE menu",
+  "Toque no menu <b>\u2261</b>, no canto de baixo da tela.": "Tap the <b>\u2261</b> menu at the bottom of the screen.",
+  "Toque no menu <b>\u22EE</b> (tr\xEAs pontinhos), no canto de cima da tela.": "Tap the <b>\u22EE</b> menu (three dots) at the top of the screen.",
+  "Escolha <b>Adicionar p\xE1gina a</b> e depois <b>Tela inicial</b>.": "Choose <b>Add page to</b> and then <b>Home screen</b>.",
+  "Escolha <b>Adicionar \xE0 tela inicial</b> (ou <b>Instalar app</b>).": "Choose <b>Add to Home screen</b> (or <b>Install app</b>).",
+  "Confirme em <b>Adicionar</b>.": "Confirm with <b>Add</b>.",
+  "Na barra de endere\xE7o, clique no \xEDcone de <b>instalar</b> (um monitor com uma seta).": "In the address bar, click the <b>install</b> icon (a monitor with an arrow).",
+  "Ou abra o menu <b>\u22EF</b>, escolha <b>Aplicativos</b> e depois <b>Instalar este site como um aplicativo</b>.": "Or open the <b>\u22EF</b> menu, choose <b>Apps</b> and then <b>Install this site as an app</b>.",
+  "Ou abra o menu <b>\u22EE</b> e escolha <b>Instalar Ronald Jump</b>.": "Or open the <b>\u22EE</b> menu and choose <b>Install Ronald Jump</b>.",
+  "No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock</b>.": "In the <b>File</b> menu, choose <b>Add to Dock</b>.",
+  "Este navegador n\xE3o instala sites como app no computador. Use o <b>Chrome</b> ou o <b>Edge</b>, ou instale pelo celular (c\xF3digo ao lado).": "This browser can't install sites as apps on a computer. Use <b>Chrome</b> or <b>Edge</b>, or install it on your phone (code beside this).",
+  "Instalar no computador ou no celular": "Install on your computer or phone",
+  "Toque aqui": "Tap here",
+  "(toque na tela para fechar)": "(tap the screen to close)",
+  "Quer instalar tamb\xE9m no celular?": "Want it on your phone too?",
+  "Abra a c\xE2mera do celular e aponte para o c\xF3digo.": "Open your phone's camera and point it at the code.",
+  "Adicione o Ronald Jump \xE0 tela inicial": "Add Ronald Jump to your home screen",
+  "Aponte a c\xE2mera do celular para o c\xF3digo": "Point your phone's camera at the code",
+  "Abrir o menu Compartilhar": "Open the Share menu",
+  "Copiar link": "Copy link",
+  "p\xE3o de queijo": "cheese bread",
+  "D\xE1 para {0} {1} {2}!": "That's {1} {2}!",
+  "\u{1F504} Nova vers\xE3o dispon\xEDvel. Voc\xEA continua logado.": "\u{1F504} New version available. You'll stay signed in.",
+  "Adicione \xE0 tela inicial": "Add to your home screen",
+  "Salte. A c\xE2mera conta.": "Jump. The camera counts.",
+  "Apoie o celular em p\xE9 no ch\xE3o com a c\xE2mera frontal. Pode ficar de perto, a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, ou mais longe, com o corpo inteiro.": "Stand your phone upright on the floor with the front camera facing you. You can stay close, about 3 feet (1 m) away, with your head and shoulders in view, or farther back with your whole body in view.",
+  "Meta do treino": "Workout goal",
+  "Mostrar corda virtual": "Show virtual rope",
+  "Come\xE7ar treino": "Start workout",
+  "de 300 saltos hoje": "of 300 jumps today",
+  "saltos hoje": "jumps today",
+  "kcal hoje": "kcal today",
+  "dias seguidos": "day streak",
+  "\xDAltimos 7 dias": "Last 7 days",
+  Hist\u00F3rico: "History",
+  "Ranking mundial": "Global leaderboard",
+  Pa\u00EDses: "Countries",
+  "Quer aparecer no ranking?": "Want to be on the leaderboard?",
+  "Crie uma conta gr\xE1tis.": "Create a free account.",
+  "Remover foto": "Remove photo",
+  "Mostrar minha foto no ranking (outras pessoas poder\xE3o ver)": "Show my photo on the leaderboard (other people will see it)",
+  "Sair da conta": "Sign out",
+  "Confirme seu e-mail": "Confirm your email",
+  "Enviamos um link para": "We sent a link to",
+  "Reenviar link": "Resend link",
+  "Voc\xEA est\xE1 usando sem conta.": "You're using the app without an account.",
+  "Seus treinos ficam s\xF3 neste celular. Crie uma conta para entrar no ranking e guardar tudo na nuvem.": "Your workouts stay on this phone only. Create an account to join the leaderboard and back everything up to the cloud.",
+  "Entrar ou criar conta": "Sign in or create an account",
+  "Seu nome no ranking": "Your leaderboard name",
+  "Peso (kg), para estimar calorias": "Weight (kg), to estimate calories",
+  Pa\u00EDs: "Country",
+  "Meta di\xE1ria de saltos": "Daily jump goal",
+  "Sensibilidade da contagem": "Counting sensitivity",
+  "Alta (saltos pequenos)": "High (small jumps)",
+  "Baixa (evita contar sem pular)": "Low (avoids counting without jumping)",
+  "Som da corda a cada salto": "Rope sound on every jump",
+  "Som e vibra\xE7\xE3o (inclui as comemora\xE7\xF5es)": "Sound and vibration (includes celebrations)",
+  "Aparecer no ranking mundial": "Show me on the global leaderboard",
+  "Instalar o app": "Install the app",
+  "No iPhone: toque em Compartilhar e depois em Adicionar \xE0 Tela de In\xEDcio.": "On iPhone: tap Share, then Add to Home Screen.",
+  "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo s\xF3 \xE9 gravado se voc\xEA ligar essa op\xE7\xE3o, fica no seu celular e n\xE3o \xE9 enviado para n\xF3s. Guardamos seu e-mail, nome, pa\xEDs, peso e os treinos.": "The camera is only used to detect your movements, right on your phone. Video is only recorded if you turn that option on, stays on your phone and is never sent to us. We store your email, name, country, weight and workouts.",
+  "Pol\xEDtica de Privacidade": "Privacy Policy",
+  "As calorias s\xE3o uma estimativa (10 METs \xD7 peso \xD7 tempo) e n\xE3o substituem orienta\xE7\xE3o profissional.": "Calories are an estimate (10 METs \xD7 weight \xD7 time) and are not a substitute for professional advice.",
+  "Seguran\xE7a e meus dados": "Security and my data",
+  "Senha atual": "Current password",
+  "Nova senha": "New password",
+  "Alterar senha": "Change password",
+  "Sair de todos os aparelhos": "Sign out of all devices",
+  "Baixar meus dados": "Download my data",
+  "Abrir a vers\xE3o est\xE1vel (sem conta)": "Open the stable version (no account)",
+  "Excluir minha conta": "Delete my account",
+  "Apaga sua conta, seus treinos e seu lugar no ranking. N\xE3o d\xE1 para desfazer.": "Deletes your account, your workouts and your leaderboard spot. This can't be undone.",
+  "Confirme sua senha": "Confirm your password",
+  "Excluir para sempre": "Delete forever",
+  "O app": "The app",
+  "Vers\xE3o 19": "Version 19",
+  "kcal queimadas": "kcal burned",
+  "Pausar / Finalizar": "Pause / Finish",
+  "Treino pausado": "Workout paused",
+  "Continuar treino": "Resume workout",
+  "Encerrar treino": "End workout",
+  "Posicione o celular": "Position your phone",
+  "cerca de 2 a 2,5 metros": "about 6 to 8 feet (2 to 2.5 m)",
+  "Apoie o celular": "Stand your phone",
+  "em p\xE9 no ch\xE3o": "upright on the floor",
+  ", encostado numa parede ou m\xF3vel, com a": ", leaning against a wall or furniture, with the",
+  "c\xE2mera da frente": "front camera",
+  "virada para voc\xEA.": "facing you.",
+  "D\xEA alguns passos para tr\xE1s (cerca de": "Take a few steps back (about",
+  "2 a 2,5 metros": "6 to 8 feet",
+  ") at\xE9 aparecer o": ") until your",
+  "corpo todo, da cabe\xE7a aos p\xE9s": "whole body, head to toe,",
+  "Encaixe o": "Fit your",
+  "corpo no contorno": "body inside the",
+  "tracejado (ele fica verde quando est\xE1 certo).": "dashed outline (it turns green when you're in place).",
+  "Use boa luz e deixe espa\xE7o livre para saltar.": "Use good lighting and leave room to jump.",
+  "Treino conclu\xEDdo": "Workout complete",
+  "\u{1F3AF} Meta batida!": "\u{1F3AF} Goal reached!",
+  "Treinar de novo": "Train again",
+  "Voltar ao in\xEDcio": "Back to home",
+  "Libere seu Ronald Jump": "Unlock Ronald Jump",
+  "Sua conta": "Your account",
+  "ainda n\xE3o tem o acesso liberado.": "doesn't have access yet.",
+  "Compre uma vez e use para sempre: contador de saltos pela c\xE2mera, metas, calorias e ranking mundial.": "Buy once and use it forever: camera jump counter, goals, calories and the global leaderboard.",
+  "Comprar agora": "Buy now",
+  "J\xE1 comprei, verificar de novo": "I already bought it, check again",
+  "Use na compra o": "At checkout, use the",
+  "mesmo e-mail": "same email",
+  "da sua conta. A libera\xE7\xE3o leva at\xE9 2 minutos depois do pagamento aprovado. Comprou com outro e-mail? Fale com a gente pelo contato do produtor na sua compra da Hotmart.": "as your account. Access is unlocked within 2 minutes after payment is approved. Bought with a different email? Contact us through the seller contact in your Hotmart purchase.",
+  "Sair desta conta": "Sign out of this account",
+  "Nome no ranking": "Leaderboard name",
+  "Tenho 18 anos ou mais e aceito a": "I'm 18 or older and I accept the",
+  "Pol\xEDtica de Privacidade e os Termos de Uso": "Privacy Policy and Terms of Use",
+  ", inclusive o uso do meu peso para calcular calorias.": ", including the use of my weight to calculate calories.",
+  "Problemas para entrar? Use a vers\xE3o est\xE1vel (sem conta)": "Trouble signing in? Use the stable version (no account)",
+  "Poucos minutos, alta intensidade. O Ronald Jump conta seus saltos, calcula as calorias e d\xE1 pr\xEAmios a cada 50.": "A few minutes, high intensity. Ronald Jump counts your jumps, calculates calories and gives you rewards every 50.",
+  "Apoie o celular em p\xE9 no ch\xE3o, com a c\xE2mera da frente para voc\xEA. D\xEA passos para tr\xE1s at\xE9 aparecer o": "Stand your phone upright on the floor with the front camera facing you. Step back until you see the",
+  "\u25B6 verde": "green \u25B6",
+  ", a c\xE2mera n\xE3o est\xE1 vendo voc\xEA direito.": ", the camera can't see you properly.",
+  "Suba no ranking": "Climb the leaderboard",
+  "Conte seus saltos pela c\xE2mera, veja as calorias e entre no ranking.": "Count your jumps with the camera, see your calories and join the leaderboard.",
+  "Agora n\xE3o": "Not now",
+  "Logo Ronald Jump": "Ronald Jump logo",
+  "Outra meta de saltos (ex.: 750)": "Other jump goal (e.g. 750)",
+  "Outra meta de saltos": "Other jump goal",
+  "Saltos por dia nos \xFAltimos 7 dias": "Jumps per day over the last 7 days",
+  "Ex.: Ronald": "e.g. Ronald",
+  "Letras e n\xFAmeros, m\xEDnimo 8": "Letters and numbers, at least 8",
+  Navega\u00E7\u00E3o: "Navigation",
+  "Sair do treino": "Exit workout",
+  "Como posicionar o celular": "How to position your phone",
+  "Celular em p\xE9 no ch\xE3o, encostado na parede, e a pessoa a cerca de 1 metro": "Phone upright on the floor, against a wall, with the person about 3 feet (1 m) away",
+  "Como voc\xEA quer aparecer": "How you want to appear",
+  "M\xEDnimo de 8 caracteres": "At least 8 characters",
+  "Boas-vindas ao Ronald Jump": "Welcome to Ronald Jump",
+  "Entrar \u2014 Ronald Jump": "Sign in \u2014 Ronald Jump",
+  "Poucos minutos. Alta intensidade. Vida em movimento.": "A few minutes. High intensity. Life in motion.",
+  "Voc\xEA abriu o link dentro de outro app (Instagram, Facebook etc.). Para instalar o Ronald Jump, abra no": "You opened this link inside another app (Instagram, Facebook, etc.). To install Ronald Jump, open it in",
+  ": toque em": ": tap",
+  "e escolha": "and choose",
+  "Abrir no navegador": "Open in browser",
+  "Cadastros pausados.": "Sign-ups paused.",
+  "O servidor ainda est\xE1 sendo configurado para guardar as contas com seguran\xE7a. Tente de novo mais tarde.": "The server is still being set up to store accounts securely. Please try again later.",
+  "8 caracteres ou mais": "8 characters or more",
+  "letras e n\xFAmeros": "letters and numbers",
+  "sem sequ\xEAncias (1234, abcd) nem repeti\xE7\xF5es (aaaa)": "no sequences (1234, abcd) or repeats (aaaa)",
+  "Esqueci minha senha": "Forgot my password",
+  "Esqueci a senha": "Forgot password",
+  "Digite o e-mail da sua conta. Vamos enviar um link para voc\xEA criar uma senha nova (vale por 30 minutos).": "Enter your account email. We'll send you a link to create a new password (valid for 30 minutes).",
+  "Voltar para entrar": "Back to sign in",
+  "Crie uma senha nova para sua conta. Por seguran\xE7a, todos os aparelhos conectados v\xE3o sair da conta.": "Create a new password for your account. For security, all connected devices will be signed out.",
+  "Confirmar e-mail": "Confirm email",
+  "Confirmando\u2026": "Confirming\u2026",
+  "Usar sem conta": "Use without an account",
+  "Sem conta voc\xEA usa o app neste celular, mas n\xE3o entra no ranking.": "Without an account you can use the app on this phone, but you won't be on the leaderboard.",
+  "Vers\xE3o est\xE1vel (sem conta)": "Stable version (no account)",
+  Tempo: "Time",
+  Livre: "Free",
+  Saltos: "Jumps",
+  Calorias: "Calories",
+  "1.000": "1,000",
+  Brasil: "Brazil",
+  Portugal: "Portugal",
+  Argentina: "Argentina",
+  Uruguai: "Uruguay",
+  Paraguai: "Paraguay",
+  Chile: "Chile",
+  Espanha: "Spain",
+  Alemanha: "Germany",
+  Angola: "Angola",
+  Diamante: "Diamond",
+  Entrar: "Sign in",
+  Adicionar: "Add",
+  Atualizar: "Update",
+  Compartilhar: "Share",
+  "Compartilhar o app": "Share the app",
+  "Mande o link para seus amigos pularem com voc\xEA": "Send the link so your friends can jump with you",
+  "Pule comigo no Ronald Jump! O app conta seus saltos pela c\xE2mera do celular.": "Jump with me on Ronald Jump! The app counts your jumps with your phone camera.",
+  "Link copiado. Agora \xE9 s\xF3 colar na conversa.": "Link copied. Now just paste it in a chat.",
+  "Copie o link: {0}": "Copy the link: {0}",
+  Definir: "Set",
+  Entendi: "Got it",
+  Fechar: "Close",
+  Normal: "Normal",
+  Perfil: "Profile",
+  Pessoas: "People",
+  Privacidade: "Privacy",
+  Pular: "Skip",
+  Semana: "Week",
+  Sempre: "All time",
+  Senha: "Password",
+  Treinar: "Train",
+  saltos: "jumps",
+  "saltos/min": "jumps/min",
+  tempo: "time",
+  vermelho: "red",
+  ou: "or",
+  "A foto deve ter no m\xE1ximo 100 KB.": "Photos can be at most 100 KB.",
+  "A recupera\xE7\xE3o de senha ainda n\xE3o est\xE1 ativada. Fale com o suporte do Ronald Jump.": "Password recovery isn't enabled yet. Contact Ronald Jump support.",
+  "Arquivo de imagem inv\xE1lido.": "Invalid image file.",
+  "Cadastros temporariamente pausados: o servidor est\xE1 sendo configurado para guardar as contas com seguran\xE7a. Tente de novo mais tarde.": "Sign-ups are temporarily paused: the server is being set up to store accounts securely. Please try again later.",
+  "Conta n\xE3o encontrada.": "Account not found.",
+  "E-mail inv\xE1lido.": "Invalid email.",
+  "E-mail ou senha incorretos.": "Incorrect email or password.",
+  "Envie uma imagem JPEG.": "Please upload a JPEG image.",
+  "Este e-mail j\xE1 est\xE1 cadastrado. Entre com sua senha.": "This email is already registered. Sign in with your password.",
+  "Este link expirou ou j\xE1 foi usado. No app, v\xE1 em Perfil e pe\xE7a um novo.": "This link has expired or was already used. In the app, go to Profile and request a new one.",
+  'Este link expirou ou j\xE1 foi usado. Pe\xE7a um novo em "Esqueci minha senha".': 'This link has expired or was already used. Request a new one under "Forgot my password".',
+  "Fa\xE7a login para continuar.": "Sign in to continue.",
+  "J\xE1 enviamos h\xE1 pouco. Confira sua caixa de entrada e o spam.": "We just sent one. Check your inbox and spam folder.",
+  "Limite di\xE1rio atingido.": "Daily limit reached.",
+  "Muitas requisi\xE7\xF5es. Aguarde um instante.": "Too many requests. Please wait a moment.",
+  "Muitas tentativas. Aguarde alguns minutos.": "Too many attempts. Please wait a few minutes.",
+  "Muitas tentativas. Tente mais tarde.": "Too many attempts. Try again later.",
+  "Muitas tentativas.": "Too many attempts.",
+  "Muitas trocas de foto. Tente mais tarde.": "Too many photo changes. Try again later.",
+  "Muitos envios. Tente mais tarde.": "Too many uploads. Try again later.",
+  "Muitos pedidos. Tente de novo em uma hora.": "Too many requests. Try again in an hour.",
+  "N\xE3o autorizado.": "Not authorized.",
+  "O envio de e-mails ainda n\xE3o est\xE1 ativado.": "Email sending isn't enabled yet.",
+  "Resultado fora do limite.": "Result out of range.",
+  "Senha atual incorreta.": "Current password is incorrect.",
+  "Senha incorreta.": "Incorrect password.",
+  "Seu acesso ainda n\xE3o est\xE1 liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.": "Your access isn't unlocked yet. Buy Ronald Jump to save workouts and join the leaderboard.",
+  "\xC9 preciso aceitar a Pol\xEDtica de Privacidade para criar a conta.": "You need to accept the Privacy Policy to create an account.",
+  "A senha precisa ter de 8 a 128 caracteres.": "Your password needs 8 to 128 characters.",
+  "A senha precisa ter letras e n\xFAmeros.": "Your password needs letters and numbers.",
+  "Evite sequ\xEAncias (1234, abcd) e caracteres repetidos.": "Avoid sequences (1234, abcd) and repeated characters.",
+  "Escolha uma senha menos \xF3bvia (n\xE3o use e-mail, sequ\xEAncias ou senhas comuns).": "Choose a less obvious password (don't use your email, sequences or common passwords).",
+  "Informe um nome (at\xE9 20 letras).": "Enter a name (up to 20 letters).",
+  "Pa\xEDs inv\xE1lido.": "Invalid country.",
+  "Peso deve estar entre 30 e 250 kg.": "Weight must be between 30 and 250 kg.",
+  ". Ele protege sua conta e permite recuperar a senha.": ". It protects your account and lets you recover your password.",
+  "E-mail": "Email",
+  Apar\u00EAncia: "Appearance",
+  "Apoie o celular em p\xE9 no ch\xE3o com a c\xE2mera frontal. Pode ficar a cerca de 1 metro, com cabe\xE7a e ombros na tela, ou mais longe, com o corpo inteiro.": "Stand the phone upright on the floor with the front camera. You can be about 1 meter away, with head and shoulders on screen, or farther away with your whole body.",
+  "Azul Ronald": "Ronald Blue",
+  "Azul do logo": "Logo blue",
+  Bora: "Let's",
+  pular: "jump",
+  Brasa: "Ember",
+  "Laranja e amarelo": "Orange and yellow",
+  "Meta de hoje": "Today's goal",
+  Noite: "Night",
+  "Preto e ciano": "Black and cyan",
+  "saltos em 7 dias": "jumps in 7 days",
+  "Tema do app": "App theme",
+  "Ol\xE1, {0}": "Hi, {0}",
+  "{0} saltos": "{0} jumps",
+  Exerc\u00EDcio: "Exercise",
+  "Pular corda": "Jump rope",
+  Agachamento: "Squat",
+  "Rosca de b\xEDceps": "Biceps curl",
+  Flex\u00E3o: "Push-up",
+  agachamento: "squat",
+  agachamentos: "squats",
+  rosca: "curl",
+  roscas: "curls",
+  flex\u00E3o: "push-up",
+  flex\u00F5es: "push-ups",
+  "Peso do halter em kg (opcional)": "Dumbbell weight in kg (optional)",
+  "Ex.: 8": "E.g. 8",
+  Repeti\u00E7\u00F5es: "Reps",
+  "30 s": "30 s",
+  "Hoje: ": "Today: ",
+  "por minuto": "per minute",
+  "Outra meta de repeti\xE7\xF5es (ex.: 25)": "Another rep goal (e.g. 25)",
+  "Digite uma meta entre 1 e 1.000 repeti\xE7\xF5es.": "Enter a goal between 1 and 1,000 reps.",
+  "Meta definida: {0} {1}.": "Goal set: {0} {1}.",
+  "Treino salvo neste celular.": "Workout saved on this phone.",
+  "Fiz {0} {1} em {2} no Ronald Jump e queimei {3} kcal. Venha treinar tamb\xE9m!": "I did {0} {1} in {2} on Ronald Jump and burned {3} kcal. Come train too!",
+  "Treine tamb\xE9m: ": "Train too: ",
+  "Afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s": "Step back until your whole body shows, head to feet",
+  "Mostre os bra\xE7os: ombros, cotovelos e m\xE3os na tela": "Show your arms: shoulders, elbows and hands on screen",
+  "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, longe o bastante para aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.": "Stand the phone upright with the front camera and face it, far enough back that your whole body shows, head to feet.",
+  "Apoie o celular em p\xE9, na altura do ch\xE3o ou de uma cadeira, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor or on a chair, with the front camera facing you.",
+  "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.": "Face the phone, about 2 meters away, with your whole body on screen, head to feet.",
+  "Fique em p\xE9 e parado at\xE9 aparecer START. Depois des\xE7a e suba: conta quando voc\xEA volta a ficar em p\xE9.": "Stand still until START appears. Then go down and up: it counts when you are standing again.",
+  "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, com a cabe\xE7a, os bra\xE7os e as m\xE3os na tela.": "Stand the phone upright with the front camera and face it, with your head, arms and hands on screen.",
+  "Apoie o celular em p\xE9 numa mesa ou cadeira, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on a table or chair, with the front camera facing you.",
+  "Fique de frente para o celular, com a cabe\xE7a, os cotovelos e as m\xE3os na tela, mesmo com os bra\xE7os esticados para baixo.": "Face the phone with your head, elbows and hands on screen, even with your arms straight down.",
+  "Pode subir os dois bra\xE7os juntos ou um de cada vez. Conta quando o bra\xE7o volta a esticar.": "Curl both arms together or one at a time. It counts when the arm is straight again.",
+  "Apoie o celular no ch\xE3o, de frente para voc\xEA, a cerca de 1 metro. Precisa aparecer a cabe\xE7a e os ombros.": "Stand the phone on the floor facing you, about 1 meter away. Your head and shoulders must show.",
+  "Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone on the floor against a wall, with the front camera facing you.",
+  "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.": "Get into push-up position about 1 meter away, with your head and shoulders on screen even at the bottom.",
+  "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os.": "Start with your arms straight. It counts when you go down and straighten your arms again.",
+  "Gravar v\xEDdeo do treino": "Record workout video",
+  "O v\xEDdeo sai com voc\xEA, o contador e os sons do app. A m\xFAsica do fone n\xE3o entra: para ter a m\xFAsica, use a Grava\xE7\xE3o de Tela do celular.": "The video shows you, the counter and the app sounds. Music from your headphones isn't included: to get the music, use your phone's Screen Recording.",
+  "Salvar ou compartilhar v\xEDdeo": "Save or share video",
+  "Preparando o v\xEDdeo\u2026": "Getting your video ready\u2026",
+  "O v\xEDdeo chegou a 10 minutos e parou de gravar. O treino continua.": "The video reached 10 minutes and stopped recording. Your workout continues.",
+  "N\xE3o consegui gravar o v\xEDdeo neste aparelho. O treino continua normal.": "Couldn't record video on this device. Your workout continues as normal.",
+  "O v\xEDdeo n\xE3o ficou pronto neste aparelho. No pr\xF3ximo treino, use a Grava\xE7\xE3o de Tela do celular.": "The video couldn't be created on this device. Next workout, use your phone's Screen Recording.",
+  "{0} MB \xB7 s\xF3 neste celular. Salve antes de sair desta tela.": "{0} MB \xB7 only on this phone. Save it before leaving this screen.",
+  "O v\xEDdeo ainda n\xE3o foi salvo. Sair mesmo assim?": "The video hasn't been saved yet. Leave anyway?",
+  "V\xEDdeo salvo nos downloads.": "Video saved to downloads.",
+  Girafa: "Giraffe",
+  "Trampolim ol\xEDmpico": "Olympic diving platform",
+  "Esfinge de Giz\xE9": "Great Sphinx of Giza",
+  "Cristo Redentor": "Christ the Redeemer",
+  "Arco do Triunfo": "Arc de Triomphe",
+  "Big Ben": "Big Ben",
+  "{0} de {1}": "{0} of {1}",
+  "Junte moedas, bata metas e compare-se com o mundo. O v\xEDdeo nunca sai do seu celular: s\xF3 voc\xEA decide se quer gravar e compartilhar.": "Collect coins, hit goals and compare yourself with the world. Your video never leaves your phone: only you decide whether to record and share it.",
+  moeda: "coin",
+  moedas: "coins",
+  "Suas moedas": "Your coins",
+  "Moedas especiais": "Special coins",
+  "Saldo: {0}": "Balance: {0}",
+  "1 moeda a cada 10 saltos, mais o b\xF4nus das moedas especiais.": "1 coin for every 10 jumps, plus the special coin bonuses.",
+  "Moedas: ganhe 1 a cada 10 saltos e b\xF4nus de 50 a 1.000. O saldo aparece no in\xEDcio e no Perfil": "Coins: earn 1 for every 10 jumps, plus bonuses from 50 to 1,000. Your balance is on Home and in your Profile",
+  "Fundo do treino": "Workout background",
+  "Minha casa": "My place",
+  Paris: "Paris",
+  "Paris \xE0 noite": "Paris at night",
+  Londres: "London",
+  "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
+  "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
+  "Fundo do treino mais natural: contorno melhor em volta de voc\xEA, luz da cidade e sombra no ch\xE3o": "More natural workout background: cleaner outline around you, city light and a shadow on the ground",
+  "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London",
+  "Tudo junto": "All together",
+  "Pulo, agachamento e flex\xE3o": "Jumps, squats and push-ups",
+  repeti\u00E7\u00E3o: "rep",
+  repeti\u00E7\u00F5es: "reps",
+  Pulo: "Jump",
+  salto: "jump",
+  "Pulo, agachamento e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.": "Jumps, squats and push-ups in one workout. Stand the phone upright on the floor and face it, about 2 meters away, with your whole body on screen.",
+  "Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor against a wall, with the front camera facing you.",
+  "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot."
+};
+
+// src/i18n.js
+var CHAVE = "rj.lang";
+function escolher() {
+  try {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q === "en" || q === "pt") localStorage.setItem(CHAVE, q);
+  } catch {
+  }
+  let salvo = "";
+  try {
+    salvo = localStorage.getItem(CHAVE) || "";
+  } catch {
+  }
+  if (salvo === "en" || salvo === "pt") return salvo;
+  const l = navigator.languages && navigator.languages[0] || navigator.language || "pt";
+  return /^pt\b/i.test(l) ? "pt" : "en";
+}
+var LANG = escolher();
+var LOCALE = LANG === "en" ? "en-US" : "pt-BR";
+var DIC = LANG === "en" ? en_default : null;
+var t = (s) => DIC && typeof s === "string" && DIC[s] || s;
+function tt(partes, ...vals) {
+  let chave = "";
+  partes.forEach((p, i) => {
+    chave += p + (i < vals.length ? `{${i}}` : "");
+  });
+  const alvo = DIC && DIC[chave] || chave;
+  return alvo.replace(/\{(\d+)\}/g, (m, i) => +i < vals.length ? String(vals[+i]) : m);
+}
+function mudarIdioma(l) {
+  try {
+    localStorage.setItem(CHAVE, l);
+  } catch {
+  }
+  const u = new URL(location.href);
+  u.searchParams.delete("lang");
+  location.replace(u.href);
+}
+function traduzirPagina(raiz = document) {
+  try {
+    document.documentElement.lang = LANG === "en" ? "en" : "pt-BR";
+  } catch {
+  }
+  if (!DIC) return;
+  if (raiz === document && document.title) document.title = t(document.title);
+  const andar = document.createTreeWalker(raiz.body || raiz, NodeFilter.SHOW_TEXT);
+  const nos = [];
+  while (andar.nextNode()) nos.push(andar.currentNode);
+  for (const n of nos) {
+    const p = n.parentNode && n.parentNode.nodeName;
+    if (p === "SCRIPT" || p === "STYLE") continue;
+    const txt = n.nodeValue, limpo = txt.trim();
+    if (!limpo || !DIC[limpo]) continue;
+    n.nodeValue = txt.replace(limpo, DIC[limpo]);
+  }
+  for (const el of (raiz.body || raiz).querySelectorAll("[placeholder],[aria-label],[alt],[title]")) {
+    for (const a of ["placeholder", "aria-label", "alt", "title"]) {
+      const v = el.getAttribute(a);
+      if (v && DIC[v.trim()]) el.setAttribute(a, DIC[v.trim()]);
+    }
+  }
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc && DIC[desc.content]) desc.content = DIC[desc.content];
+}
 
 // src/jump-counter.js
 var JumpCounter = class {
@@ -39,21 +591,21 @@ var JumpCounter = class {
     this.sc0 = null;
     this.altoDesde = 0;
   }
-  decolar(t, h) {
+  decolar(t2, h) {
     this.state = "air";
     this.peak = h;
     this.low = h;
-    if (this.lastTake > 0) this.period = Math.min(1500, Math.max(250, t - this.lastTake));
-    this.lastTake = t;
+    if (this.lastTake > 0) this.period = Math.min(1500, Math.max(250, t2 - this.lastTake));
+    this.lastTake = t2;
   }
-  update(y, scale, t) {
+  update(y, scale, t2) {
     let jumped = false;
     if (!(scale > 0)) return { jumped, count: this.count, state: this.state, h: this.h };
     if (this.ema === null) {
       this.ema = y;
       this.base = y;
     }
-    if (this.pt !== null && t - this.pt > 800) {
+    if (this.pt !== null && t2 - this.pt > 800) {
       this.state = "ground";
       this.armed = true;
       this.v = 0;
@@ -70,31 +622,31 @@ var JumpCounter = class {
     else if (Math.abs(this.sc / this.sc0 - 1) > 0.25) {
       this.rebase();
       this.sc = scale;
-      return this.update(y, scale, t);
+      return this.update(y, scale, t2);
     }
     if (Math.abs(y - this.ema) > 0.7 * scale && this.glitch < 3) {
       this.glitch++;
       return { jumped, count: this.count, state: this.state, h: this.h };
     }
     this.glitch = 0;
-    if (this.state === "air" && t - this.lastTake > 1e3) {
+    if (this.state === "air" && t2 - this.lastTake > 1e3) {
       this.rebase();
-      return this.update(y, scale, t);
+      return this.update(y, scale, t2);
     }
     if (this.state === "ground" && (this.base - this.ema) / scale > this.up && Math.abs(this.v) < 0.2) {
-      if (!this.altoDesde) this.altoDesde = t;
-      else if (t - this.altoDesde > 600) {
+      if (!this.altoDesde) this.altoDesde = t2;
+      else if (t2 - this.altoDesde > 600) {
         this.rebase();
-        return this.update(y, scale, t);
+        return this.update(y, scale, t2);
       }
     } else this.altoDesde = 0;
     const prev = this.ema;
     this.ema += 0.6 * (y - this.ema);
-    if (this.pt !== null && t > this.pt) {
-      const vel = (prev - this.ema) / scale / ((t - this.pt) / 1e3);
+    if (this.pt !== null && t2 > this.pt) {
+      const vel = (prev - this.ema) / scale / ((t2 - this.pt) / 1e3);
       this.v = 0.5 * this.v + 0.5 * vel;
     }
-    this.pt = t;
+    this.pt = t2;
     const h = (this.base - this.ema) / scale;
     if (this.state === "ground") {
       if (!this.armed) {
@@ -102,8 +654,8 @@ var JumpCounter = class {
         if (h < this.up * 0.8 || h - this.lg > this.up * 0.6) this.armed = true;
       }
       if (this.armed) this.base += (this.ema > this.base ? 0.3 : 3e-3) * (this.ema - this.base);
-      if (this.armed && h > this.up && this.v > 0.2 && t - this.lastTake > this.minGap) {
-        this.decolar(t, h);
+      if (this.armed && h > this.up && this.v > 0.2 && t2 - this.lastTake > this.minGap) {
+        this.decolar(t2, h);
       }
     } else {
       if (h >= this.peak) {
@@ -111,17 +663,17 @@ var JumpCounter = class {
         this.low = h;
       } else this.low = Math.min(this.low, h);
       const pousou = h < Math.max(this.down, this.peak * 0.45);
-      const subiuDeNovo = this.low < this.peak * 0.6 && h - this.low > this.peak * 0.5 && this.v > 0.2 && t - this.lastTake > this.minGap;
+      const subiuDeNovo = this.low < this.peak * 0.6 && h - this.low > this.peak * 0.5 && this.v > 0.2 && t2 - this.lastTake > this.minGap;
       if (pousou || subiuDeNovo) {
         this.state = "ground";
-        this.lastLand = t;
+        this.lastLand = t2;
         this.armed = false;
         this.lg = h;
         if (this.peak >= this.up) {
           this.count++;
           jumped = true;
         }
-        if (subiuDeNovo && h > this.up) this.decolar(t, h);
+        if (subiuDeNovo && h > this.up) this.decolar(t2, h);
       }
     }
     this.h = h;
@@ -144,15 +696,27 @@ var COMIDAS = [
   { e: "\u{1F355}", s: "fatia de pizza", p: "fatias de pizza", k: 270, v: "comer" },
   { e: "\u{1F354}", s: "hamb\xFArguer", p: "hamb\xFArgueres", k: 500, v: "comer" }
 ];
+var COMIDAS_EN = [
+  // kcal aproximadas por unidade (versão em inglês)
+  { e: "\u{1F347}", s: "grape", p: "grapes", k: 3, v: "eat" },
+  { e: "\u{1F353}", s: "strawberry", p: "strawberries", k: 5, v: "eat" },
+  { e: "\u{1F36A}", s: "cookie", p: "cookies", k: 50, v: "eat" },
+  { e: "\u{1F35E}", s: "slice of bread", p: "slices of bread", k: 65, v: "eat" },
+  { e: "\u{1F34C}", s: "banana", p: "bananas", k: 90, v: "eat" },
+  { e: "\u{1F369}", s: "donut", p: "donuts", k: 250, v: "eat" },
+  { e: "\u{1F964}", s: "can of soda", p: "cans of soda", k: 140, v: "drink" },
+  { e: "\u{1F355}", s: "slice of pizza", p: "slices of pizza", k: 285, v: "eat" },
+  { e: "\u{1F354}", s: "cheeseburger", p: "cheeseburgers", k: 300, v: "eat" }
+].sort((a, b) => a.k - b.k);
 function comida(k) {
   if (!(k >= 1.5)) return null;
-  let f = COMIDAS[0];
-  for (const c of COMIDAS) if (k >= c.k) f = c;
+  const lista = LANG === "en" ? COMIDAS_EN : COMIDAS;
+  let f = lista[0];
+  for (const c of lista) if (k >= c.k) f = c;
   const n = Math.max(1, Math.round(k / f.k)), nome = n === 1 ? f.s : f.p;
-  return { emoji: f.e, n, nome, verbo: f.v, texto: `D\xE1 para ${f.v} ${n} ${nome}!` };
+  const texto2 = LANG === "en" ? `That's ${n} ${nome}!` : `D\xE1 para ${f.v} ${n} ${nome}!`;
+  return { emoji: f.e, n, nome, verbo: f.v, texto: texto2 };
 }
-var PREMIOS = { 50: ["\u{1F949}", "Medalha de Bronze"], 100: ["\u{1F948}", "Medalha de Prata"], 200: ["\u{1F947}", "Medalha de Ouro"], 300: ["\u{1F3C6}", "Trof\xE9u"], 500: ["\u{1F48E}", "Diamante"], 1e3: ["\u{1F451}", "Coroa de Lenda"] };
-var premio = (n) => PREMIOS[n] ? { emoji: PREMIOS[n][0], nome: PREMIOS[n][1] } : { emoji: "\u2B50", nome: "+1 estrela" };
 function ritmoDe(temposMs) {
   const iv = [];
   for (let i = 1; i < temposMs.length; i++) {
@@ -168,6 +732,383 @@ function ritmoDe(temposMs) {
 var nivelCorda = (fase) => -Math.cos(2 * Math.PI * fase - 0.55 * Math.PI);
 var visivelCorda = (nivel2) => Math.min(1, Math.max(0, (Math.abs(nivel2) - 0.35) / 0.3));
 
+// src/alturas.js
+var TAU = Math.PI * 2;
+var rng = (s) => () => {
+  s = s + 1831565813 | 0;
+  let t2 = Math.imul(s ^ s >>> 15, 1 | s);
+  t2 = t2 + Math.imul(t2 ^ t2 >>> 7, 61 | t2) ^ t2;
+  return ((t2 ^ t2 >>> 14) >>> 0) / 4294967296;
+};
+var poly = (c, col, p) => {
+  c.fillStyle = col;
+  c.beginPath();
+  for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+  c.closePath();
+  c.fill();
+};
+var rect = (c, col, x, y, w, h) => {
+  c.fillStyle = col;
+  c.fillRect(x, y, w, h);
+};
+var disc = (c, col, x, y, r) => {
+  c.fillStyle = col;
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU);
+  c.fill();
+};
+function pulador(c, x, y, h, col, rope, ph) {
+  const s = h / 100;
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  c.lineCap = c.lineJoin = "round";
+  const e = (a, b) => {
+    c.strokeStyle = rope;
+    c.lineWidth = Math.max(3.4, 1.5 / s);
+    c.beginPath();
+    c.ellipse(0, -46, 64, 17, -0.28, a, b);
+    c.stroke();
+  };
+  e(Math.PI, TAU);
+  c.strokeStyle = c.fillStyle = col;
+  c.lineWidth = 13;
+  c.beginPath();
+  c.moveTo(-5, -46);
+  c.lineTo(-9, -24);
+  c.lineTo(-17, -5);
+  c.moveTo(5, -46);
+  c.lineTo(12, -26);
+  c.lineTo(5, -7);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(-15, -78);
+  c.quadraticCurveTo(0, -84, 15, -78);
+  c.lineTo(9, -44);
+  c.lineTo(-9, -44);
+  c.closePath();
+  c.fill();
+  c.lineWidth = 8;
+  c.beginPath();
+  c.moveTo(-13, -75);
+  c.lineTo(-25, -58);
+  c.lineTo(-33, -47);
+  c.moveTo(13, -75);
+  c.lineTo(25, -60);
+  c.lineTo(33, -52);
+  c.stroke();
+  c.beginPath();
+  c.ellipse(0, -94, 8.5, 10, 0, 0, TAU);
+  c.fill();
+  e(0, Math.PI);
+  c.restore();
+}
+var ALTURAS = [
+  { n: 50, nome: "Girafa", f(c) {
+    const k = "#7a2f1b", p = "#f3b45f";
+    poly(c, k, [112, 274, 196, 292, 204, 318, 200, 400, 190, 400, 186, 330, 176, 332, 172, 400, 162, 400, 160, 334, 130, 330, 128, 400, 118, 400, 116, 334, 108, 336, 102, 400, 92, 400, 96, 322]);
+    poly(c, k, [96, 318, 112, 274, 140, 280, 108, 152, 90, 150]);
+    poly(c, k, [112, 158, 100, 130, 86, 126, 56, 148, 54, 158, 66, 162, 88, 160, 96, 166]);
+    c.strokeStyle = k;
+    c.lineWidth = 4;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(92, 130);
+    c.lineTo(89, 118);
+    c.moveTo(100, 132);
+    c.lineTo(100, 118);
+    c.stroke();
+    disc(c, k, 89, 117, 3.4);
+    disc(c, k, 100, 117, 3.4);
+    poly(c, k, [104, 136, 122, 130, 112, 144]);
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(200, 300);
+    c.quadraticCurveTo(212, 320, 207, 344);
+    c.stroke();
+    disc(c, k, 207, 348, 5);
+    disc(c, p, 84, 140, 2.4);
+    for (const q of [[97, 172, 107, 170, 109, 184, 99, 186], [100, 194, 112, 191, 114, 206, 102, 209], [102, 218, 117, 214, 120, 231, 104, 234], [104, 244, 122, 239, 126, 258, 106, 262], [106, 272, 128, 267, 134, 283, 110, 290], [104, 300, 122, 294, 126, 314, 106, 318], [132, 292, 150, 290, 152, 308, 134, 312], [158, 292, 176, 294, 174, 312, 160, 310], [182, 298, 194, 300, 195, 314, 183, 316], [136, 318, 154, 314, 156, 326, 138, 326]]) poly(c, p, q);
+  } },
+  { n: 100, nome: "Trampolim ol\xEDmpico", f(c) {
+    rect(c, "#f7f3e8", 196, 134, 30, 266);
+    rect(c, "#b9d5d6", 214, 134, 12, 266);
+    for (const [y, x] of [[132, 66], [222, 112], [310, 104]]) {
+      rect(c, "#f7f3e8", x, y, 150, 11);
+      rect(c, "#8fbcc2", x, y + 11, 150, 5);
+    }
+    c.strokeStyle = "#f7f3e8";
+    c.lineWidth = 3;
+    c.beginPath();
+    for (const y of [132, 222, 310]) {
+      c.moveTo(168, y - 26);
+      c.lineTo(224, y - 26);
+      c.moveTo(170, y);
+      c.lineTo(170, y - 26);
+      c.moveTo(196, y);
+      c.lineTo(196, y - 26);
+      c.moveTo(223, y);
+      c.lineTo(223, y - 26);
+    }
+    for (let i = 0; i < 30; i++) {
+      c.moveTo(238, 398 - i * 9);
+      c.lineTo(256, 398 - i * 9);
+    }
+    c.moveTo(238, 400);
+    c.lineTo(238, 132);
+    c.moveTo(256, 400);
+    c.lineTo(256, 132);
+    c.stroke();
+    c.strokeStyle = "#5fc6d8";
+    c.lineWidth = 3;
+    for (let i = 0; i < 7; i++) {
+      c.beginPath();
+      for (let x = -600; x <= 900; x += 6) c.lineTo(x, 412 + i * 17 + Math.sin(x / 17 + i * 1.9) * 3);
+      c.globalAlpha = 0.75 - i * 0.1;
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  } },
+  { n: 200, nome: "Esfinge de Giz\xE9", f(c) {
+    poly(c, "#c2431f", [120, 400, 238, 232, 340, 400]);
+    poly(c, "#a93617", [238, 232, 340, 400, 262, 400]);
+    const L2 = "#f3bd72", S = "#a94f24", M = "#d18643";
+    poly(c, M, [120, 300, 160, 286, 250, 300, 280, 330, 290, 400, 110, 400]);
+    poly(c, S, [190, 400, 206, 344, 240, 322, 272, 340, 290, 400]);
+    poly(c, L2, [16, 382, 110, 372, 150, 372, 150, 400, 16, 400]);
+    poly(c, S, [16, 392, 150, 390, 150, 400, 16, 400]);
+    poly(c, L2, [66, 300, 136, 300, 146, 378, 60, 378]);
+    poly(c, M, [108, 300, 136, 300, 146, 378, 112, 378]);
+    poly(c, M, [66, 136, 134, 136, 166, 252, 156, 306, 130, 304, 70, 304, 44, 306, 34, 252]);
+    c.strokeStyle = S;
+    c.lineWidth = 4;
+    for (let i = 0; i < 9; i++) {
+      const y = 190 + i * 13, q = (y - 136) / 116;
+      c.beginPath();
+      c.moveTo(66 - 32 * Math.min(q, 1) + 3, y);
+      c.lineTo(66, y + 2);
+      c.moveTo(134 + 32 * Math.min(q, 1) - 3, y);
+      c.lineTo(134, y + 2);
+      c.stroke();
+    }
+    poly(c, L2, [66, 164, 134, 164, 132, 236, 116, 264, 84, 264, 68, 236]);
+    poly(c, "#dd9d55", [100, 164, 134, 164, 132, 236, 116, 264, 100, 264]);
+    poly(c, L2, [66, 136, 134, 136, 138, 166, 62, 166]);
+    poly(c, S, [62, 160, 138, 160, 138, 167, 62, 167]);
+    for (const x of [84, 116]) {
+      c.fillStyle = "#5d2312";
+      c.beginPath();
+      c.ellipse(x, 194, 9, 4.5, 0, 0, TAU);
+      c.fill();
+      rect(c, S, x - 11, 181, 22, 4);
+    }
+    poly(c, S, [97, 196, 103, 196, 107, 220, 93, 220]);
+    rect(c, "#7d3216", 86, 238, 28, 5);
+  } },
+  { n: 300, nome: "Cristo Redentor", f(c) {
+    poly(c, "#1a6480", [-1500, 340, 0, 340, 50, 300, 96, 334, 140, 310, 214, 344, 262, 296, 300, 322, 1800, 322, 1800, 400, -1500, 400]);
+    const L2 = "#fbf5e6", S = "#cdbf9f";
+    poly(c, "#0d3d54", [60, 400, 112, 368, 188, 368, 244, 400]);
+    poly(c, L2, [128, 212, 172, 212, 178, 300, 184, 372, 116, 372, 122, 300]);
+    poly(c, S, [152, 212, 172, 212, 178, 300, 184, 372, 154, 372]);
+    poly(c, L2, [26, 186, 40, 180, 128, 172, 172, 172, 260, 180, 274, 186, 260, 194, 218, 198, 214, 214, 172, 220, 128, 220, 86, 214, 82, 198, 40, 194]);
+    poly(c, S, [40, 194, 82, 198, 86, 214, 128, 220, 172, 220, 214, 214, 218, 198, 260, 194, 214, 192, 172, 204, 128, 204, 86, 192]);
+    poly(c, L2, [138, 176, 162, 176, 160, 150, 140, 150]);
+    c.fillStyle = L2;
+    c.beginPath();
+    c.ellipse(150, 142, 14, 19, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = S;
+    c.beginPath();
+    c.ellipse(150, 142, 14, 19, 0, -1.57, 1.57);
+    c.fill();
+    c.strokeStyle = "#a99a78";
+    c.lineWidth = 2;
+    for (const [a, b] of [[136, 128], [145, 142], [158, 160], [166, 172]]) {
+      c.beginPath();
+      c.moveTo(a, 226);
+      c.lineTo(b, 370);
+      c.stroke();
+    }
+  } },
+  { n: 500, nome: "Arco do Triunfo", f(c) {
+    const L2 = "#fbe8cc", M = "#e6c39f", S = "#8a3f60";
+    poly(c, "#c96c7c", [-1500, 400, -1500, 350, 30, 350, 30, 336, 58, 336, 58, 358, 250, 358, 250, 340, 276, 340, 276, 352, 1800, 352, 1800, 400]);
+    rect(c, L2, 52, 134, 196, 266);
+    rect(c, M, 200, 134, 48, 266);
+    rect(c, "#fff5e2", 46, 134, 208, 9);
+    rect(c, "#fff5e2", 46, 186, 208, 9);
+    rect(c, S, 52, 195, 196, 4);
+    for (let x = 62; x < 240; x += 18) rect(c, S, x, 152, 9, 24);
+    c.fillStyle = S;
+    c.beginPath();
+    c.moveTo(114, 400);
+    c.lineTo(114, 272);
+    c.arc(150, 272, 36, Math.PI, 0);
+    c.lineTo(186, 400);
+    c.fill();
+    c.fillStyle = "#e58b8f";
+    c.beginPath();
+    c.moveTo(126, 400);
+    c.lineTo(126, 280);
+    c.arc(150, 276, 24, Math.PI, 0);
+    c.lineTo(174, 400);
+    c.fill();
+    rect(c, "#fff5e2", 52, 268, 62, 7);
+    rect(c, "#fff5e2", 186, 268, 62, 7);
+    for (const x of [66, 200]) {
+      rect(c, S, x, 212, 34, 42);
+      rect(c, L2, x + 4, 216, 26, 34);
+      rect(c, M, x, 296, 34, 74);
+      poly(c, S, [x + 6, 370, x + 17, 304, x + 28, 370]);
+    }
+  } },
+  { n: 1e3, nome: "Big Ben", f(c) {
+    const r = rng(8);
+    for (let i = 0; i < 150; i++) disc(c, "#ffffff" + (i % 3 ? "66" : "cc"), r() * 600 - 150, r() * 460 - 160, 0.6 + r() * 1.1);
+    const L2 = "#dfa450", M = "#a9692b", S = "#5b3318";
+    poly(c, "#101c40", [-1500, 400, -1500, 344, 22, 344, 22, 330, 30, 316, 38, 330, 38, 344, 190, 344, 190, 326, 198, 308, 206, 326, 206, 344, 262, 344, 262, 322, 272, 300, 282, 322, 282, 344, 1800, 344, 1800, 400]);
+    poly(c, M, [128, 122, 150, 186, 106, 186]);
+    poly(c, S, [128, 122, 150, 186, 128, 186]);
+    rect(c, L2, 102, 186, 52, 16);
+    for (let x = 106; x < 150; x += 9) rect(c, S, x, 189, 5, 13);
+    poly(c, M, [96, 202, 160, 202, 164, 214, 92, 214]);
+    rect(c, L2, 94, 214, 68, 62);
+    rect(c, M, 150, 214, 12, 62);
+    disc(c, S, 127, 245, 27);
+    disc(c, "#fff6d8", 127, 245, 23);
+    c.strokeStyle = "#2a1a10";
+    c.lineWidth = 3;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(127, 245);
+    c.lineTo(127, 227);
+    c.moveTo(127, 245);
+    c.lineTo(139, 251);
+    c.stroke();
+    for (let i = 0; i < 12; i++) disc(c, "#2a1a10", 127 + Math.sin(i * TAU / 12) * 19, 245 - Math.cos(i * TAU / 12) * 19, 1.3);
+    rect(c, M, 90, 276, 76, 7);
+    rect(c, L2, 98, 283, 60, 117);
+    rect(c, M, 146, 283, 12, 117);
+    for (let x = 104; x < 144; x += 11) for (let y = 290; y < 396; y += 27) rect(c, S, x, y, 5, 20);
+  } }
+];
+var altura = (n) => ALTURAS.find((a) => a.n === n) || null;
+var melhorAltura = (saltos) => ALTURAS.filter((a) => a.n <= saltos).pop() || null;
+
+// src/moedas.js
+var BONUS = { 50: 5, 100: 10, 200: 20, 300: 30, 500: 50, 1e3: 100 };
+var moedasDe = (saltos) => Math.floor((saltos || 0) / 10) + ALTURAS.reduce((s, a) => s + (a.n <= saltos ? BONUS[a.n] : 0), 0);
+var CLARO = "#ffe08a";
+var OURO = "#f6bd3c";
+var MEIO = "#dd9a24";
+var ESCURO = "#8f570d";
+var TAU2 = Math.PI * 2;
+var LADO = 512;
+var faces = /* @__PURE__ */ new Map();
+var circulo = (c, x, y, r, cor) => {
+  c.fillStyle = cor;
+  c.beginPath();
+  c.arc(x, y, r, 0, TAU2);
+  c.fill();
+};
+function cunhar(desenhar2) {
+  const k = document.createElement("canvas");
+  k.width = k.height = LADO;
+  const c = k.getContext("2d", { willReadFrequently: true });
+  desenhar2(c);
+  const im = c.getImageData(0, 0, LADO, LADO), d = im.data, A = [122, 70, 6], B = [255, 240, 190];
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255;
+    for (let j = 0; j < 3; j++) d[i + j] = A[j] + (B[j] - A[j]) * l;
+  }
+  c.putImageData(im, 0, 0);
+  return k;
+}
+function face(a) {
+  const id = a ? a.n : 0;
+  if (faces.has(id)) return faces.get(id);
+  const k = document.createElement("canvas"), M = LADO / 2;
+  k.width = k.height = LADO;
+  const c = k.getContext("2d");
+  circulo(c, M, M, M, CLARO);
+  circulo(c, M, M, M * 0.95, OURO);
+  c.fillStyle = MEIO;
+  for (let i = 0; i < 60; i++) {
+    c.save();
+    c.translate(M, M);
+    c.rotate(i * TAU2 / 60);
+    c.fillRect(-2.5, -M * 0.93, 5, M * 0.07);
+    c.restore();
+  }
+  circulo(c, M, M, M * 0.82, ESCURO);
+  c.save();
+  c.beginPath();
+  c.arc(M, M + 4, M * 0.805, 0, TAU2);
+  c.clip();
+  c.fillStyle = a ? MEIO : OURO;
+  c.fillRect(0, 0, LADO, LADO);
+  if (a) {
+    const e = LADO / 2 * 47e-4;
+    const arte = cunhar((x) => {
+      x.translate(M - 150 * e, M - 256 * e);
+      x.scale(e, e);
+      a.f(x);
+    });
+    circulo(c, M, M - 10, M * 0.52, OURO);
+    c.drawImage(arte, 0, 0);
+    c.fillStyle = ESCURO;
+    c.fillRect(0, M + (400 - 256) * e, LADO, LADO);
+  } else {
+    pulador(c, M + 4, M + 162, 330, MEIO, MEIO);
+    pulador(c, M, M + 156, 330, ESCURO, ESCURO);
+  }
+  c.restore();
+  faces.set(id, k);
+  return k;
+}
+function desenharMoeda(c, x, y, R, a = null, giro = 0) {
+  const cos = Math.cos(giro), w = Math.max(0.02, Math.abs(cos)), esp = R * 0.16 * Math.sin(giro) * Math.sign(cos || 1);
+  c.save();
+  c.translate(x, y);
+  for (let i = 10; i >= 1; i--) {
+    c.fillStyle = i % 2 ? MEIO : ESCURO;
+    c.beginPath();
+    c.ellipse(esp * i / 10, 0, R * w, R, 0, 0, TAU2);
+    c.fill();
+  }
+  c.scale(w, 1);
+  c.imageSmoothingQuality = "high";
+  c.drawImage(face(cos >= 0 ? a : null), -R, -R, R * 2, R * 2);
+  c.beginPath();
+  c.arc(0, 0, R, 0, TAU2);
+  c.clip();
+  c.rotate(0.5);
+  c.fillStyle = "rgba(255,255,255,.26)";
+  const f = (Math.sin(giro) * 1.6 - 0.42) * R;
+  c.fillRect(f, -R * 1.2, R * 0.2, R * 2.4);
+  c.fillRect(f + R * 0.28, -R * 1.2, R * 0.07, R * 2.4);
+  c.restore();
+}
+function pintarMoeda(cv2, a = null, gira = false) {
+  const c = cv2.getContext("2d"), M = cv2.width / 2, R = M * 0.94;
+  cancelAnimationFrame(cv2.rjRaf || 0);
+  const pinta = (ang) => {
+    c.clearRect(0, 0, cv2.width, cv2.height);
+    desenharMoeda(c, M, M, R, a, ang);
+  };
+  if (!gira) return pinta(0);
+  let t0 = 0;
+  const q = (agora) => {
+    t0 = t0 || agora;
+    const p = Math.min(1, (agora - t0) / 1600);
+    pinta((1 - p) ** 3 * TAU2 * 2);
+    if (p < 1) cv2.rjRaf = requestAnimationFrame(q);
+  };
+  cv2.rjRaf = requestAnimationFrame(q);
+}
+
 // src/cartao.js
 var carregar = (url) => new Promise((ok, no) => {
   const i = new Image();
@@ -175,7 +1116,7 @@ var carregar = (url) => new Promise((ok, no) => {
   i.onerror = no;
   i.src = url;
 });
-async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", premios = "", ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
+async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, comida: comida2 = "", altura: altura2 = null, moedas = 0, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
   const W2 = 1080, H = 1920, c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -187,12 +1128,13 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   }
   const DISP = '900 %spx "Big Shoulders Display","Arial Narrow",Impact,sans-serif', SANS = '700 %spx "DM Sans",system-ui,sans-serif';
   const f = (m, n) => m.replace("%s", n);
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#0a0a0a");
-  g.addColorStop(1, "#241006");
-  x.fillStyle = g;
+  const g2 = x.createLinearGradient(0, 0, 0, H);
+  g2.addColorStop(0, "#0a0a0a");
+  g2.addColorStop(1, "#241006");
+  x.fillStyle = g2;
   x.fillRect(0, 0, W2, H);
-  ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
+  if (altura2) desenharMoeda(x, W2 / 2, 390, 300, altura2, 0);
+  else ["#d4511a", "#e8c231", "#2bb3c0"].forEach((cor, i) => {
     x.strokeStyle = cor + "66";
     x.lineWidth = 10;
     x.beginPath();
@@ -203,9 +1145,10 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
     const img = await carregar(logoUrl);
     x.save();
     x.beginPath();
-    x.arc(W2 / 2, 520, 165, 0, Math.PI * 2);
+    const [lx, ly, lr] = altura2 ? [800, 610, 84] : [W2 / 2, 520, 165];
+    x.arc(lx, ly, lr, 0, Math.PI * 2);
     x.clip();
-    x.drawImage(img, W2 / 2 - 165, 355, 330, 330);
+    x.drawImage(img, lx - lr, ly - lr, lr * 2, lr * 2);
     x.restore();
   } catch {
   }
@@ -218,7 +1161,7 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   x.fillText(String(jumps), W2 / 2, 1130);
   x.fillStyle = "#f5f0e8";
   x.font = f(DISP, 84);
-  x.fillText("SALTOS", W2 / 2, 1220);
+  x.fillText((unidade2 || t("saltos")).toUpperCase(), W2 / 2, 1220);
   const mm = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
   x.font = f(DISP, 120);
   x.fillStyle = "#e8c231";
@@ -227,13 +1170,14 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   x.font = f(SANS, 40);
   x.fillStyle = "#a49f95";
   x.fillText("TEMPO", W2 * 0.3, 1456);
-  x.fillText("KCAL QUEIMADAS", W2 * 0.7, 1456);
+  x.fillText(t("KCAL QUEIMADAS"), W2 * 0.7, 1456);
   x.fillStyle = "#f5f0e8";
   x.font = f(SANS, 54);
   if (comida2) x.fillText(comida2, W2 / 2, 1590);
-  if (premios) {
-    x.font = f(SANS, 76);
-    x.fillText(premios, W2 / 2, 1700);
+  if (moedas) {
+    x.font = f(DISP, 72);
+    x.fillStyle = "#e8c231";
+    x.fillText(`+${moedas} ${moedas === 1 ? t("moeda") : t("moedas")}`, W2 / 2, 1695);
   }
   if (ritmo) {
     x.font = f(SANS, 42);
@@ -242,7 +1186,7 @@ async function gerarCartao({ jumps, secs, kcal: kcal2, comida: comida2 = "", pre
   }
   x.fillStyle = "#e8c231";
   x.font = f(SANS, 40);
-  x.fillText(site ? "Salte tamb\xE9m: " + site : "Salte tamb\xE9m no Ronald Jump", W2 / 2, 1855);
+  x.fillText(site ? (unidade2 ? t("Treine tamb\xE9m: ") : t("Salte tamb\xE9m: ")) + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
   return new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
 }
 
@@ -601,12 +1545,12 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     title = typeof title === "string" ? { text: title } : title || {};
     title.text = title.text || null;
     title.id = title.text ? title.id || "qrcode-title" : null;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
-    let c, mc, r, mr, qrSvg2 = "", rect;
-    rect = "l" + cellSize + ",0 0," + cellSize + " -" + cellSize + ",0 0,-" + cellSize + "z ";
+    const size = _this.getModuleCount() * cellSize + margin * 2;
+    let c, mc, r, mr, qrSvg2 = "", rect2;
+    rect2 = "l" + cellSize + ",0 0," + cellSize + " -" + cellSize + ",0 0,-" + cellSize + "z ";
     qrSvg2 += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
-    qrSvg2 += !opts.scalable ? ' width="' + size2 + 'px" height="' + size2 + 'px"' : "";
-    qrSvg2 += ' viewBox="0 0 ' + size2 + " " + size2 + '" ';
+    qrSvg2 += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : "";
+    qrSvg2 += ' viewBox="0 0 ' + size + " " + size + '" ';
     qrSvg2 += ' preserveAspectRatio="xMinYMin meet"';
     qrSvg2 += title.text || alt.text ? ' role="img" aria-labelledby="' + escapeXml([title.id, alt.id].join(" ").trim()) + '"' : "";
     qrSvg2 += ">";
@@ -619,7 +1563,7 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
       for (c = 0; c < _this.getModuleCount(); c += 1) {
         if (_this.isDark(r, c)) {
           mc = c * cellSize + margin;
-          qrSvg2 += "M" + mc + "," + mr + rect;
+          qrSvg2 += "M" + mc + "," + mr + rect2;
         }
       }
     }
@@ -630,10 +1574,10 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
   _this.createDataURL = function(cellSize, margin) {
     cellSize = cellSize || 2;
     margin = typeof margin == "undefined" ? cellSize * 4 : margin;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
+    const size = _this.getModuleCount() * cellSize + margin * 2;
     const min = margin;
-    const max = size2 - margin;
-    return createDataURL(size2, size2, function(x, y) {
+    const max = size - margin;
+    return createDataURL(size, size, function(x, y) {
       if (min <= x && x < max && min <= y && y < max) {
         const c = Math.floor((x - min) / cellSize);
         const r = Math.floor((y - min) / cellSize);
@@ -646,17 +1590,17 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
   _this.createImgTag = function(cellSize, margin, alt) {
     cellSize = cellSize || 2;
     margin = typeof margin == "undefined" ? cellSize * 4 : margin;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
+    const size = _this.getModuleCount() * cellSize + margin * 2;
     let img = "";
     img += "<img";
     img += ' src="';
     img += _this.createDataURL(cellSize, margin);
     img += '"';
     img += ' width="';
-    img += size2;
+    img += size;
     img += '"';
     img += ' height="';
-    img += size2;
+    img += size;
     img += '"';
     if (alt) {
       img += ' alt="';
@@ -693,9 +1637,9 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
   const _createHalfASCII = function(margin) {
     const cellSize = 1;
     margin = typeof margin == "undefined" ? cellSize * 2 : margin;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
+    const size = _this.getModuleCount() * cellSize + margin * 2;
     const min = margin;
-    const max = size2 - margin;
+    const max = size - margin;
     let y, x, r1, r2, p;
     const blocks = {
       "\u2588\u2588": "\u2588",
@@ -710,10 +1654,10 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
       "  ": " "
     };
     let ascii = "";
-    for (y = 0; y < size2; y += 2) {
+    for (y = 0; y < size; y += 2) {
       r1 = Math.floor((y - min) / cellSize);
       r2 = Math.floor((y + 1 - min) / cellSize);
-      for (x = 0; x < size2; x += 1) {
+      for (x = 0; x < size; x += 1) {
         p = "\u2588";
         if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
           p = " ";
@@ -727,8 +1671,8 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
       }
       ascii += "\n";
     }
-    if (size2 % 2 && margin > 0) {
-      return ascii.substring(0, ascii.length - size2 - 1) + Array(size2 + 1).join("\u2580");
+    if (size % 2 && margin > 0) {
+      return ascii.substring(0, ascii.length - size - 1) + Array(size + 1).join("\u2580");
     }
     return ascii.substring(0, ascii.length - 1);
   };
@@ -739,18 +1683,18 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     }
     cellSize -= 1;
     margin = typeof margin == "undefined" ? cellSize * 2 : margin;
-    const size2 = _this.getModuleCount() * cellSize + margin * 2;
+    const size = _this.getModuleCount() * cellSize + margin * 2;
     const min = margin;
-    const max = size2 - margin;
+    const max = size - margin;
     let y, x, r, p;
     const white = Array(cellSize + 1).join("\u2588\u2588");
     const black = Array(cellSize + 1).join("  ");
     let ascii = "";
     let line = "";
-    for (y = 0; y < size2; y += 1) {
+    for (y = 0; y < size; y += 1) {
       r = Math.floor((y - min) / cellSize);
       line = "";
-      for (x = 0; x < size2; x += 1) {
+      for (x = 0; x < size; x += 1) {
         p = 1;
         if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
           p = 0;
@@ -1895,52 +2839,52 @@ function guiaPara(inf, { pronto = false } = {}) {
   if (inf.standalone) return null;
   if (inf.dentroDeApp) return {
     tipo: "guia",
-    titulo: "Abra no navegador",
+    titulo: t("Abra no navegador"),
     copiar: true,
     qr: false,
-    passos: ["Toque em <b>\u22EF</b> (ou <b>\u22EE</b>) no canto da tela.", inf.ios ? "Escolha <b>Abrir no Safari</b>." : "Escolha <b>Abrir no Chrome</b> (ou <b>Abrir no navegador</b>).", "L\xE1, toque em <b>Transformar em app</b> de novo."]
+    passos: [t("Toque em <b>\u22EF</b> (ou <b>\u22EE</b>) no canto da tela."), inf.ios ? t("Escolha <b>Abrir no Safari</b>.") : t("Escolha <b>Abrir no Chrome</b> (ou <b>Abrir no navegador</b>)."), t("L\xE1, toque em <b>Transformar em app</b> de novo.")]
   };
-  if (pronto) return { tipo: "nativo", titulo: "Instalando\u2026", passos: [], copiar: false, qr: inf.desktop };
+  if (pronto) return { tipo: "nativo", titulo: t("Instalando\u2026"), passos: [], copiar: false, qr: inf.desktop };
   if (inf.ios && inf.safari) return {
     tipo: "guia",
-    titulo: "Adicionar \xE0 tela inicial",
+    titulo: t("Adicionar \xE0 tela inicial"),
     abrirCompartilhar: true,
     seta: inf.ipad ? "cima-direita" : "baixo",
-    legenda: "Toque em Compartilhar",
+    legenda: t("Toque em Compartilhar"),
     copiar: false,
     qr: false,
-    passos: ["Toque no bot\xE3o <b>Compartilhar</b> (o quadrado com uma seta para cima).", "Role a lista e toque em <b>Adicionar \xE0 Tela de In\xEDcio</b>.", "Toque em <b>Adicionar</b>.", "Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial."]
+    passos: [t("Toque no bot\xE3o <b>Compartilhar</b> (o quadrado com uma seta para cima)."), t("Role a lista e toque em <b>Adicionar \xE0 Tela de In\xEDcio</b>."), t("Toque em <b>Adicionar</b>."), t("Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial.")]
   };
   if (inf.ios) return {
     tipo: "guia",
-    titulo: "Adicionar \xE0 tela inicial",
+    titulo: t("Adicionar \xE0 tela inicial"),
     seta: "cima-direita",
-    legenda: "Toque em Compartilhar",
+    legenda: t("Toque em Compartilhar"),
     copiar: true,
     qr: false,
-    passos: ["Toque no bot\xE3o <b>Compartilhar</b> (quadrado com uma seta) na barra de endere\xE7o, no alto da tela.", "Escolha <b>Adicionar \xE0 Tela de In\xEDcio</b> e toque em <b>Adicionar</b>.", "Se essa op\xE7\xE3o n\xE3o aparecer neste navegador, abra o link no <b>Safari</b> (use <b>Copiar link</b>) e repita.", "Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial."]
+    passos: [t("Toque no bot\xE3o <b>Compartilhar</b> (quadrado com uma seta) na barra de endere\xE7o, no alto da tela."), t("Escolha <b>Adicionar \xE0 Tela de In\xEDcio</b> e toque em <b>Adicionar</b>."), t("Se essa op\xE7\xE3o n\xE3o aparecer neste navegador, abra o link no <b>Safari</b> (use <b>Copiar link</b>) e repita."), t("Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial.")]
   };
   if (inf.android) return {
     tipo: "guia",
-    titulo: "Adicionar \xE0 tela inicial",
+    titulo: t("Adicionar \xE0 tela inicial"),
     seta: inf.samsung ? "baixo-direita" : "cima-direita",
-    legenda: inf.samsung ? "Toque no menu \u2261" : "Toque no menu \u22EE",
+    legenda: inf.samsung ? t("Toque no menu \u2261") : t("Toque no menu \u22EE"),
     copiar: false,
     qr: false,
-    passos: [inf.samsung ? "Toque no menu <b>\u2261</b>, no canto de baixo da tela." : "Toque no menu <b>\u22EE</b> (tr\xEAs pontinhos), no canto de cima da tela.", inf.samsung ? "Escolha <b>Adicionar p\xE1gina a</b> e depois <b>Tela inicial</b>." : "Escolha <b>Adicionar \xE0 tela inicial</b> (ou <b>Instalar app</b>).", "Confirme em <b>Adicionar</b>.", "Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial."]
+    passos: [inf.samsung ? t("Toque no menu <b>\u2261</b>, no canto de baixo da tela.") : t("Toque no menu <b>\u22EE</b> (tr\xEAs pontinhos), no canto de cima da tela."), inf.samsung ? t("Escolha <b>Adicionar p\xE1gina a</b> e depois <b>Tela inicial</b>.") : t("Escolha <b>Adicionar \xE0 tela inicial</b> (ou <b>Instalar app</b>)."), t("Confirme em <b>Adicionar</b>."), t("Abra o <b>Ronald Jump</b> pelo \xEDcone na tela inicial.")]
   };
-  const passos = inf.chrome || inf.edge ? ["Na barra de endere\xE7o, clique no \xEDcone de <b>instalar</b> (um monitor com uma seta).", inf.edge ? "Ou abra o menu <b>\u22EF</b>, escolha <b>Aplicativos</b> e depois <b>Instalar este site como um aplicativo</b>." : "Ou abra o menu <b>\u22EE</b> e escolha <b>Instalar Ronald Jump</b>."] : inf.safari ? ["No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock</b>."] : ["Este navegador n\xE3o instala sites como app no computador. Use o <b>Chrome</b> ou o <b>Edge</b>, ou instale pelo celular (c\xF3digo ao lado)."];
-  return { tipo: "guia", titulo: "Instalar no computador ou no celular", passos, copiar: true, qr: true };
+  const passos = inf.chrome || inf.edge ? [t("Na barra de endere\xE7o, clique no \xEDcone de <b>instalar</b> (um monitor com uma seta)."), inf.edge ? t("Ou abra o menu <b>\u22EF</b>, escolha <b>Aplicativos</b> e depois <b>Instalar este site como um aplicativo</b>.") : t("Ou abra o menu <b>\u22EE</b> e escolha <b>Instalar Ronald Jump</b>.")] : inf.safari ? [t("No menu <b>Arquivo</b>, escolha <b>Adicionar ao Dock</b>.")] : [t("Este navegador n\xE3o instala sites como app no computador. Use o <b>Chrome</b> ou o <b>Edge</b>, ou instale pelo celular (c\xF3digo ao lado).")];
+  return { tipo: "guia", titulo: t("Instalar no computador ou no celular"), passos, copiar: true, qr: true };
 }
-function qrSvg(texto) {
+function qrSvg(texto2) {
   const q = qrcode_default(0, "M");
-  q.addData(texto);
+  q.addData(texto2);
   q.make();
   const n = q.getModuleCount(), m = 4;
   let d = "";
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
-  const t = n + 2 * m;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="C\xF3digo QR para abrir o Ronald Jump no celular"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  const t2 = n + 2 * m;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t2} ${t2}" shape-rendering="crispEdges" role="img" aria-label="C\xF3digo QR para abrir o Ronald Jump no celular"><rect width="${t2}" height="${t2}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 var promptEvt = null;
 if (typeof window !== "undefined") {
@@ -1970,9 +2914,9 @@ function mostrarSeta(pos, legenda) {
   const cima = pos.startsWith("cima"), dir = pos.endsWith("direita");
   const caixa = document.createElement("div");
   caixa.style.cssText = `position:absolute;${cima ? "top:108px" : "bottom:128px"};${dir ? "right:16px" : "left:50%;transform:translateX(-50%)"};max-width:78vw;background:#e8c231;color:#0a0a0a;font:700 18px/1.25 system-ui,sans-serif;padding:12px 16px;border-radius:14px;text-align:center;box-shadow:0 8px 28px #000a`;
-  caixa.textContent = legenda || "Toque aqui";
+  caixa.textContent = legenda || t2("Toque aqui");
   const peq = document.createElement("div");
-  peq.textContent = "(toque na tela para fechar)";
+  peq.textContent = t2("(toque na tela para fechar)");
   peq.style.cssText = "font:400 13px system-ui,sans-serif;margin-top:4px;opacity:.75";
   caixa.appendChild(peq);
   o.appendChild(caixa);
@@ -1987,9 +2931,9 @@ function mostrarSeta(pos, legenda) {
   }
   const sumir = () => {
     o.remove();
-    clearTimeout(t);
+    clearTimeout(t2);
   };
-  const t = setTimeout(sumir, 9e3);
+  const t2 = setTimeout(sumir, 9e3);
   o.addEventListener("click", sumir);
 }
 async function instalarAgora(link) {
@@ -2002,11 +2946,11 @@ async function instalarAgora(link) {
     } catch {
     }
     promptEvt = null;
-    return guia.qr ? { ...guia, titulo: "Quer instalar tamb\xE9m no celular?", passos: ["Abra a c\xE2mera do celular e aponte para o c\xF3digo."], copiar: true } : { ...guia, feito: true };
+    return guia.qr ? { ...guia, titulo: t("Quer instalar tamb\xE9m no celular?"), passos: [t("Abra a c\xE2mera do celular e aponte para o c\xF3digo.")], copiar: true } : { ...guia, feito: true };
   }
   if (guia.abrirCompartilhar && navigator.share) {
     try {
-      navigator.share({ title: "Ronald Jump", text: "Adicione o Ronald Jump \xE0 tela inicial", url: link }).catch(() => {
+      navigator.share({ title: "Ronald Jump", text: t("Adicione o Ronald Jump \xE0 tela inicial"), url: link }).catch(() => {
       });
     } catch {
     }
@@ -2032,7 +2976,7 @@ function renderGuia(el, guia, link) {
     w.className = "ig-qr";
     w.innerHTML = qrSvg(link);
     const s = document.createElement("small");
-    s.textContent = "Aponte a c\xE2mera do celular para o c\xF3digo";
+    s.textContent = t("Aponte a c\xE2mera do celular para o c\xF3digo");
     w.appendChild(s);
     el.appendChild(w);
   }
@@ -2040,10 +2984,10 @@ function renderGuia(el, guia, link) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "ig-copiar";
-    b.textContent = "Abrir o menu Compartilhar";
+    b.textContent = t("Abrir o menu Compartilhar");
     b.onclick = () => {
       try {
-        navigator.share({ title: "Ronald Jump", text: "Adicione o Ronald Jump \xE0 tela inicial", url: link }).catch(() => {
+        navigator.share({ title: "Ronald Jump", text: t("Adicione o Ronald Jump \xE0 tela inicial"), url: link }).catch(() => {
         });
       } catch {
       }
@@ -2054,185 +2998,316 @@ function renderGuia(el, guia, link) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "ig-copiar";
-    b.textContent = "Copiar link";
+    b.textContent = t("Copiar link");
     b.onclick = () => {
       const ok = () => {
-        b.textContent = "Link copiado!";
+        b.textContent = t("Link copiado!");
       };
       try {
-        navigator.clipboard.writeText(link).then(ok, () => prompt("Copie o link:", link));
+        navigator.clipboard.writeText(link).then(ok, () => prompt(t("Copie o link:"), link));
       } catch {
-        prompt("Copie o link:", link);
+        prompt(t("Copie o link:"), link);
       }
     };
     el.appendChild(b);
   }
 }
 
+// src/gravador.js
+var LADO2 = 720;
+var FPS = 30;
+var BITS = 35e5;
+var LIMITE_S = 600;
+var TIPOS = ["video/mp4;codecs=avc1.42E028,mp4a.40.2", "video/mp4", "video/webm;codecs=vp8,opus", "video/webm"];
+function podeGravar() {
+  return typeof MediaRecorder !== "undefined" && !!HTMLCanvasElement.prototype.captureStream && TIPOS.some((x) => MediaRecorder.isTypeSupported(x));
+}
+var saida = (a) => a.rjSaida || a.destination;
+var par = (n) => 2 * Math.round(n / 2);
+var pad = (n) => String(Math.floor(n)).padStart(2, "0");
+var g = null;
+function iniciarGravacao({ camadas, lerEstado, actx: actx2, tema, aoLimite }) {
+  descartarGravacao();
+  if (!podeGravar()) return false;
+  const w = innerWidth, h = innerHeight, k = LADO2 / Math.min(w, h);
+  const c = document.createElement("canvas");
+  c.width = par(w * k);
+  c.height = par(h * k);
+  const x = c.getContext("2d", { alpha: false });
+  const s = { c, x, camadas, lerEstado, tema, aoLimite, partes: [], raf: 0, ultimo: 0, gravados: 0, tick: 0, ultSaltos: 0, popT: 0, logo: new Image(), rec: null, stream: null, som: null, fonte: getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif" };
+  s.logo.src = "/icons/logo.png";
+  try {
+    s.stream = c.captureStream(FPS);
+    if (actx2 && actx2.state === "running") {
+      const alto = actx2.createGain(), fita = actx2.createMediaStreamDestination();
+      alto.connect(actx2.destination);
+      alto.connect(fita);
+      actx2.rjSaida = alto;
+      s.som = { actx: actx2, alto };
+      fita.stream.getAudioTracks().forEach((a) => s.stream.addTrack(a));
+    }
+    const mimeType = TIPOS.find((m) => MediaRecorder.isTypeSupported(m));
+    s.rec = new MediaRecorder(s.stream, { mimeType, videoBitsPerSecond: BITS, audioBitsPerSecond: 128e3 });
+    s.rec.ondataavailable = (e) => {
+      if (e.data && e.data.size) s.partes.push(e.data);
+    };
+    s.rec.onerror = () => {
+      s.falhou = true;
+    };
+    desenhar(s, performance.now());
+    s.rec.start(5e3);
+  } catch (e) {
+    console.error("gravador", e);
+    soltar(s);
+    return false;
+  }
+  g = s;
+  s.tick = performance.now();
+  const laco = () => {
+    if (g !== s) return;
+    s.raf = requestAnimationFrame(laco);
+    const agora = performance.now();
+    if (agora - s.ultimo < 1e3 / FPS - 4) return;
+    s.ultimo = agora;
+    if (s.rec.state !== "recording") {
+      s.tick = agora;
+      return;
+    }
+    s.gravados += (agora - s.tick) / 1e3;
+    s.tick = agora;
+    desenhar(s, agora);
+    if (s.gravados >= LIMITE_S) {
+      try {
+        s.rec.stop();
+      } catch {
+      }
+      if (s.aoLimite) s.aoLimite();
+    }
+  };
+  laco();
+  return true;
+}
+function pausarGravacao(sim) {
+  if (!g) return;
+  try {
+    if (sim && g.rec.state === "recording") g.rec.pause();
+    else if (!sim && g.rec.state === "paused") g.rec.resume();
+  } catch {
+  }
+}
+function soltar(s) {
+  cancelAnimationFrame(s.raf);
+  if (s.som) {
+    s.som.actx.rjSaida = null;
+    setTimeout(() => {
+      try {
+        s.som.alto.disconnect();
+      } catch {
+      }
+    }, 4e3);
+  }
+  if (s.stream) s.stream.getTracks().forEach((a) => a.stop());
+}
+function descartarGravacao() {
+  const s = g;
+  g = null;
+  if (!s) return;
+  s.rec.ondataavailable = null;
+  try {
+    if (s.rec.state !== "inactive") s.rec.stop();
+  } catch {
+  }
+  soltar(s);
+}
+async function terminarGravacao() {
+  const s = g;
+  if (!s) return null;
+  if (s.rec.state === "recording") desenhar(s, performance.now());
+  g = null;
+  if (s.rec.state !== "inactive") {
+    await new Promise((ok) => {
+      s.rec.addEventListener("stop", ok, { once: true });
+      setTimeout(ok, 8e3);
+      try {
+        s.rec.stop();
+      } catch {
+        ok();
+      }
+    });
+  }
+  soltar(s);
+  const tipo = (s.rec.mimeType || "video/mp4").split(";")[0];
+  const blob = new Blob(s.partes, { type: tipo });
+  if (s.falhou || blob.size < 2e4) return null;
+  const d = /* @__PURE__ */ new Date();
+  const nome = `ronald-jump-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}h${pad(d.getMinutes())}`;
+  return new File([blob], nome + (/webm/.test(tipo) ? ".webm" : ".mp4"), { type: tipo });
+}
+function texto(x, txt, px, py, fonte, cor, alinhar = "center") {
+  x.font = fonte;
+  x.textAlign = alinhar;
+  x.textBaseline = "alphabetic";
+  x.lineJoin = "round";
+  x.lineWidth = 8;
+  x.strokeStyle = "rgba(0,0,0,.55)";
+  x.strokeText(txt, px, py);
+  x.fillStyle = cor;
+  x.fillText(txt, px, py);
+}
+function desenhar(s, agora) {
+  const { x, c } = s, W2 = c.width, H = c.height, cx = W2 / 2, e = s.lerEstado(), cor = s.tema();
+  const F = (n, f = s.fonte) => `700 ${Math.round(n)}px ${f}`, SANS = '"DM Sans",system-ui,sans-serif';
+  x.fillStyle = "#000";
+  x.fillRect(0, 0, W2, H);
+  for (const cam of s.camadas) if (cam.width && cam.height) x.drawImage(cam, 0, 0, W2, H);
+  const m = 32, topo = Math.min(80, H * 0.06);
+  if (s.logo.complete && s.logo.naturalWidth) x.drawImage(s.logo, m, topo, 76, 76);
+  texto(x, "RONALD JUMP", m + 90, topo + 52, F(40), "#fff", "left");
+  texto(x, `${pad(e.segs / 60)}:${pad(e.segs % 60)}`, W2 - m, topo + 54, F(50), "#fff", "right");
+  if (e.frac > 0) {
+    x.fillStyle = "rgba(255,255,255,.22)";
+    x.fillRect(m, topo + 96, W2 - 2 * m, 8);
+    x.fillStyle = cor.c1;
+    x.fillRect(m, topo + 96, (W2 - 2 * m) * Math.min(1, e.frac), 8);
+  }
+  if (e.moedas != null) {
+    texto(x, String(e.moedas), W2 - m, topo + 154, F(42), "#f6bd3c", "right");
+    desenharMoeda(x, W2 - m - x.measureText(String(e.moedas)).width - 30, topo + 139, 20);
+  }
+  if (e.saltos !== s.ultSaltos) {
+    s.ultSaltos = e.saltos;
+    s.popT = agora;
+  }
+  const pop = 1 + 0.16 * Math.max(0, 1 - (agora - s.popT) / 160), base = H - Math.max(110, H * 0.1);
+  x.save();
+  x.translate(cx, base - 60);
+  x.scale(pop, pop);
+  texto(x, String(e.saltos), 0, 0, F(210), cor.c1);
+  x.restore();
+  texto(x, `${e.rotulo.toUpperCase()}  \xB7  ${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
+}
+
 // src/celebration.js
 var fxc = document.getElementById("fx");
 var fx = fxc.getContext("2d");
-var banner = document.getElementById("banner");
+var treino = document.getElementById("workout");
+var aviso = document.getElementById("altAviso");
+var centro = treino.querySelector(".center");
+var bolsa = document.getElementById("bolsa");
+var OURO2 = "#f6bd3c";
 var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-var CONFETTI = ["#e8c231", "#d4511a", "#2bb3c0", "#f5f0e8"];
-var parts = [];
+var SUBIDA = 1100;
+var VOO = 2900;
+var TOTAL = 3600;
 var raf = 0;
-var hideT = 0;
-var nivel = (n) => n % 500 === 0 ? 3 : n % 100 === 0 ? 2 : 1;
-function size() {
-  const d = Math.min(devicePixelRatio || 1, 2);
-  fxc.width = innerWidth * d;
-  fxc.height = innerHeight * d;
-  fx.setTransform(d, 0, 0, d, 0, 0);
-}
-function spawn(tier) {
-  const W2 = innerWidth, H = innerHeight, coins = [40, 80, 150][tier - 1], conf = [30, 70, 120][tier - 1];
-  for (let i = 0; i < coins; i++) {
-    const fromLeft = i % 2 === 0;
-    parts.push({
-      k: "c",
-      x: fromLeft ? W2 * 0.1 : W2 * 0.9,
-      y: H * 0.78,
-      vx: (fromLeft ? 1 : -1) * (2 + Math.random() * 6),
-      vy: -(11 + Math.random() * 10),
-      r: 9 + Math.random() * 8,
-      a: Math.random() * 6,
-      va: 0.15 + Math.random() * 0.2,
-      life: 0
-    });
-  }
-  for (let i = 0; i < conf; i++)
-    parts.push({
-      k: "f",
-      x: Math.random() * W2,
-      y: -20 - Math.random() * H * 0.4,
-      vx: (Math.random() - 0.5) * 3,
-      vy: 2 + Math.random() * 4,
-      w: 6 + Math.random() * 6,
-      h: 3 + Math.random() * 5,
-      a: Math.random() * 6,
-      va: (Math.random() - 0.5) * 0.4,
-      col: CONFETTI[i % 4],
-      life: 0
-    });
-}
-function frame() {
-  fx.clearRect(0, 0, innerWidth, innerHeight);
-  parts = parts.filter((p) => p.y < innerHeight + 40 && p.life < 260);
-  for (const p of parts) {
-    p.life++;
-    p.x += p.vx;
-    p.y += p.vy;
-    p.a += p.va;
-    if (p.k === "c") {
-      p.vy += 0.5;
-      const sx = Math.abs(Math.cos(p.a));
-      fx.save();
-      fx.translate(p.x, p.y);
-      fx.scale(Math.max(sx, 0.15), 1);
-      fx.fillStyle = "#e8c231";
-      fx.beginPath();
-      fx.arc(0, 0, p.r, 0, 7);
-      fx.fill();
-      fx.strokeStyle = "#a8861a";
-      fx.lineWidth = 2.5;
-      fx.stroke();
-      fx.strokeStyle = "#fff3b0";
-      fx.lineWidth = 1.5;
-      fx.beginPath();
-      fx.arc(0, 0, p.r * 0.6, 0, 7);
-      fx.stroke();
-      fx.restore();
-    } else {
-      p.vy += 0.06;
-      p.vx *= 0.995;
-      fx.save();
-      fx.translate(p.x, p.y);
-      fx.rotate(p.a);
-      fx.fillStyle = p.col;
-      fx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      fx.restore();
-    }
-  }
-  if (parts.length) raf = requestAnimationFrame(frame);
-  else {
-    raf = 0;
-    fx.clearRect(0, 0, innerWidth, innerHeight);
-  }
-}
-function reels(n) {
-  const box = banner.querySelector(".reels");
-  box.innerHTML = "";
-  [...String(n)].forEach((d, i) => {
-    const cells = [], total = 14;
-    for (let k = 0; k < total - 1; k++) cells.push(Math.floor(Math.random() * 10));
-    cells.push(+d);
-    const reel = document.createElement("div");
-    reel.className = "reel";
-    const strip = document.createElement("div");
-    strip.className = "strip";
-    strip.innerHTML = cells.map((c) => `<span>${c}</span>`).join("");
-    reel.appendChild(strip);
-    box.appendChild(reel);
-    if (reduce) {
-      strip.style.transform = `translateY(-${total - 1}em)`;
-      return;
-    }
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      strip.style.transition = `transform ${1 + i * 0.28}s cubic-bezier(.15,.85,.25,1)`;
-      strip.style.transform = `translateY(-${total - 1}em)`;
-    }));
-  });
-}
-function tone(a, f, t0, d, type = "triangle", v = 0.14) {
-  const o = a.createOscillator(), g = a.createGain();
+var brilhoT = 0;
+var aoCair = null;
+function tone(a, f, t0, d, type = "triangle", v = 0.12) {
+  const o = a.createOscillator(), g2 = a.createGain();
   o.type = type;
   o.frequency.value = f;
-  g.gain.setValueAtTime(v, t0);
-  g.gain.exponentialRampToValueAtTime(1e-4, t0 + d);
-  o.connect(g);
-  g.connect(a.destination);
+  g2.gain.setValueAtTime(v, t0);
+  g2.gain.exponentialRampToValueAtTime(1e-4, t0 + d);
+  o.connect(g2);
+  g2.connect(saida(a));
   o.start(t0);
   o.stop(t0 + d + 0.02);
 }
-function som(a, tier) {
-  const t = a.currentTime;
-  for (let i = 0; i < 10; i++) tone(a, 300 + i * 25, t + i * 0.08, 0.03, "square", 0.04);
-  const base = t + 0.85;
-  const notas = [[1047, 1319, 1568], [1047, 1319, 1568, 2093, 2637], [784, 1047, 1319, 1568, 2093, 2637, 3136]][tier - 1];
-  notas.forEach((f, i) => tone(a, f, base + i * 0.07, 0.4));
-  for (let i = 0; i < tier * 5; i++) tone(a, 2600 + Math.random() * 1400, base + 0.3 + i * 0.06, 0.09, "sine", 0.06);
+function somMoeda(a) {
+  const t0 = a.currentTime;
+  for (let i = 0; i < 6; i++) tone(a, 1300 + i * 90, t0 + i * 0.15, 0.09, "sine", 0.05);
+  [[988, 1], [1319, 1.09]].forEach(([f, d]) => tone(a, f, t0 + d, 0.9, "triangle", 0.13));
+  [[1568, 3.5], [2093, 3.57]].forEach(([f, d]) => tone(a, f, t0 + d, 0.35, "sine", 0.1));
 }
-function celebrate(n, { actx: actx2 = null, vibrate = false, premio: premio2 = null } = {}) {
-  const tier = nivel(n);
-  banner.className = "t" + tier;
-  banner.querySelector(".title").textContent = ["COMBO!", "JACKPOT!", "MEGA JACKPOT!"][tier - 1];
-  banner.querySelector(".sub").textContent = n + " saltos";
-  const pr = banner.querySelector(".premio");
-  if (pr) pr.textContent = premio2 ? premio2.emoji + " " + premio2.nome : "";
-  reels(n);
-  banner.hidden = false;
-  void banner.offsetWidth;
-  banner.classList.add("show");
-  clearTimeout(hideT);
-  hideT = setTimeout(() => {
-    banner.classList.remove("show");
-    setTimeout(() => {
-      banner.hidden = true;
-    }, 350);
-  }, 2600 + tier * 400);
-  if (!reduce) {
-    size();
-    spawn(tier);
-    if (!raf) raf = requestAnimationFrame(frame);
+function somMoedinha(a) {
+  try {
+    tone(a, 1568, a.currentTime, 0.12, "sine", 0.06);
+    tone(a, 2093, a.currentTime + 0.06, 0.22, "sine", 0.06);
+  } catch {
   }
-  if (actx2) {
-    try {
-      som(actx2, tier);
+}
+function somBrilho(a) {
+  tone(a, 784, a.currentTime, 0.25);
+  tone(a, 1175, a.currentTime + 0.12, 0.4);
+}
+function letras(txt, x, y, px, peso, familia, cor, larg) {
+  fx.font = `${peso} ${px}px ${familia}`;
+  const w = fx.measureText(txt).width;
+  if (w > larg) fx.font = `${peso} ${Math.floor(px * larg / w)}px ${familia}`;
+  fx.fillStyle = cor;
+  fx.fillText(txt, x, y);
+}
+function cena(a, dt) {
+  const d = Math.min(devicePixelRatio || 1, 2), W2 = innerWidth, H = innerHeight;
+  if (fxc.width !== Math.round(W2 * d) || fxc.height !== Math.round(H * d)) {
+    fxc.width = Math.round(W2 * d);
+    fxc.height = Math.round(H * d);
+  }
+  fx.setTransform(d, 0, 0, d, 0, 0);
+  fx.clearRect(0, 0, W2, H);
+  const css = getComputedStyle(document.documentElement), disp = css.getPropertyValue("--disp") || "sans-serif", sans = '"DM Sans",system-ui,sans-serif';
+  const deitado = W2 > H * 1.1, cx = W2 / 2, cy = H * (deitado ? 0.42 : 0.43), R = Math.min(W2 * 0.31, H * (deitado ? 0.26 : 0.17));
+  const vis2 = Math.min(1, dt / 250, (TOTAL - dt) / 350), txt = Math.max(0, Math.min(1, (dt - SUBIDA + 150) / 200, (VOO - dt) / 180 + 1));
+  fx.globalAlpha = Math.max(0, vis2) * 0.86;
+  fx.fillStyle = css.getPropertyValue("--ink") || "#000";
+  fx.fillRect(0, 0, W2, H);
+  fx.globalAlpha = txt;
+  fx.textAlign = "center";
+  fx.textBaseline = "alphabetic";
+  const px = Math.min(64, H * 0.1), x = deitado ? W2 * 0.2 : cx, larg = deitado ? W2 * 0.32 : W2 - 40;
+  letras(`+${BONUS[a.n]} ${t("moedas")}`, x, deitado ? H * 0.42 : cy - R - H * 0.045, px, 700, disp, OURO2, larg);
+  letras(t(a.nome), x, deitado ? H * 0.42 + 32 : cy + R + 36, 20, 700, sans, css.getPropertyValue("--bone") || "#fff", larg);
+  fx.globalAlpha = 1;
+  const s = Math.min(1, dt / SUBIDA), v = Math.max(0, (dt - VOO) / (TOTAL - VOO)), e = v * v * (3 - 2 * v);
+  const pulo = 1 - (1 - s) ** 2.4, passa = Math.sin(s * Math.PI) * H * 0.05;
+  const b = bolsa.getBoundingClientRect(), alvo = [b.left + 18, b.top + b.height / 2];
+  const y0 = H + R - (H + R - cy) * pulo - passa;
+  const giro = (1 - s) ** 2 * Math.PI * 7 + (s === 1 ? Math.sin((dt - SUBIDA) / 520) * 0.22 : 0) + e * Math.PI * 2;
+  desenharMoeda(fx, cx + (alvo[0] - cx) * e, y0 + (alvo[1] - y0) * e, R + (12 - R) * e, a, giro);
+}
+var comemorando = () => raf !== 0 || centro.classList.contains("brilho");
+function pararComemoracao() {
+  cancelAnimationFrame(raf);
+  raf = 0;
+  fx.setTransform(1, 0, 0, 1, 0, 0);
+  fx.clearRect(0, 0, fxc.width, fxc.height);
+  if (aoCair) aoCair();
+  aoCair = null;
+  treino.classList.remove("altura");
+  centro.classList.remove("brilho");
+}
+function celebrate(n, { actx: actx2 = null, vibrate = false, chegou = null } = {}) {
+  const a = altura(n);
+  if (!a) {
+    centro.classList.remove("brilho");
+    void centro.offsetWidth;
+    centro.classList.add("brilho");
+    clearTimeout(brilhoT);
+    brilhoT = setTimeout(() => centro.classList.remove("brilho"), 1300);
+    if (actx2) try {
+      somBrilho(actx2);
     } catch {
     }
+    if (vibrate && navigator.vibrate) navigator.vibrate([40, 40, 40]);
+    return;
   }
-  if (vibrate && navigator.vibrate) navigator.vibrate(tier === 1 ? [40, 40, 40] : [60, 40, 60, 40, 140]);
+  pararComemoracao();
+  treino.classList.add("altura");
+  aoCair = chegou;
+  aviso.textContent = `+${BONUS[n]} ${t("moedas")}. ${t(a.nome)}`;
+  const t0 = performance.now();
+  const quadro = () => {
+    const dt = performance.now() - t0;
+    if (dt >= TOTAL) return pararComemoracao();
+    raf = requestAnimationFrame(quadro);
+    cena(a, reduce ? SUBIDA : dt);
+  };
+  raf = requestAnimationFrame(quadro);
+  if (actx2) try {
+    somMoeda(actx2);
+  } catch {
+  }
+  if (vibrate && navigator.vibrate) navigator.vibrate([60, 40, 60, 40, 140]);
 }
 
 // src/rope-sound.js
@@ -2251,25 +3326,25 @@ function vento(a, quando, dur, vol) {
   f.Q.value = 1.1;
   f.frequency.setValueAtTime(500, quando);
   f.frequency.exponentialRampToValueAtTime(2600, quando + dur);
-  const g = a.createGain();
-  g.gain.setValueAtTime(1e-4, quando);
-  g.gain.exponentialRampToValueAtTime(vol, quando + dur * 0.35);
-  g.gain.exponentialRampToValueAtTime(1e-4, quando + dur);
+  const g2 = a.createGain();
+  g2.gain.setValueAtTime(1e-4, quando);
+  g2.gain.exponentialRampToValueAtTime(vol, quando + dur * 0.35);
+  g2.gain.exponentialRampToValueAtTime(1e-4, quando + dur);
   s.connect(f);
-  f.connect(g);
-  g.connect(a.destination);
+  f.connect(g2);
+  g2.connect(saida(a));
   s.start(quando);
   s.stop(quando + dur + 0.02);
 }
 function batida(a, quando, vol) {
-  const o = a.createOscillator(), g = a.createGain();
+  const o = a.createOscillator(), g2 = a.createGain();
   o.type = "sine";
   o.frequency.setValueAtTime(170, quando);
   o.frequency.exponentialRampToValueAtTime(55, quando + 0.07);
-  g.gain.setValueAtTime(vol, quando);
-  g.gain.exponentialRampToValueAtTime(1e-4, quando + 0.09);
-  o.connect(g);
-  g.connect(a.destination);
+  g2.gain.setValueAtTime(vol, quando);
+  g2.gain.exponentialRampToValueAtTime(1e-4, quando + 0.09);
+  o.connect(g2);
+  g2.connect(saida(a));
   o.start(quando);
   o.stop(quando + 0.1);
   const s = a.createBufferSource();
@@ -2277,30 +3352,763 @@ function batida(a, quando, vol) {
   const h = a.createBiquadFilter();
   h.type = "highpass";
   h.frequency.value = 2500;
-  const g2 = a.createGain();
-  g2.gain.setValueAtTime(vol * 0.5, quando);
-  g2.gain.exponentialRampToValueAtTime(1e-4, quando + 0.025);
+  const g22 = a.createGain();
+  g22.gain.setValueAtTime(vol * 0.5, quando);
+  g22.gain.exponentialRampToValueAtTime(1e-4, quando + 0.025);
   s.connect(h);
-  h.connect(g2);
-  g2.connect(a.destination);
+  h.connect(g22);
+  g22.connect(saida(a));
   s.start(quando);
   s.stop(quando + 0.03);
 }
 function somCorda(a, periodoMs = 500, volume = 1) {
   if (!a) return;
-  const t = a.currentTime, p = Math.min(1200, Math.max(250, periodoMs)) / 1e3;
-  batida(a, t, 0.22 * volume);
-  vento(a, t + Math.min(0.3, p * 0.4), Math.min(0.26, p * 0.45), 0.12 * volume);
+  const t2 = a.currentTime, p = Math.min(1200, Math.max(250, periodoMs)) / 1e3;
+  batida(a, t2, 0.22 * volume);
+  vento(a, t2 + Math.min(0.3, p * 0.4), Math.min(0.26, p * 0.45), 0.12 * volume);
+}
+
+// src/fundo.js
+var FUNDOS = {
+  paris: { nome: "Paris", foto: "/fundo-paris.jpg", mini: "/fundo-paris-mini.jpg", luz: [1.03, 1.01, 0.98] },
+  "paris-noite": { nome: "Paris \xE0 noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", luz: [0.88, 0.84, 0.86] },
+  londres: { nome: "Londres", foto: "/fundo-londres.jpg", mini: "/fundo-londres-mini.jpg", luz: [0.98, 1, 1.03] }
+};
+var fundoValido = (id) => Object.prototype.hasOwnProperty.call(FUNDOS, id);
+var fotos = {};
+function carregarFundo(id) {
+  if (!fundoValido(id)) return null;
+  const f = fotos[id];
+  if (f && !(f.complete && !f.naturalWidth)) return f;
+  const i = new Image();
+  i.src = FUNDOS[id].foto;
+  return fotos[id] = i;
+}
+var LENTO_MS = 110;
+var LENTO_VEZES = 20;
+var LEVE_MS = 75;
+var LEVE_VEZES = 8;
+var novaTela = (op) => {
+  const c = document.createElement("canvas");
+  return { c, x: c.getContext("2d", op) };
+};
+var PES = [27, 28, 29, 30, 31, 32];
+function media(src, dst, tmp, w, h, r) {
+  const k = 1 / (2 * r + 1);
+  for (let y = 0; y < h; y++) {
+    const i = y * w, f = i + w - 1;
+    let s = src[i] * (r + 1);
+    for (let j = 1; j <= r; j++) s += src[Math.min(i + j, f)];
+    for (let x = 0; x < w; x++) {
+      tmp[i + x] = s * k;
+      s += src[Math.min(i + x + r + 1, f)] - src[Math.max(i + x - r, i)];
+    }
+  }
+  const soma = new Float32Array(w), fim = (h - 1) * w;
+  for (let x = 0; x < w; x++) soma[x] = tmp[x] * (r + 1);
+  for (let j = 1; j <= r; j++) for (let x = 0, i = Math.min(j * w, fim); x < w; x++) soma[x] += tmp[i + x];
+  for (let y = 0; y < h; y++) {
+    const i = y * w, e = Math.min(i + (r + 1) * w, fim), v = Math.max(i - r * w, 0);
+    for (let x = 0; x < w; x++) {
+      dst[i + x] = soma[x] * k;
+      soma[x] += tmp[e + x] - tmp[v + x];
+    }
+  }
+}
+function criarRefino() {
+  const RAIO = 2, EPS = 1e-3, LONGE = 7;
+  let w = 0, h = 0, B = {}, fila = null, dentro = null;
+  const nomes = ["r", "g", "b", "p", "t", "u", "mr", "mg", "mb", "mp", "rp", "gp", "bp", "rr", "rg", "rb", "gg", "gb", "bb", "ar", "ag", "ab", "bo", "fr", "fg", "fb", "fw", "cr", "cg", "cb", "cw", "al"];
+  function tamanho(nw, nh) {
+    w = nw;
+    h = nh;
+    if (fila && fila.length >= w * h) return;
+    B = {};
+    for (const n of nomes) B[n] = new Float32Array(w * h);
+    fila = new Int32Array(w * h);
+    dentro = new Uint8Array(w * h);
+  }
+  function soCorpo(marcos, X0, Y0, VW, VH) {
+    const { p } = B, total = w * h;
+    let n = 0;
+    dentro.fill(0);
+    const semente = (x, y) => {
+      const c = x * VW - X0 >> 1, l = y * VH - Y0 >> 1, i = l * w + c;
+      if (c >= 0 && c < w && l >= 0 && l < h && p[i] > 0.5 && !dentro[i]) {
+        dentro[i] = 1;
+        fila[n++] = i;
+      }
+    };
+    for (const m of marcos) semente(m.x, m.y);
+    const o = marcos[11], q = marcos[24];
+    if (o && q) semente((o.x + q.x) / 2, (o.y + q.y) / 2);
+    if (!n) return;
+    for (let k = 0; k < n; k++) {
+      const i = fila[k], x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w])
+        if (j >= 0 && j < total && !dentro[j] && p[j] > 0.08) {
+          dentro[j] = 1;
+          fila[n++] = j;
+        }
+    }
+    for (let i = 0; i < total; i++) if (!dentro[i]) p[i] = 0;
+  }
+  return function refinar(px, X0, Y0, W2, H, VW, VH, mask, mw, mh, marcos, ganho, saida2) {
+    tamanho(W2 >> 1, H >> 1);
+    const { r, g: g2, b, p, t: t2, u, mr, mg, mb, mp, rp, gp, bp, rr, rg, rb, gg, gb, bb, ar, ag, ab, bo, fr, fg, fb, fw, cr, cg, cb, cw, al: alfa } = B, n = w * h;
+    for (let y = 0, i = 0; y < h; y++) {
+      const l = y * 2 * W2, my = Math.min(mh - 1, Math.floor((Y0 + y * 2 + 1) * mh / VH)) * mw;
+      for (let x = 0; x < w; x++, i++) {
+        const a = (l + x * 2) * 4, c = a + W2 * 4;
+        r[i] = (px[a] + px[a + 4] + px[c] + px[c + 4]) / 1020;
+        g2[i] = (px[a + 1] + px[a + 5] + px[c + 1] + px[c + 5]) / 1020;
+        b[i] = (px[a + 2] + px[a + 6] + px[c + 2] + px[c + 6]) / 1020;
+        p[i] = mask[my + Math.min(mw - 1, Math.floor((X0 + x * 2 + 1) * mw / VW))];
+      }
+    }
+    soCorpo(marcos, X0, Y0, VW, VH);
+    for (let i = 0; i < n; i++) {
+      const R = r[i], G = g2[i], A = b[i], P2 = p[i];
+      rp[i] = R * P2;
+      gp[i] = G * P2;
+      bp[i] = A * P2;
+      rr[i] = R * R;
+      rg[i] = R * G;
+      rb[i] = R * A;
+      gg[i] = G * G;
+      gb[i] = G * A;
+      bb[i] = A * A;
+      const k = P2 > 0.93 ? 1 : 0;
+      fr[i] = R * k;
+      fg[i] = G * k;
+      fb[i] = A * k;
+      fw[i] = k;
+      const f = P2 < 0.05 ? 1 : 0;
+      cr[i] = R * f;
+      cg[i] = G * f;
+      cb[i] = A * f;
+      cw[i] = f;
+    }
+    media(r, mr, t2, w, h, RAIO);
+    media(g2, mg, t2, w, h, RAIO);
+    media(b, mb, t2, w, h, RAIO);
+    media(p, mp, t2, w, h, RAIO);
+    for (const m of [rp, gp, bp, rr, rg, rb, gg, gb, bb]) media(m, m, t2, w, h, RAIO);
+    for (const m of [fr, fg, fb, fw, cr, cg, cb, cw]) media(m, m, t2, w, h, LONGE);
+    for (let i = 0; i < n; i++) {
+      const R = mr[i], G = mg[i], A = mb[i], P2 = mp[i];
+      if (P2 < 2e-3 || P2 > 0.998) {
+        ar[i] = ag[i] = ab[i] = 0;
+        bo[i] = P2;
+        continue;
+      }
+      const c0 = rp[i] - R * P2, c1 = gp[i] - G * P2, c2 = bp[i] - A * P2;
+      const s00 = rr[i] - R * R + EPS, s01 = rg[i] - R * G, s02 = rb[i] - R * A, s11 = gg[i] - G * G + EPS, s12 = gb[i] - G * A, s22 = bb[i] - A * A + EPS;
+      const i00 = s11 * s22 - s12 * s12, i01 = s02 * s12 - s01 * s22, i02 = s01 * s12 - s02 * s11, i11 = s00 * s22 - s02 * s02, i12 = s01 * s02 - s00 * s12, i22 = s00 * s11 - s01 * s01;
+      const d = 1 / (s00 * i00 + s01 * i01 + s02 * i02);
+      const x = (i00 * c0 + i01 * c1 + i02 * c2) * d, y = (i01 * c0 + i11 * c1 + i12 * c2) * d, z = (i02 * c0 + i12 * c1 + i22 * c2) * d;
+      ar[i] = x;
+      ag[i] = y;
+      ab[i] = z;
+      bo[i] = P2 - x * R - y * G - z * A;
+    }
+    for (const m of [ar, ag, ab, bo]) media(m, m, t2, w, h, RAIO);
+    media(p, u, t2, w, h, 1);
+    for (let i = 0; i < n; i++) {
+      const viz = u[i];
+      if (viz < 0.02 || viz > 0.985) {
+        alfa[i] = viz < 0.02 ? 0 : 1;
+        continue;
+      }
+      const R = r[i], G = g2[i], A = b[i];
+      let v = (ar[i] * R + ag[i] * G + ab[i] * A + bo[i] - 0.35) / 0.3;
+      if (fw[i] > 0.01 && cw[i] > 0.01) {
+        const kf = 1 / fw[i], kc = 1 / cw[i], c0 = cr[i] * kc, c1 = cg[i] * kc, c2 = cb[i] * kc;
+        const d0 = fr[i] * kf - c0, d1 = fg[i] * kf - c1, d2 = fb[i] * kf - c2, dd = d0 * d0 + d1 * d1 + d2 * d2;
+        const cor = (((R - c0) * d0 + (G - c1) * d1 + (A - c2) * d2) / (dd + 1e-6) - 0.3) / 0.4;
+        const conf = 0.75 * dd / (dd + 0.03);
+        v += ((cor < 0 ? 0 : cor > 1 ? 1 : cor) - (v < 0 ? 0 : v > 1 ? 1 : v)) * conf;
+      }
+      const teto = viz * 4 - 0.6, piso = viz * 4 - 3;
+      v = v > teto ? teto : v < piso ? piso : v;
+      alfa[i] = v < 0 ? 0 : v > 1 ? 1 : v;
+    }
+    const [g0, g1, g22] = ganho;
+    for (let Y = 0, o = 0; Y < H; Y++) {
+      const fy = Math.max(0, Math.min(h - 1, Y / 2 - 0.25)), y0 = fy | 0, y1 = Math.min(h - 1, y0 + 1) * w, ky = fy - y0, l0 = y0 * w;
+      for (let X = 0; X < W2; X++, o += 4) {
+        const fx2 = X < 1 ? 0 : X / 2 - 0.25, x0 = fx2 < w - 1 ? fx2 | 0 : w - 1, x1 = x0 < w - 1 ? x0 + 1 : x0, kx = fx2 - x0;
+        const a0 = alfa[l0 + x0], a1 = alfa[l0 + x1], a2 = alfa[y1 + x0], a3 = alfa[y1 + x1];
+        let v = a0 + (a1 - a0) * kx;
+        v += (a2 + (a3 - a2) * kx - v) * ky;
+        if (v < 0.01) {
+          saida2[o + 3] = 0;
+          continue;
+        }
+        let R = px[o], G = px[o + 1], A = px[o + 2];
+        const i = l0 + x0;
+        if (v < 0.99 && fw[i] > 0.01) {
+          const q = 255 / fw[i], e = 1 - v;
+          R += (fr[i] * q - R) * e;
+          G += (fg[i] * q - G) * e;
+          A += (fb[i] * q - A) * e;
+        }
+        saida2[o] = R * g0;
+        saida2[o + 1] = G * g1;
+        saida2[o + 2] = A * g22;
+        saida2[o + 3] = v * v * (3 - 2 * v) * 255;
+      }
+    }
+  };
+}
+function criarFundo(id) {
+  const foto = carregarFundo(id), luz = FUNDOS[id].luz || [1, 1, 1];
+  const quadro = novaTela({ willReadFrequently: true }), masc = novaTela(), cena2 = novaTela(), sombra = novaTela(), amostra = novaTela({ willReadFrequently: true });
+  const refinar = criarRefino();
+  let pessoa = novaTela(), rascunho = novaTela(), dados = null, visto = -1e9, detectadas = 0, lentas = 0, pesadas = 0, vazias = 0, leve = false;
+  let ganho = null, saida2 = null, chao = 0, pes = null, luzVez = 0;
+  const temPessoa = () => performance.now() - visto < 400;
+  function medirLuz() {
+    if (ganho && ++luzVez % 10) return;
+    amostra.c.width = amostra.c.height = 16;
+    amostra.x.drawImage(quadro.c, 0, 0, 16, 16);
+    const px = amostra.x.getImageData(0, 0, 16, 16).data, soma = [0, 0, 0];
+    for (let i = 0; i < px.length; i++) if (i % 4 < 3) soma[i % 4] += px[i] / 256;
+    const alvo = soma.map((v, i) => Math.min(1.18, Math.max(0.88, 1 + (122 / (v + 1) - 1) * 0.3)) * luz[i]);
+    ganho = ganho ? ganho.map((v, i) => v + (alvo[i] - v) * 0.4) : alvo;
+  }
+  function ondeEsta(a, mw, mh, W2, H) {
+    let x0 = mw, x1 = -1, y0 = mh, y1 = -1;
+    for (let y = 0; y < mh; y += 3)
+      for (let x = 0, i = y * mw; x < mw; x += 3)
+        if (a[i + x] > 0.1) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          y1 = y;
+        }
+    const ini = (v, k) => Math.max(0, Math.floor(v * k) - 20 & ~31), fim = (v, k, max) => Math.min(max & ~1, Math.ceil(v * k) + 52 & ~31);
+    const X = ini(x0, W2 / mw), Y = ini(y0, H / mh);
+    return [X, Y, fim(x1, W2 / mw, W2) - X, fim(y1, H / mh, H) - Y];
+  }
+  function acharPes(marcos) {
+    const v = PES.map((i) => marcos[i]).filter((m) => m && (m.visibility ?? 1) > 0.4 && m.y < 1);
+    if (v.length < 2) {
+      pes = null;
+      return;
+    }
+    const y = Math.max(...v.map((m) => m.y)), xs = v.map((m) => m.x), e = Math.min(...xs), d = Math.max(...xs);
+    chao = y > chao ? y : chao + (y - chao) * 0.012;
+    pes = { x: (e + d) / 2, larg: d - e, alto: Math.max(0, chao - y) };
+  }
+  function recortar(mask, marcos) {
+    const mw = mask.width, mh = mask.height, a = mask.getAsFloat32Array(), W2 = quadro.c.width, H = quadro.c.height;
+    let soma = 0;
+    for (let i = 0; i < a.length; i += 7) if (a[i] > 0.55) soma++;
+    if (soma < a.length / 7 * 0.01) return false;
+    const { c, x } = rascunho;
+    if (c.width !== W2 || c.height !== H) {
+      c.width = W2;
+      c.height = H;
+    }
+    if (!leve) {
+      medirLuz();
+      const [X, Y, w, h] = ondeEsta(a, mw, mh, W2, H);
+      if (!saida2 || saida2.width !== w || saida2.height !== h) saida2 = x.createImageData(w, h);
+      refinar(quadro.x.getImageData(X, Y, w, h).data, X, Y, w, h, W2, H, a, mw, mh, marcos, ganho, saida2.data);
+      x.clearRect(0, 0, W2, H);
+      x.putImageData(saida2, X, Y);
+    } else {
+      if (masc.c.width !== mw || masc.c.height !== mh || !dados) {
+        masc.c.width = mw;
+        masc.c.height = mh;
+        dados = masc.x.createImageData(mw, mh);
+      }
+      const p = dados.data;
+      for (let i = 0, k = 3; i < a.length; i++, k += 4) {
+        const v = (a[i] - 0.35) * 2.5;
+        p[k] = v <= 0 ? 0 : v >= 1 ? 255 : v * 255;
+      }
+      masc.x.putImageData(dados, 0, 0);
+      x.globalCompositeOperation = "copy";
+      x.drawImage(masc.c, 0, 0, W2, H);
+      x.globalCompositeOperation = "source-in";
+      x.drawImage(quadro.c, 0, 0);
+      x.globalCompositeOperation = "source-over";
+    }
+    [pessoa, rascunho] = [rascunho, pessoa];
+    return true;
+  }
+  return {
+    pronto: () => foto.complete && foto.naturalWidth > 0,
+    // Detecta num retrato parado do vídeo, para o recorte casar com a imagem exata de onde saiu.
+    detectar(lmk, video2, agora) {
+      const { c, x } = quadro, w = video2.videoWidth, h = video2.videoHeight;
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+      x.drawImage(video2, 0, 0, w, h);
+      const r = lmk.detectForVideo(c, agora), mascaras = r.segmentationMasks || [];
+      const marcos = r.landmarks && r.landmarks[0] || null;
+      try {
+        if (marcos) {
+          if (mascaras[0] && recortar(mascaras[0], marcos)) {
+            visto = performance.now();
+            vazias = 0;
+            acharPes(marcos);
+          } else vazias++;
+        }
+      } finally {
+        mascaras.forEach((m) => m.close());
+      }
+      return marcos;
+    },
+    // true quando o celular não está dando conta (as primeiras detecções são sempre lentas e não contam)
+    pesado(ms) {
+      if (++detectadas <= 10) return false;
+      pesadas = ms > LEVE_MS ? pesadas + 1 : 0;
+      if (!leve && pesadas >= LEVE_VEZES) {
+        leve = true;
+        lentas = 0;
+        return false;
+      }
+      lentas = ms > LENTO_MS ? lentas + 1 : 0;
+      return lentas >= LENTO_VEZES;
+    },
+    // o detector acha a pessoa mas o celular não entrega o recorte dela
+    semRecorte: () => vazias >= 12,
+    temPessoa,
+    desenharFoto(x, cw, ch) {
+      const w = foto.naturalWidth, h = foto.naturalHeight, F = 0.5;
+      if (!cena2.c.width || cena2.id !== id) {
+        cena2.c.width = Math.round(w * F);
+        cena2.c.height = Math.round(h * F);
+        cena2.x.imageSmoothingQuality = "high";
+        cena2.x.drawImage(foto, 0, 0, cena2.c.width, cena2.c.height);
+        cena2.id = id;
+      }
+      const s = Math.max(cw / w, ch / h);
+      x.drawImage(cena2.c, (cw - w * s) / 2, ch - h * s, w * s, h * s);
+    },
+    // sombra no chão: fica onde a pessoa pisa e enfraquece enquanto ela está no ar
+    desenharSombra(x, ox, oy, w, h) {
+      if (!pes || !temPessoa()) return;
+      if (sombra.c.width !== 128) {
+        sombra.c.width = sombra.c.height = 128;
+        const g2 = sombra.x.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g2.addColorStop(0, "rgba(10,12,18,.62)");
+        g2.addColorStop(0.45, "rgba(10,12,18,.34)");
+        g2.addColorStop(1, "rgba(10,12,18,0)");
+        sombra.x.fillStyle = g2;
+        sombra.x.fillRect(0, 0, 128, 128);
+      }
+      const ar = Math.min(1, pes.alto / 0.12), lw = (pes.larg * w + h * 0.09) * (1 + ar * 0.25), lh = Math.max(h * 0.035, lw * 0.2);
+      x.save();
+      x.globalAlpha *= 1 - ar * 0.5;
+      x.drawImage(sombra.c, ox + pes.x * w - lw / 2, oy + chao * h - lh * 0.6, lw, lh);
+      x.restore();
+    },
+    desenharPessoa(x, ox, oy, w, h) {
+      if (temPessoa()) x.drawImage(pessoa.c, ox, oy, w, h);
+    }
+  };
+}
+
+// src/exercicios.js
+var P = { nariz: 0, oE: 11, oD: 12, cE: 13, cD: 14, pE: 15, pD: 16, qE: 23, qD: 24, jE: 25, jD: 26, tE: 27, tD: 28 };
+var VIS = 0.4;
+var VIS_CONTANDO = 0.25;
+var EXERCICIOS = {
+  agachamento: {
+    nome: "Agachamento",
+    um: "agachamento",
+    varios: "agachamentos",
+    met: 5,
+    onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, longe o bastante para aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.",
+    dicas: ["Apoie o celular em p\xE9, na altura do ch\xE3o ou de uma cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Fique em p\xE9 e parado at\xE9 aparecer START. Depois des\xE7a e suba: conta quando voc\xEA volta a ficar em p\xE9."],
+    ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD]]
+  },
+  rosca: {
+    nome: "Rosca de b\xEDceps",
+    um: "rosca",
+    varios: "roscas",
+    met: 3.5,
+    onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, com a cabe\xE7a, os bra\xE7os e as m\xE3os na tela.",
+    dicas: ["Apoie o celular em p\xE9 numa mesa ou cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, com a cabe\xE7a, os cotovelos e as m\xE3os na tela, mesmo com os bra\xE7os esticados para baixo.", "Pode subir os dois bra\xE7os juntos ou um de cada vez. Conta quando o bra\xE7o volta a esticar."],
+    ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+  },
+  flexao: {
+    nome: "Flex\xE3o",
+    um: "flex\xE3o",
+    varios: "flex\xF5es",
+    met: 3.8,
+    onde: "Apoie o celular no ch\xE3o, de frente para voc\xEA, a cerca de 1 metro. Precisa aparecer a cabe\xE7a e os ombros.",
+    dicas: ["Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.", "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os."],
+    ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+  },
+  // reconhece sozinho pulo, agachamento e flexão no mesmo treino (salvo como treinos separados)
+  misto: {
+    nome: "Tudo junto",
+    um: "repeti\xE7\xE3o",
+    varios: "repeti\xE7\xF5es",
+    met: 5,
+    onde: "Pulo, agachamento e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.",
+    dicas: ["Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar."],
+    ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+  }
+};
+var exercicioValido = (ex) => Object.prototype.hasOwnProperty.call(EXERCICIOS, ex);
+var nomeReps = (ex, n) => t(n === 1 ? EXERCICIOS[ex].um : EXERCICIOS[ex].varios);
+var Ciclo = class {
+  constructor({ passou, volta, minMs }) {
+    Object.assign(this, { passou, volta, minMs });
+    this.zerar();
+  }
+  zerar() {
+    this.v = null;
+    this.pt = 0;
+    this.pronto = false;
+    this.dentro = false;
+    this.t0 = 0;
+    this.tDentro = 0;
+  }
+  update(valor, agora) {
+    if (this.v === null) this.v = valor;
+    else this.v += (1 - Math.exp(-Math.max(1, agora - this.pt) / 60)) * (valor - this.v);
+    this.pt = agora;
+    if (this.v < this.volta) {
+      const fez = this.dentro && agora - this.t0 >= this.minMs;
+      this.dentro = false;
+      this.pronto = true;
+      this.t0 = agora;
+      return fez;
+    }
+    if (this.pronto && !this.dentro && this.v > this.passou) this.entrar(agora);
+    return false;
+  }
+  entrar(agora) {
+    this.dentro = true;
+    this.tDentro = agora;
+  }
+};
+var LIMITES = {
+  agachamento: { alta: 0.22, normal: 0.3, baixa: 0.42, volta: 0.12, minMs: 500 },
+  rosca: { alta: 0.55, normal: 0.62, baixa: 0.72, volta: 0.28, minMs: 400 },
+  flexao: { alta: 0.32, normal: 0.45, baixa: 0.6, volta: 0.18, minMs: 350 }
+};
+var ContadorExercicio = class {
+  constructor(ex, sens = "normal") {
+    this.ex = ex;
+    this.count = 0;
+    this.nivel = 0;
+    this.ultimo = 0;
+    this.repT = -1e9;
+    const l = LIMITES[ex], cfg = { passou: l[sens] || l.normal, volta: l.volta, minMs: l.minMs };
+    this.ciclos = ex === "rosca" ? [new Ciclo(cfg), new Ciclo(cfg)] : [new Ciclo(cfg)];
+    this.escala = [0, 0];
+    this.ref = null;
+  }
+  recomecar() {
+    this.ciclos.forEach((c) => c.zerar());
+    this.ref = null;
+    this.escala = [0, 0];
+    this.nivel = 0;
+  }
+  get fundo() {
+    return this.ciclos.some((c) => c.dentro);
+  }
+  // já passou do ponto, falta voltar
+  // Dá para contar com o que a câmera está vendo? (antes: mais exigente; contando: tolera falhas)
+  posicao(lm, vw, vh, contando) {
+    if (!lm) return { ok: false, msg: t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") };
+    const min = contando ? VIS_CONTANDO : VIS, folga = contando ? 0.06 : 0;
+    const ve = (i) => !!lm[i] && (lm[i].visibility ?? 1) > min && lm[i].x > -folga && lm[i].x < 1 + folga && lm[i].y > -folga && lm[i].y < 1 + folga;
+    if (this.ex === "agachamento") {
+      const perna = (q, j, p) => ve(q) && ve(j) && ve(p);
+      return { ok: (ve(P.oE) || ve(P.oD)) && (perna(P.qE, P.jE, P.tE) || perna(P.qD, P.jD, P.tD)), msg: t("Afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s") };
+    }
+    if (this.ex === "rosca") return { ok: [0, 1].some((b) => ve(P.oE + b) && ve(P.cE + b) && ve(P.pE + b)), msg: t("Mostre os bra\xE7os: ombros, cotovelos e m\xE3os na tela") };
+    const largura = Math.abs(lm[P.oE].x - lm[P.oD].x) * vw / vh;
+    const ok = ve(P.oE) && ve(P.oD) && (contando || ve(P.nariz)) && largura > 0.08;
+    return { ok, msg: ve(P.oE) && ve(P.oD) && largura <= 0.08 ? t("Chegue um pouco mais perto") : t("Fique de frente, com a cabe\xE7a e os ombros na tela") };
+  }
+  // Quadro em que o corpo sumiu. Na flexão é comum sumir lá embaixo, com o rosto colado no celular.
+  sumiu(agora) {
+    const c = this.ciclos[0];
+    if (this.ex === "flexao" && c.pronto && !c.dentro && c.v > c.passou * 0.6 && agora - c.pt > 120 && agora - c.pt < 1500) c.entrar(agora);
+  }
+  // Devolve true quando completou uma repetição.
+  update(lm, vw, vh, agora) {
+    if (this.ultimo && agora - this.ultimo > 3e3) this.recomecar();
+    this.ultimo = agora;
+    const fez = this[this.ex](lm, vw / vh, agora);
+    if (fez) {
+      this.count++;
+      this.repT = agora;
+    }
+    this.nivel = Math.max(0, Math.min(1, Math.max(...this.ciclos.map((c) => c.dentro ? 1 : c.pronto ? (c.v - c.volta) / (c.passou - c.volta) : 0))));
+    return fez;
+  }
+  agachamento(lm, prop, agora) {
+    const c = this.ciclos[0], v = (i) => lm[i].visibility ?? 1;
+    const pernas = [[P.qE, P.tE], [P.qD, P.tD]].filter(([q, p]) => v(q) > VIS_CONTANDO && v(p) > VIS_CONTANDO);
+    if (!pernas.length) return false;
+    const altura2 = pernas.reduce((a, [q, p]) => a + lm[p].y - lm[q].y, 0) / pernas.length;
+    const ombros = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    if (!this.ref) {
+      if (altura2 < 0.08) return false;
+      this.ref = { altura: altura2, ombros };
+    }
+    const r = this.ref;
+    if (!c.dentro) {
+      const a = altura2 > r.altura ? 0.3 : c.v !== null && c.v < c.volta ? 0.02 : 0;
+      r.altura += a * (altura2 - r.altura);
+      r.ombros += a * (ombros - r.ombros);
+    }
+    let fundo = 1 - altura2 / r.altura;
+    if (r.ombros > r.altura * 0.25) {
+      const enc = ombros / r.ombros;
+      if (enc < 0.85 && altura2 / r.altura > enc * 0.88) fundo = 0;
+    }
+    const fez = c.update(fundo, agora);
+    if (this.preso(c, agora, 5e3)) this.recomecar();
+    return fez;
+  }
+  rosca(lm, prop, agora) {
+    const ombros = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    let fez = false;
+    for (let b = 0; b < 2; b++) {
+      const o = lm[P.oE + b], ct = lm[P.cE + b], pu = lm[P.pE + b], c = this.ciclos[b];
+      if ([o, ct, pu].some((p) => (p.visibility ?? 1) < VIS_CONTANDO)) {
+        if (agora - c.pt > 1500) c.zerar();
+        continue;
+      }
+      const braco = Math.hypot((o.x - ct.x) * prop, o.y - ct.y), alvo = Math.max(braco, ombros * 0.8);
+      this.escala[b] = this.escala[b] ? this.escala[b] + 0.15 * (alvo - this.escala[b]) : alvo;
+      const e = this.escala[b];
+      if (ct.y - o.y < e * 0.45) {
+        c.zerar();
+        continue;
+      }
+      const s = Math.max(-1, Math.min(1, (ct.y - pu.y) / e));
+      if (c.update((s + 1) / 2, agora) && agora - this.repT > 450) fez = true;
+      if (this.preso(c, agora, 8e3)) c.zerar();
+    }
+    return fez;
+  }
+  flexao(lm, prop, agora) {
+    const c = this.ciclos[0], v = (i) => lm[i].visibility ?? 1;
+    const y = (lm[P.oE].y + lm[P.oD].y) / 2, larg = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    const ny = v(P.nariz) > VIS_CONTANDO ? lm[P.nariz].y : null;
+    const cot = [P.cE, P.cD].filter((i) => v(i) > 0.5);
+    const cotovelo = cot.length ? (cot.reduce((a, i) => a + lm[i].y, 0) / cot.length - y) / larg : null;
+    if (!this.ref) this.ref = { y, ny, larg, cotovelo };
+    const r = this.ref;
+    if (!c.dentro) {
+      const a = y < r.y ? 0.4 : c.v !== null && c.v < c.volta ? 0.03 : 0;
+      r.y += a * (y - r.y);
+      if (ny !== null) r.ny = r.ny === null ? ny : r.ny + a * (ny - r.ny);
+      if (c.v === null || c.v < c.volta) {
+        r.larg += 0.1 * (larg - r.larg);
+        r.min = null;
+        r.vistos = 0;
+        if (cotovelo !== null) r.cotovelo = r.cotovelo === null ? cotovelo : r.cotovelo + 0.1 * (cotovelo - r.cotovelo);
+      }
+    }
+    if (cotovelo !== null) {
+      r.min = r.min == null ? cotovelo : Math.min(r.min, cotovelo);
+      r.vistos = (r.vistos || 0) + 1;
+    }
+    const desceuO = (y - r.y) / r.larg, desceuN = ny !== null && r.ny !== null ? (ny - r.ny) / r.larg : desceuO;
+    let fez = c.update(0.7 * desceuO + 0.3 * desceuN, agora);
+    if (fez && r.vistos >= 4 && r.cotovelo !== null && r.min > r.cotovelo - 0.15) fez = false;
+    if (r.vParado === void 0 || Math.abs(c.v - r.vParado) > 0.08) {
+      r.vParado = c.v;
+      r.tParado = agora;
+    }
+    if (this.preso(c, agora, 5e3) || c.v > c.volta && agora - r.tParado > 2e3) this.recomecar();
+    return fez;
+  }
+  preso(c, agora, ms) {
+    return c.pronto && c.v > c.volta && agora - c.t0 > ms;
+  }
+};
+var EM_PE = 1.9;
+var DEITADO = 1.5;
+var ContadorMisto = class {
+  constructor(sens, up) {
+    this.ex = "misto";
+    this.count = 0;
+    this.atual = "";
+    this.pulou = false;
+    this.pulo = new JumpCounter({ up });
+    this.agacha = new ContadorExercicio("agachamento", sens);
+    this.flex = new ContadorExercicio("flexao", sens);
+    this.feitos = {};
+    this.peso = {};
+    this.postura = "pe";
+    this.outraT = 0;
+    this.livreT = 0;
+    this.ultT = 0;
+    this.ombros = 0;
+  }
+  get period() {
+    return this.pulo.period;
+  }
+  get saltos() {
+    return this.feitos[""] || 0;
+  }
+  get doAtual() {
+    return this.feitos[this.atual] || 0;
+  }
+  get fundo() {
+    return (this.postura === "pe" ? this.agacha : this.flex).fundo;
+  }
+  get nivel() {
+    return (this.postura === "pe" ? this.agacha : this.flex).nivel;
+  }
+  posicao(lm, vw, vh, contando) {
+    if (!contando || !lm) return this.agacha.posicao(lm, vw, vh, false);
+    const ve = (i) => (lm[i].visibility ?? 1) > VIS_CONTANDO && lm[i].x > -0.02 && lm[i].x < 1.02;
+    return { ok: ve(P.oE) && ve(P.oD) && Math.abs(lm[P.oE].x - lm[P.oD].x) * vw / vh > 0.05, msg: "" };
+  }
+  sumiu(agora) {
+    if (this.postura === "chao") this.flex.sumiu(agora);
+  }
+  update(lm, vw, vh, agora) {
+    if (!this.ultT) this.ultT = agora;
+    const prop = vw / vh, larg = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    this.ombros = this.ombros ? this.ombros + 0.3 * (larg - this.ombros) : larg;
+    const oy = (lm[P.oE].y + lm[P.oD].y) / 2, alt = ((lm[P.tE].y + lm[P.tD].y) / 2 - oy) / this.ombros;
+    const parece = alt > EM_PE ? "pe" : alt < DEITADO ? "chao" : this.postura;
+    if (parece === this.postura) this.outraT = 0;
+    else if (!this.outraT) this.outraT = agora;
+    else if (agora - this.outraT > 300) {
+      this.postura = parece;
+      this.outraT = 0;
+      this.agacha.recomecar();
+      this.flex.recomecar();
+      this.pulo.rebase();
+      this.livreT = agora + 500;
+    }
+    if (this.outraT || agora < this.livreT) return false;
+    if (this.postura === "chao") return this.flex.update(lm, vw, vh, agora) && this.somar("flexao", agora);
+    const pe = [P.qE, P.qD, P.tE, P.tD].every((i) => (lm[i].visibility ?? 1) > VIS_CONTANDO);
+    if (this.agacha.update(lm, vw, vh, agora)) {
+      this.pulo.rebase();
+      this.livrePulo = agora + 350;
+      return this.somar("agachamento", agora);
+    }
+    const c = this.agacha.ciclos[0];
+    if (pe && (c.dentro || c.v > 0.16)) this.livrePulo = agora + 350;
+    if (agora < (this.livrePulo || 0)) {
+      this.pulo.rebase();
+      return false;
+    }
+    const qy = (lm[P.qE].y + lm[P.qD].y) / 2, qx = (lm[P.qE].x + lm[P.qD].x) / 2, ox = (lm[P.oE].x + lm[P.oD].x) / 2;
+    if ([P.qE, P.qD].some((i) => (lm[i].visibility ?? 1) <= VIS_CONTANDO)) return false;
+    return this.pulo.update((oy + qy) / 2, Math.hypot((ox - qx) * prop, oy - qy), agora).jumped && this.somar("", agora);
+  }
+  somar(ex, agora) {
+    this.count++;
+    this.atual = ex;
+    this.pulou = ex === "";
+    this.feitos[ex] = (this.feitos[ex] || 0) + 1;
+    this.peso[ex] = (this.peso[ex] || 0) + Math.min(5e3, Math.max(200, agora - this.ultT));
+    this.ultT = agora;
+    return true;
+  }
+  // tempo do treino dividido entre os exercícios: [{ ex: "" (pulo) | "agachamento" | "flexao", n, secs }]
+  partes(secs) {
+    const tot = Object.values(this.peso).reduce((a, b) => a + b, 0) || 1;
+    return ["", "agachamento", "flexao"].filter((ex) => this.feitos[ex]).map((ex) => ({ ex, n: this.feitos[ex], secs: secs * this.peso[ex] / tot }));
+  }
+};
+function desenharExercicio(ctx2, pt, lm, cont, cores, cw, ch, mostrarBarra) {
+  const cor = cont.fundo ? "#2fd665" : cores.c1;
+  ctx2.save();
+  ctx2.lineCap = "round";
+  ctx2.lineWidth = 6;
+  ctx2.strokeStyle = cor;
+  ctx2.fillStyle = cor;
+  const ve = (i) => lm[i] && (lm[i].visibility ?? 1) > VIS_CONTANDO;
+  for (const [a, b] of EXERCICIOS[cont.ex].ossos) {
+    if (!ve(a) || !ve(b)) continue;
+    const [x1, y1] = pt(a), [x2, y2] = pt(b);
+    ctx2.beginPath();
+    ctx2.moveTo(x1, y1);
+    ctx2.lineTo(x2, y2);
+    ctx2.stroke();
+    for (const [x, y] of [[x1, y1], [x2, y2]]) {
+      ctx2.beginPath();
+      ctx2.arc(x, y, 8, 0, 7);
+      ctx2.fill();
+    }
+  }
+  if (mostrarBarra) {
+    const h = ch * 0.34, y0 = ch * 0.42, x = 22;
+    ctx2.lineWidth = 12;
+    ctx2.strokeStyle = "rgba(255,255,255,.22)";
+    ctx2.beginPath();
+    ctx2.moveTo(x, y0);
+    ctx2.lineTo(x, y0 + h);
+    ctx2.stroke();
+    if (cont.nivel > 0.02) {
+      ctx2.strokeStyle = cor;
+      ctx2.beginPath();
+      ctx2.moveTo(x, y0 + h);
+      ctx2.lineTo(x, y0 + h - h * cont.nivel);
+      ctx2.stroke();
+    }
+  }
+  ctx2.restore();
 }
 
 // src/app.js
+traduzirPagina();
+{
+  const sel = document.getElementById("pLang");
+  if (sel) {
+    sel.value = LANG;
+    sel.onchange = () => mudarIdioma(sel.value);
+  }
+}
 var NADA = new Proxy(function() {
-}, { get: (t, k) => k === "style" || k === "dataset" ? {} : k === "classList" ? { add() {
+}, { get: (t2, k) => k === "style" || k === "dataset" ? {} : k === "classList" ? { add() {
 }, remove() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 22;
+var VERSAO = 33;
+var TEMAS = {
+  noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
+  azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
+  brasa: { nome: "Brasa", bg: "#0d0d0d", c1: "#ff6a1a", c2: "#f2c230" }
+};
+var TEMA = { id: "noite", c1: "#2bd4e0", c2: "#ff7a2f", c1a: "rgba(43,212,224,.45)" };
+function aplicarTema(id) {
+  if (!TEMAS[id]) id = "noite";
+  const t2 = TEMAS[id], n = parseInt(t2.c1.slice(1), 16);
+  TEMA = { id, c1: t2.c1, c2: t2.c2, c1a: `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},.45)` };
+  document.documentElement.dataset.tema = id;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = t2.bg;
+  try {
+    localStorage.setItem("rj.tema", id);
+  } catch {
+  }
+  document.querySelectorAll("#temas [data-tema]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.tema === id)));
+}
+(() => {
+  let id = "noite";
+  try {
+    id = localStorage.getItem("rj.tema") || "noite";
+  } catch {
+  }
+  aplicarTema(id);
+  document.querySelectorAll("#temas [data-tema]").forEach((b) => b.addEventListener("click", () => aplicarTema(b.dataset.tema)));
+})();
 var MEU_BUILD = (() => {
   try {
     return new URL(import.meta.url).searchParams.get("v") || "";
@@ -2344,16 +4152,16 @@ var store = {
     }
   }
 };
-var PAISES = { BR: "Brasil", PT: "Portugal", US: "Estados Unidos", AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: "Col\xF4mbia", MX: "M\xE9xico", ES: "Espanha", IT: "It\xE1lia", FR: "Fran\xE7a", DE: "Alemanha", GB: "Reino Unido", JP: "Jap\xE3o", AO: "Angola", MZ: "Mo\xE7ambique" };
+var PAISES = { BR: "Brasil", PT: "Portugal", US: t("Estados Unidos"), AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: t("Col\xF4mbia"), MX: t("M\xE9xico"), ES: "Espanha", IT: t("It\xE1lia"), FR: t("Fran\xE7a"), DE: "Alemanha", GB: t("Reino Unido"), JP: t("Jap\xE3o"), AO: "Angola", MZ: t("Mo\xE7ambique") };
 var flag = (c) => c && c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map((x) => 127397 + x.charCodeAt(0))) : "";
-var pad = (n) => String(n).padStart(2, "0");
-var mmss = (s) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
-var num = (n, d = 0) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+var pad2 = (n) => String(n).padStart(2, "0");
+var mmss = (s) => `${pad2(Math.floor(s / 60))}:${pad2(Math.floor(s % 60))}`;
+var num = (n, d = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 var dayKey = (d) => {
   const x = new Date(d);
-  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, goal: "free", sens: "normal" }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, fundo: "", goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -2368,6 +4176,7 @@ async function api(path, opts = {}) {
     d = await r.json();
   } catch {
   }
+  if (d && typeof d.erro === "string") d.erro = t(d.erro);
   if (r.status === 401 && token && !/^\/api\/(login|register|account)/.test(path)) {
     sairLocal();
   }
@@ -2378,7 +4187,7 @@ function sairLocal() {
   user = null;
   history = [];
   pending = [];
-  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest"].forEach((k) => {
+  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas"].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {
@@ -2388,9 +4197,9 @@ function sairLocal() {
   $("result").hidden = true;
   irParaEntrar();
 }
-function toast(t) {
+function toast(t2) {
   const el = $("toast");
-  el.textContent = t;
+  el.textContent = t2;
   el.classList.add("on");
   clearTimeout(toast.t);
   toast.t = setTimeout(() => el.classList.remove("on"), 2800);
@@ -2404,51 +4213,86 @@ function show(id) {
   if (id === "rank") loadRank();
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
+var exAtual = () => exercicioValido(profile.ex) ? profile.ex : "";
+var metaAtual = () => exAtual() ? (profile.metasEx || {})[exAtual()] || "free" : profile.goal;
+function definirMeta(id) {
+  if (exAtual()) profile.metasEx = { ...profile.metasEx, [exAtual()]: id };
+  else profile.goal = id;
+  saveProfile();
+  renderGoals();
+}
+var kcalDe = (secs, kg, ex) => kcal(secs, kg) * (ex ? EXERCICIOS[ex].met / MET_PULO : 1);
+var kcalPartes = (partes) => partes.reduce((a, x) => a + kcalDe(x.secs, profile.kg, x.ex), 0);
+var textoPartes = (partes) => partes.map((x) => `${num(x.n)} ${x.ex ? nomeReps(x.ex, x.n) : x.n === 1 ? t("salto") : t("saltos")}`).join(" \xB7 ");
+var unidade = (n, ex) => ex ? nomeReps(ex, n) : t("saltos");
+function renderExercicio() {
+  const ex = exAtual();
+  document.querySelectorAll("#exs [data-ex]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.ex === (ex || "corda"))));
+  $("dicaPos").textContent = t(ex ? EXERCICIOS[ex].onde : DICA_CORDA);
+  $("ropeLbl").hidden = !!ex;
+  $("halterLbl").hidden = ex !== "rosca";
+  $("halter").value = profile.halter || "";
+  $("metaJ").placeholder = t(ex ? "Outra meta de repeti\xE7\xF5es (ex.: 25)" : "Outra meta de saltos (ex.: 750)");
+  $("metaJ").min = ex ? 1 : 10;
+  $("metaJ").max = ex ? 1e3 : 5e3;
+  renderGoals();
+}
+var DICA_CORDA = "Apoie o celular em p\xE9 no ch\xE3o com a c\xE2mera frontal. Pode ficar a cerca de 1 metro, com cabe\xE7a e ombros na tela, ou mais longe, com o corpo inteiro.";
+document.querySelectorAll("#exs [data-ex]").forEach((b) => b.addEventListener("click", () => {
+  profile.ex = b.dataset.ex;
+  saveProfile();
+  renderExercicio();
+}));
+$("halter").addEventListener("change", (e) => {
+  const v = +String(e.target.value).replace(",", ".");
+  profile.halter = v > 0 && v <= 100 ? Math.round(v * 10) / 10 : 0;
+  e.target.value = profile.halter || "";
+  saveProfile();
+});
+var GRUPOS_EX = [
+  ["Tempo", [["free", "Livre"], ["t30", t("30 s")], ["t60", t("1 min")], ["t180", t("3 min")]]],
+  ["Repeti\xE7\xF5es", [["j10", "10"], ["j15", "15"], ["j20", "20"], ["j30", "30"], ["j50", "50"]]]
+];
 var GRUPOS = [
-  ["Tempo", [["free", "Livre"], ["t60", "1 min"], ["t180", "3 min"], ["t300", "5 min"], ["t600", "10 min"]]],
+  ["Tempo", [["free", "Livre"], ["t60", t("1 min")], ["t180", t("3 min")], ["t300", t("5 min")], ["t600", t("10 min")]]],
   ["Saltos", [["j100", "100"], ["j200", "200"], ["j300", "300"], ["j500", "500"], ["j1000", "1.000"]]],
-  ["Calorias", [["k50", "50 kcal"], ["k100", "100 kcal"]]]
+  ["Calorias", [["k50", t("50 kcal")], ["k100", t("100 kcal")]]]
 ];
 function renderGoals() {
-  const box = $("goals");
+  const box = $("goals"), meta = metaAtual();
   box.innerHTML = "";
-  for (const [nome, itens] of GRUPOS) {
+  for (const [nome, itens] of exAtual() ? GRUPOS_EX : GRUPOS) {
     const lista = [...itens];
-    if (nome === "Saltos" && /^j\d+$/.test(profile.goal) && !itens.some((i) => i[0] === profile.goal)) lista.push([profile.goal, num(+profile.goal.slice(1))]);
-    const g = document.createElement("div");
-    g.className = "grp";
+    if (nome !== "Tempo" && nome !== "Calorias" && /^j\d+$/.test(meta) && !itens.some((i) => i[0] === meta)) lista.push([meta, num(+meta.slice(1))]);
+    const g2 = document.createElement("div");
+    g2.className = "grp";
     const l = document.createElement("span");
     l.className = "glabel";
-    l.textContent = nome;
-    g.appendChild(l);
+    l.textContent = t(nome);
+    g2.appendChild(l);
     const row = document.createElement("div");
     row.className = "chips";
     for (const [id, label] of lista) {
       const b = document.createElement("button");
       b.className = "chip";
       b.type = "button";
-      b.textContent = label;
+      b.textContent = t(label);
       b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", String(profile.goal === id));
-      b.onclick = () => {
-        profile.goal = id;
-        saveProfile();
-        renderGoals();
-      };
+      b.setAttribute("aria-checked", String(meta === id));
+      b.onclick = () => definirMeta(id);
       row.appendChild(b);
     }
-    g.appendChild(row);
-    box.appendChild(g);
+    g2.appendChild(row);
+    box.appendChild(g2);
   }
 }
 $("metaJok").addEventListener("click", () => {
   const n = Math.floor(+String($("metaJ").value).replace(",", "."));
-  if (!(n >= 10 && n <= 5e3)) return toast("Digite uma meta entre 10 e 5.000 saltos.");
-  profile.goal = "j" + n;
-  saveProfile();
+  const ex = exAtual();
+  if (ex ? !(n >= 1 && n <= 1e3) : !(n >= 10 && n <= 5e3)) return toast(ex ? t("Digite uma meta entre 1 e 1.000 repeti\xE7\xF5es.") : t("Digite uma meta entre 10 e 5.000 saltos."));
   $("metaJ").value = "";
-  renderGoals();
-  toast(`Meta definida: ${num(n)} saltos.`);
+  definirMeta("j" + n);
+  toast(tt`Meta definida: ${num(n)} ${unidade(n, ex)}.`);
 });
 var goalOf = (id) => id[0] === "t" ? { type: "time", v: +id.slice(1) } : id[0] === "k" ? { type: "kcal", v: +id.slice(1) } : id[0] === "j" ? { type: "jumps", v: +id.slice(1) } : { type: "free", v: 0 };
 function renderHome() {
@@ -2458,49 +4302,65 @@ function renderHome() {
     d2.setDate(d2.getDate() - (6 - i));
     return d2;
   });
-  const per = {};
+  const per = {}, ativo = {}, exHoje = {};
   let tj = 0, tk = 0;
   for (const h of history) {
     const k = dayKey(h.t);
     per[k] = (per[k] || 0) + h.jumps;
+    ativo[k] = true;
     if (k === today) {
+      if (exercicioValido(h.ex)) exHoje[h.ex] = (exHoje[h.ex] || 0) + h.reps;
       tj += h.jumps;
       tk += h.kcal;
     }
   }
+  const nm = String(profile.name || "").trim().split(/\s+/)[0];
+  $("hOla").textContent = nm ? tt`Ol\xE1, ${nm}` : "Ronald Jump";
+  $("hData").textContent = (/* @__PURE__ */ new Date()).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" });
   $("sToday").textContent = num(tj);
   $("sKcal").textContent = num(tk);
   let streak = 0, d = /* @__PURE__ */ new Date();
-  if (!per[dayKey(d)]) d.setDate(d.getDate() - 1);
-  while (per[dayKey(d)]) {
+  if (!ativo[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (ativo[dayKey(d)]) {
     streak++;
     d.setDate(d.getDate() - 1);
   }
   $("sStreak").textContent = streak;
+  const feitos = Object.entries(exHoje);
+  $("exHoje").hidden = !feitos.length;
+  $("exHoje").textContent = feitos.length ? t("Hoje: ") + feitos.map(([ex, n]) => `${num(n)} ${nomeReps(ex, n)}`).join(" \xB7 ") : "";
   const meta = profile.metaDia || 300, pct = Math.min(1, tj / meta);
   $("anelProg").style.strokeDashoffset = String(314 * (1 - pct));
   $("anel").classList.toggle("ok", pct >= 1);
   $("anelN").textContent = num(tj);
-  $("anelM").textContent = pct >= 1 ? `meta de ${num(meta)} batida! \u{1F389}` : `de ${num(meta)} saltos hoje`;
-  $("chama").textContent = streak ? `\u{1F525} ${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}` : "Comece sua sequ\xEAncia hoje";
+  $("anelM").textContent = pct >= 1 ? tt`meta de ${num(meta)} batida! \u{1F389}` : tt`de ${num(meta)} saltos hoje`;
+  $("chama").textContent = streak ? `\u{1F525} ${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}` : t("Comece sua sequ\xEAncia hoje");
+  const semana = days.reduce((a, x) => a + (per[dayKey(x)] || 0), 0);
+  $("sSemana").textContent = num(semana);
+  $("barsTot").textContent = tt`${num(semana)} saltos`;
   const max = Math.max(1, ...days.map((x) => per[dayKey(x)] || 0));
   $("bars").innerHTML = days.map((x) => {
     const v = per[dayKey(x)] || 0;
-    return `<div class="${dayKey(x) === today ? "today" : ""}" title="${num(v)} saltos"><i class="${v ? "has" : ""}" style="height:${Math.max(3, v / max * 82)}px"></i>${"DSTQQSS"[x.getDay()]}</div>`;
+    return `<div class="${dayKey(x) === today ? "today" : ""}" title="${num(v)} ${t("saltos")}"><i class="${v ? "has" : ""}" style="height:${Math.max(3, v / max * 82)}px"></i>${(LANG === "en" ? "SMTWTFS" : "DSTQQSS")[x.getDay()]}</div>`;
   }).join("");
+}
+function rotuloHist(h) {
+  if (!h.ex) return t("saltos");
+  if (!exercicioValido(h.ex)) return "";
+  return nomeReps(h.ex, h.reps) + (h.carga ? ` \xB7 ${num(h.carga, h.carga % 1 ? 1 : 0)} kg` : "");
 }
 function renderHistory() {
   const tot = history.reduce((a, h) => a + h.jumps, 0);
-  $("histTotal").textContent = history.length ? `${num(history.length)} treinos, ${num(tot)} saltos no total.` : "Seus treinos aparecem aqui depois do primeiro salto.";
+  $("histTotal").textContent = history.length ? tt`${num(history.length)} treinos, ${num(tot)} saltos no total.` : t("Seus treinos aparecem aqui depois do primeiro salto.");
   $("histList").innerHTML = history.slice(0, 100).map((h) => {
     const d = new Date(h.t);
-    return `<li><div>${d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" })}, ${pad(d.getHours())}:${pad(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.jumps)}</b></li>`;
+    return `<li><div>${d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "short" })}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}<small>${mmss(h.secs)} \xB7 ${num(h.kcal, 1)} kcal</small></div><b>${num(h.ex ? h.reps : h.jumps)}<small>${esc(rotuloHist(h))}</small></b></li>`;
   }).join("");
 }
 var rankPeriod = "week";
-document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-  rankPeriod = t.dataset.p;
-  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+document.querySelectorAll(".tab").forEach((t2) => t2.addEventListener("click", () => {
+  rankPeriod = t2.dataset.p;
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t2));
   loadRank();
 }));
 var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -2508,16 +4368,16 @@ function avatarHtml(nome, src) {
   return src ? `<img src="${src}" alt="">` : `<span>${esc(String(nome || "?").trim().charAt(0).toUpperCase() || "?")}</span>`;
 }
 async function loadRank() {
-  $("rankMsg").textContent = "Carregando\u2026";
+  $("rankMsg").textContent = t("Carregando\u2026");
   try {
     const r = await fetch(API + "/api/ranking?period=" + rankPeriod);
     if (!r.ok) throw 0;
     const d = await r.json();
-    $("rankMsg").textContent = d.users.length ? "" : "Ningu\xE9m no ranking ainda. Fa\xE7a um treino e seja o primeiro.";
+    $("rankMsg").textContent = d.users.length ? "" : t("Ningu\xE9m no ranking ainda. Fa\xE7a um treino e seja o primeiro.");
     $("rankUsers").innerHTML = d.users.map((u) => `<li class="${(u.r && user && user.pid ? u.r === user.pid : u.name === profile.name && u.country === profile.country) ? "me" : ""}"><i class="avatar">${avatarHtml(u.name, u.pid ? API + "/api/foto/" + u.pid + "?v=" + (u.fv || 0) : "")}</i><span>${flag(u.country)} ${esc(u.name)}</span><b>${num(u.jumps)}</b></li>`).join("");
-    $("rankCountries").innerHTML = d.countries.map((c) => `<li><span>${flag(c.country)} ${esc(PAISES[c.country] || c.country)}</span><b>${num(c.jumps)}</b></li>`).join("");
+    $("rankCountries").innerHTML = d.countries.map((c) => `<li><span>${flag(c.country)} ${esc(t(PAISES[c.country]) || c.country)}</span><b>${num(c.jumps)}</b></li>`).join("");
   } catch {
-    $("rankMsg").textContent = "Sem conex\xE3o com o ranking. Confira a internet e abra a aba de novo.";
+    $("rankMsg").textContent = t("Sem conex\xE3o com o ranking. Confira a internet e abra a aba de novo.");
   }
 }
 function renderProfile() {
@@ -2528,11 +4388,29 @@ function renderProfile() {
   $("pRank").checked = profile.rank;
   $("ropeToggle").checked = profile.rope;
   $("pRope").checked = profile.ropeSound;
-  $("pCountry").innerHTML = Object.entries(PAISES).map(([c, n]) => `<option value="${c}">${flag(c)} ${n}</option>`).join("");
+  $("pCountry").innerHTML = Object.entries(PAISES).map(([c, n]) => `<option value="${c}">${flag(c)} ${t(n)}</option>`).join("");
   $("pCountry").value = profile.country;
   $("pMetaDia").value = profile.metaDia || 300;
-  $("pPremios").textContent = `\u{1F3C5} Pr\xEAmios conquistados: ${num(profile.premios || 0)}`;
+  $("pPremios").textContent = tt`\u{1F3C5} Pr\xEAmios conquistados: ${num(profile.premios || 0)}`;
+  renderAlturas();
 }
+function renderAlturas() {
+  const melhor = Math.max(store.get("rj.altura", 0) || 0, ...history.map((h) => h.jumps || 0));
+  $("altTotal").textContent = tt`${ALTURAS.filter((a) => a.n <= melhor).length} de ${ALTURAS.length}`;
+  $("altLista").innerHTML = ALTURAS.map((a) => `<li class="${a.n <= melhor ? "" : "falta"}"><canvas width="240" height="240" aria-hidden="true"></canvas><b>${tt`${num(a.n)} saltos`}</b><small>${t(a.nome)}, +${BONUS[a.n]}</small></li>`).join("");
+  $("altLista").querySelectorAll("canvas").forEach((c, i) => pintarMoeda(c, ALTURAS[i]));
+  renderMoedas();
+}
+function saldoMoedas() {
+  const s = store.get("rj.moedas", null);
+  return Number.isFinite(s) ? s : history.reduce((a, h) => a + moedasDe(h.jumps), 0);
+}
+function renderMoedas() {
+  const n = num(saldoMoedas());
+  $("hMoedas").textContent = n;
+  $("pMoedas").textContent = n;
+}
+document.querySelectorAll(".moedaIc").forEach((c) => pintarMoeda(c));
 async function salvarConta() {
   saveProfile();
   if (!token) return;
@@ -2580,6 +4458,39 @@ $("ropeToggle").addEventListener("change", (e) => {
   profile.rope = e.target.checked;
   saveProfile();
 });
+function renderFundo() {
+  const atual = fundoValido(profile.fundo) ? profile.fundo : "";
+  document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.fundo === atual)));
+  carregarFundo(atual);
+}
+for (const [id, f] of Object.entries(FUNDOS)) {
+  const b = document.createElement("button"), i = document.createElement("img");
+  b.type = "button";
+  b.setAttribute("role", "radio");
+  b.dataset.fundo = id;
+  i.src = f.mini;
+  i.alt = "";
+  b.append(i, t(f.nome));
+  $("fundos").append(b);
+}
+document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListener("click", () => {
+  profile.fundo = b.dataset.fundo;
+  saveProfile();
+  renderFundo();
+}));
+renderFundo();
+function mostrarGravar() {
+  const pode = podeGravar();
+  $("gravarLbl").hidden = !pode;
+  $("gravarToggle").checked = pode && profile.gravar;
+  $("gravarDica").hidden = !(pode && profile.gravar);
+}
+$("gravarToggle").addEventListener("change", (e) => {
+  profile.gravar = e.target.checked;
+  saveProfile();
+  mostrarGravar();
+});
+mostrarGravar();
 $("pRope").addEventListener("change", (e) => {
   profile.ropeSound = e.target.checked;
   saveProfile();
@@ -2602,7 +4513,7 @@ function atualizarAvatares() {
   $("pFotoRem").hidden = !minhaFotoUrl;
   $("pFotoRankLbl").hidden = !minhaFotoUrl;
   $("pFotoRank").checked = !!(user && user.fotoRanking);
-  $("pFotoBtn").textContent = minhaFotoUrl ? "Trocar foto" : "Escolher foto";
+  $("pFotoBtn").textContent = minhaFotoUrl ? t("Trocar foto") : t("Escolher foto");
 }
 async function carregarMinhaFoto() {
   if (minhaFotoUrl) {
@@ -2643,17 +4554,17 @@ $("pFotoInput").addEventListener("change", async (e) => {
   const arq = e.target.files && e.target.files[0];
   e.target.value = "";
   if (!arq) return;
-  if (!/^image\//.test(arq.type)) return toast("Escolha uma imagem.");
+  if (!/^image\//.test(arq.type)) return toast(t("Escolha uma imagem."));
   try {
     const foto = await fotoParaJpeg(arq);
     const r = await api("/api/foto", { method: "PUT", body: { foto } });
-    if (!r.ok) return toast(r.d.erro || "N\xE3o foi poss\xEDvel salvar a foto.");
+    if (!r.ok) return toast(r.d.erro || t("N\xE3o foi poss\xEDvel salvar a foto."));
     user = r.d.user;
     store.set("rj.user", user);
     await carregarMinhaFoto();
-    toast("Foto atualizada.");
+    toast(t("Foto atualizada."));
   } catch {
-    toast("N\xE3o consegui usar essa foto. Tente outra.");
+    toast(t("N\xE3o consegui usar essa foto. Tente outra."));
   }
 });
 $("pFotoRem").addEventListener("click", async () => {
@@ -2662,8 +4573,8 @@ $("pFotoRem").addEventListener("click", async () => {
     user = r.d.user;
     store.set("rj.user", user);
     await carregarMinhaFoto();
-    toast("Foto removida.");
-  } else toast("N\xE3o foi poss\xEDvel remover agora.");
+    toast(t("Foto removida."));
+  } else toast(t("N\xE3o foi poss\xEDvel remover agora."));
 });
 $("pFotoRank").addEventListener("change", async (e) => {
   const r = await api("/api/me", { method: "PATCH", body: { fotoRanking: e.target.checked } }).catch(() => null);
@@ -2672,7 +4583,7 @@ $("pFotoRank").addEventListener("change", async (e) => {
     store.set("rj.user", user);
   } else {
     e.target.checked = !e.target.checked;
-    toast("N\xE3o foi poss\xEDvel salvar agora.");
+    toast(t("N\xE3o foi poss\xEDvel salvar agora."));
   }
 });
 var deferred = null;
@@ -2692,19 +4603,25 @@ if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $("iosHin
 var actx = null;
 function beep(freq, ms, vol = 0.12) {
   if (!profile.sound || !actx) return;
-  const o = actx.createOscillator(), g = actx.createGain();
+  const o = actx.createOscillator(), g2 = actx.createGain();
   o.frequency.value = freq;
-  g.gain.value = vol;
-  o.connect(g);
-  g.connect(actx.destination);
+  g2.gain.value = vol;
+  o.connect(g2);
+  g2.connect(saida(actx));
   o.start();
-  g.gain.exponentialRampToValueAtTime(1e-4, actx.currentTime + ms / 1e3);
+  g2.gain.exponentialRampToValueAtTime(1e-4, actx.currentTime + ms / 1e3);
   o.stop(actx.currentTime + ms / 1e3 + 0.02);
 }
 var buzz = (ms) => {
   if (profile.sound && navigator.vibrate) navigator.vibrate(ms);
 };
 var landmarker = null;
+var comRecorte = false;
+async function ligarRecorte(lmk, sim) {
+  if (comRecorte === sim) return;
+  await lmk.setOptions({ outputSegmentationMasks: sim });
+  comRecorte = sim;
+}
 var loading = null;
 var delegateAtual = "";
 var soCPU = (() => {
@@ -2718,7 +4635,7 @@ async function loadModel(onStatus) {
   if (landmarker) return landmarker;
   if (loading) return loading;
   loading = (async () => {
-    onStatus("Carregando o detector de movimento\u2026");
+    onStatus(t("Carregando o detector de movimento\u2026"));
     const { FilesetResolver, PoseLandmarker } = await import("/vendor/mediapipe/vision_bundle.mjs");
     const fileset = await FilesetResolver.forVisionTasks("/vendor/mediapipe/wasm");
     let url = "/model/pose_landmarker_lite.task";
@@ -2762,6 +4679,7 @@ function trocarParaCPU() {
   } catch {
   }
   landmarker = null;
+  comRecorte = false;
   return loadModel(() => {
   });
 }
@@ -2786,11 +4704,11 @@ function estado(tipo) {
     return;
   }
   const cfg = {
-    pronto: ["ok", "\u25B6", "PODE COME\xC7AR", ""],
+    pronto: ["ok", "\u25B6", t("PODE COME\xC7AR"), ""],
     start: ["ok", "\u25B6", "START!", ""],
     contando: ["ok", "\u25CF", "CONTANDO", "compacto"],
-    fora: ["ruim", "\u2715", "FORA DA POSI\xC7\xC3O", ""],
-    foraRun: ["ruim", "\u2715", "FORA DA \xC1REA \xB7 N\xC3O EST\xC1 CONTANDO", "longo"]
+    fora: ["ruim", "\u2715", t("FORA DA POSI\xC7\xC3O"), ""],
+    foraRun: ["ruim", "\u2715", t("FORA DA \xC1REA \xB7 N\xC3O EST\xC1 CONTANDO"), "longo"]
   }[tipo];
   b.className = cfg[0];
   $("sinalDot").className = "dot " + (cfg[0] === "ok" ? "v" : "r");
@@ -2817,10 +4735,10 @@ function cueArea(tipo) {
 }
 var W = { running: false, raf: 0, stream: null, lock: null, sess: 0, soltarT: 0 };
 var DPR_CAM = () => Math.min(devicePixelRatio || 1, 1.5);
-var cameraViva = () => !!W.stream && W.stream.getVideoTracks().some((t) => t.readyState === "live");
+var cameraViva = () => !!W.stream && W.stream.getVideoTracks().some((t2) => t2.readyState === "live");
 function pararCamera() {
   clearTimeout(W.soltarT);
-  if (W.stream) W.stream.getTracks().forEach((t) => t.stop());
+  if (W.stream) W.stream.getTracks().forEach((t2) => t2.stop());
   W.stream = null;
   video.srcObject = null;
 }
@@ -2841,7 +4759,7 @@ async function abrirCamera(sess, tentativas = 2) {
       if (i > 0) await esperar(400);
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
       if (sess !== W.sess) {
-        s.getTracks().forEach((t) => t.stop());
+        s.getTracks().forEach((t2) => t2.stop());
         return false;
       }
       W.stream = s;
@@ -2854,7 +4772,7 @@ async function abrirCamera(sess, tentativas = 2) {
     if (sess !== W.sess) return false;
     pararCamera();
   }
-  throw Object.assign(new Error("sem imagem"), { name: "SemImagem" });
+  throw Object.assign(new Error(t("sem imagem")), { name: "SemImagem" });
 }
 var video = document.createElement("video");
 video.playsInline = true;
@@ -2873,7 +4791,23 @@ function fit() {
   return [w, h];
 }
 var vis = (lm, i) => lm[i] ? lm[i].visibility ?? 1 : 0;
+function mostrarBolsa(n) {
+  const el = $("bolsaN");
+  if (el.textContent === String(n)) return;
+  el.textContent = n;
+  el.parentNode.classList.remove("pop");
+  void el.offsetWidth;
+  el.parentNode.classList.add("pop");
+}
+function mostrarContagem(n) {
+  const el = $("hCount");
+  el.textContent = n;
+  el.classList.remove("pop");
+  void el.offsetWidth;
+  el.classList.add("pop");
+}
 async function startWorkout() {
+  if (precisaComprar()) return mostrarPaywall();
   if (!$("workout").hidden) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -2883,23 +4817,35 @@ async function startWorkout() {
   $("workout").hidden = false;
   $("stop").hidden = true;
   $("hCount").textContent = "0";
-  $("hFood").textContent = "Continue pulando\u2026";
+  $("hFood").textContent = t("Continue pulando\u2026");
   $("hKcalBig").textContent = "0";
   $("hTime").textContent = "00:00";
   $("hKcal").textContent = "0,0";
-  const goal = goalOf(profile.goal);
+  const ex = W.ex = exAtual();
+  $("bolsa").hidden = !!ex && ex !== "misto";
+  $("hPartes").textContent = "";
+  W.partes = null;
+  $("bolsaN").textContent = "0";
+  $("hUn").textContent = ex ? t(EXERCICIOS[ex].nome) : "";
+  const goal = goalOf(metaAtual());
   $("goalbar").hidden = goal.type === "free";
   $("goalfill").style.width = "0";
-  const msg = (t) => $("hMsg").textContent = t;
+  const msg = (t2) => $("hMsg").textContent = t2;
   const sess = ++W.sess;
   const modelo = loadModel(() => {
   });
   modelo.catch(() => {
   });
   try {
-    msg("Abrindo a c\xE2mera\u2026");
+    msg(t("Abrindo a c\xE2mera\u2026"));
     if (!await abrirCamera(sess)) return;
-    if (profile.dicas < 2) {
+    if (ex) {
+      if (!(profile.dicasEx || {})[ex]) {
+        profile.dicasEx = { ...profile.dicasEx, [ex]: 1 };
+        saveProfile();
+        abrirDica(true);
+      }
+    } else if (profile.dicas < 2) {
       profile.dicas++;
       saveProfile();
       abrirDica(true);
@@ -2908,20 +4854,28 @@ async function startWorkout() {
     if (sess !== W.sess) return;
     endWorkout(true);
     const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-    toast(e && e.name === "NotAllowedError" ? iphone ? "Permita a c\xE2mera: no iPhone, abra Ajustes > Apps > Safari > C\xE2mera e escolha Permitir." : "Permita o uso da c\xE2mera nas configura\xE7\xF5es do navegador e tente de novo." : e && (e.name === "NotReadableError" || e.name === "SemImagem") ? "A c\xE2mera n\xE3o mandou imagem. Feche outros apps que usam a c\xE2mera e tente de novo." : "N\xE3o consegui abrir a c\xE2mera neste aparelho.");
+    toast(e && e.name === "NotAllowedError" ? iphone ? t("Permita a c\xE2mera: no iPhone, abra Ajustes > Apps > Safari > C\xE2mera e escolha Permitir.") : t("Permita o uso da c\xE2mera nas configura\xE7\xF5es do navegador e tente de novo.") : e && (e.name === "NotReadableError" || e.name === "SemImagem") ? t("A c\xE2mera n\xE3o mandou imagem. Feche outros apps que usam a c\xE2mera e tente de novo.") : t("N\xE3o consegui abrir a c\xE2mera neste aparelho."));
     return;
   }
   let lmk;
   if (sess !== W.sess) return;
-  if (!landmarker) msg("Carregando o detector de movimento\u2026");
+  if (!landmarker) msg(t("Carregando o detector de movimento\u2026"));
   try {
     lmk = await Promise.race([modelo, new Promise((_, no) => setTimeout(() => no(new Error("demorou")), 45e3))]);
   } catch (e) {
     console.error(e);
     if (sess !== W.sess) return;
     endWorkout(true);
-    toast("N\xE3o consegui carregar o detector. Verifique a internet e tente de novo.");
+    toast(t("N\xE3o consegui carregar o detector. Verifique a internet e tente de novo."));
     return;
+  }
+  if (sess !== W.sess) return;
+  let fundo = fundoValido(profile.fundo) ? criarFundo(profile.fundo) : null;
+  try {
+    await ligarRecorte(lmk, !!fundo);
+  } catch (e) {
+    console.error(e);
+    fundo = null;
   }
   if (sess !== W.sess) return;
   try {
@@ -2936,7 +4890,23 @@ async function startWorkout() {
     W.lock = null;
     return;
   }
-  const counter = new JumpCounter({ up: { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05 });
+  const upPulo = { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05;
+  const counter = ex === "misto" ? new ContadorMisto(profile.sens, upPulo) : ex ? new ContadorExercicio(ex, profile.sens) : new JumpCounter({ up: upPulo });
+  const kcalAgora = () => ex === "misto" ? kcalPartes(counter.partes(active)) : kcalDe(active, profile.kg, ex);
+  const premiarSaltos = (n) => {
+    if (n % 10 === 0 && !comemorando() && !BONUS[n]) {
+      mostrarBolsa(moedasDe(n));
+      if (profile.sound && actx && n % 50) somMoedinha(actx);
+    }
+    if (n % 50 === 0) {
+      profile.premios = (profile.premios || 0) + 1;
+      saveProfile();
+      renderProfile();
+      celebrate(n, { actx: profile.sound ? actx : null, vibrate: profile.sound, chegou: () => mostrarBolsa(moedasDe(ex ? counter.saltos : counter.count)) });
+      const k50 = kcalAgora(), cf50 = comida(k50);
+      kcalPop(tt`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
+    }
+  };
   let mode = "tronco", modeSince = 0;
   let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
@@ -2959,17 +4929,17 @@ async function startWorkout() {
     if (reconectando || sess !== W.sess) return;
     reconectando = true;
     reconexoes++;
-    msg("Reconectando a c\xE2mera\u2026");
+    msg(t("Reconectando a c\xE2mera\u2026"));
     try {
       pararCamera();
       if (reconexoes > 3 || !await abrirCamera(sess)) throw 0;
       vigiarQuadros();
-      W.stream.getVideoTracks().forEach((t) => t.addEventListener("ended", aoTerminarTrilha));
+      W.stream.getVideoTracks().forEach((t2) => t2.addEventListener("ended", aoTerminarTrilha));
       ultimoQuadroT = performance.now();
       msg("");
     } catch {
       if (sess !== W.sess) return;
-      toast("A c\xE2mera parou de mandar imagem. Seu treino foi salvo at\xE9 aqui.");
+      toast(t("A c\xE2mera parou de mandar imagem. Seu treino foi salvo at\xE9 aqui."));
       finish();
     } finally {
       reconectando = false;
@@ -2978,7 +4948,7 @@ async function startWorkout() {
   const aoTerminarTrilha = () => {
     if (sess === W.sess && W.running) reconectarCamera();
   };
-  if (W.stream) W.stream.getVideoTracks().forEach((t) => t.addEventListener("ended", aoTerminarTrilha));
+  if (W.stream) W.stream.getVideoTracks().forEach((t2) => t2.addEventListener("ended", aoTerminarTrilha));
   const reiniciarRastreio = (now) => {
     if (reiniciando || now - ultimoReinicio < 1500) return;
     reiniciando = true;
@@ -2995,20 +4965,20 @@ async function startWorkout() {
   W.running = true;
   W.pausa = false;
   W.end = null;
-  W.premios = [];
   W.tempos = [];
   W.meta = false;
+  W.gravou = false;
   estadoAtual = "";
   const ondas = [];
   let ultimoH = 0;
-  msg("Fique de frente, com a cabe\xE7a e os ombros na tela");
+  msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
     if (!W.running || sess !== W.sess) return;
     W.raf = requestAnimationFrame(loop);
     const [cw, ch] = [innerWidth, innerHeight];
     if (cv.width !== Math.round(cw * DPR_CAM()) || cv.height !== Math.round(ch * DPR_CAM())) fit();
     const now = performance.now();
-    const trilhaMuda = !!W.stream && W.stream.getVideoTracks().every((t) => t.muted);
+    const trilhaMuda = !!W.stream && W.stream.getVideoTracks().every((t2) => t2.muted);
     if (video.currentTime !== lastVT && !trilhaMuda) ultimoQuadroT = now;
     if (!reconectando && (!cameraViva() || !W.pausa && now - ultimoQuadroT > 2500)) reconectarCamera();
     const vw = video.videoWidth, vh = video.videoHeight;
@@ -3020,20 +4990,26 @@ async function startWorkout() {
       lastVT = video.currentTime;
       novo = true;
       try {
-        const r = lmk.detectForVideo(video, now);
-        lm = r.landmarks && r.landmarks[0] || null;
+        if (fundo) lm = fundo.detectar(lmk, video, now);
+        else {
+          const r = lmk.detectForVideo(video, now);
+          lm = r.landmarks && r.landmarks[0] || null;
+        }
         errosSeguidos = 0;
       } catch (e) {
         if (++errosSeguidos >= 15 && delegateAtual === "GPU") {
           trocandoCPU = true;
-          msg("Ajustando o detector para este celular\u2026");
+          msg(t("Ajustando o detector para este celular\u2026"));
           trocarParaCPU().then((m) => {
             lmk = m;
             msg("");
+            return ligarRecorte(m, !!fundo).catch(() => {
+              fundo = null;
+            });
           }).catch(() => {
             if (sess === W.sess) {
               endWorkout(true);
-              toast("N\xE3o consegui carregar o detector. Tente de novo.");
+              toast(t("N\xE3o consegui carregar o detector. Tente de novo."));
             }
           }).finally(() => {
             trocandoCPU = false;
@@ -3046,20 +5022,34 @@ async function startWorkout() {
       proxDet = now + Math.max(25, msDet + Math.max(15, msDet * 0.5));
       lmUlt = lm;
       lmUltT = now;
+      const lento = !!fundo && fundo.pesado(gasto);
+      if (lento || fundo && fundo.semRecorte()) {
+        fundo = null;
+        ligarRecorte(lmk, false).catch(() => {
+        });
+        toast(t(lento ? "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem." : "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera."));
+      }
     } else if (lmUlt && now - lmUltT < 150) lm = lmUlt;
     ctx.save();
     ctx.clearRect(0, 0, cw, ch);
+    const comFundo = !!fundo && fundo.pronto() && (phase === "run" || fundo.temPessoa());
+    if (comFundo) fundo.desenharFoto(ctx, cw, ch);
     ctx.translate(cw, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
-    ctx.fillStyle = "rgba(0,0,0,.28)";
+    if (comFundo) {
+      fundo.desenharSombra(ctx, ox, oy, vw * sc, vh * sc);
+      fundo.desenharPessoa(ctx, ox, oy, vw * sc, vh * sc);
+    } else ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
+    ctx.fillStyle = comFundo ? "rgba(0,0,0,.1)" : "rgba(0,0,0,.28)";
     ctx.fillRect(0, 0, cw, ch);
     const run = phase === "run", visMin = run ? VIS_RUN : VIS_POS;
     const shOk = !!lm && [L.ls, L.rs].every((i) => vis(lm, i) > visMin);
     const hipOk = !!lm && [L.lh, L.rh].every((i) => vis(lm, i) > visMin);
     const sw = shOk ? Math.hypot((lm[L.ls].x - lm[L.rs].x) * vw, (lm[L.ls].y - lm[L.rs].y) * vh) / vh : 0;
     let longe = false, perto = false, torsoOk, semPes = false;
-    if (run) torsoOk = shOk && sw > CORPO.ombrosRun && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.01 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.99;
+    const posEx = ex ? counter.posicao(lm, vw, vh, run) : null;
+    if (ex) torsoOk = posEx.ok;
+    else if (run) torsoOk = shOk && sw > CORPO.ombrosRun && Math.min(lm[L.ls].x, lm[L.rs].x) > 0.01 && Math.max(lm[L.ls].x, lm[L.rs].x) < 0.99;
     else {
       const corpo = shOk && hipOk;
       const pes = corpo && [0, L.la, L.ra].every((i) => vis(lm, i) > VIS_POS);
@@ -3077,7 +5067,8 @@ async function startWorkout() {
     }
     if (torsoOk) {
       const want = hipOk ? "tronco" : "ombros";
-      if (!run) {
+      if (ex) mode = "";
+      else if (!run) {
         mode = want;
         modeSince = 0;
       } else if (want !== mode) {
@@ -3094,7 +5085,7 @@ async function startWorkout() {
       swBoa = sw;
     }
     const lmD = torsoOk ? lm : run && boa && now - boaT < MANTER_POSE_MS ? boa : null, swD = torsoOk ? sw : swBoa;
-    const P = (i) => [ox + lmD[i].x * vw * sc, oy + lmD[i].y * vh * sc];
+    const P2 = (i) => [ox + lmD[i].x * vw * sc, oy + lmD[i].y * vh * sc];
     if (novo) {
       if (torsoOk) semCorpoDesde = 0;
       else {
@@ -3121,13 +5112,14 @@ async function startWorkout() {
         if (now - ruimDesde >= TOLERA_FALHA_MS) okSince = ruimDesde = 0;
       }
       if (!dicaAberta && !okSince) {
-        msg(!lm ? "Procurando voc\xEA\u2026 fique de frente para a c\xE2mera" : semPes ? "Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura" : longe ? "Chegue um pouco mais perto" : perto ? "Afaste s\xF3 um pouquinho" : "Fique no meio da tela, de frente para a c\xE2mera");
+        msg(ex ? posEx.msg : !lm ? t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") : semPes ? t("Afaste-se at\xE9 aparecer da cabe\xE7a at\xE9 a cintura") : longe ? t("Chegue um pouco mais perto") : perto ? t("Afaste s\xF3 um pouquinho") : t("Fique no meio da tela, de frente para a c\xE2mera"));
       }
       if (dicaAberta) estado("oculto");
       else estado(okSince ? "pronto" : "fora");
       if (okSince && torsoOk && now - okSince > POSICAO_MS) {
         phase = "run";
         $("stop").hidden = false;
+        if (profile.gravar) comecarVideo(counter, goal);
         t0 = lastTick = lastSeen = now;
         beep(1100, 300);
         buzz(60);
@@ -3147,7 +5139,7 @@ async function startWorkout() {
         active += (now - lastTick) / 1e3;
       } else if (!paused) {
         paused = true;
-        msg("Pausado: n\xE3o estou te vendo. Volte para o enquadramento.");
+        msg(t("Pausado: n\xE3o estou te vendo. Volte para o enquadramento."));
       }
       if (torsoOk) {
         semAreaDesde = 0;
@@ -3176,7 +5168,27 @@ async function startWorkout() {
           scale = sw * 1.3;
         }
       }
-      if (scale > 0 && novo) {
+      if (ex && novo) {
+        if (!torsoOk) counter.sumiu(now);
+        else if (counter.update(lm, vw, vh, now)) {
+          W.tempos.push(now);
+          if (counter.pulou) {
+            if (profile.ropeSound) somCorda(actx, counter.period);
+            else beep(880, 45);
+            premiarSaltos(counter.saltos);
+          } else if ((ex === "misto" ? counter.doAtual : counter.count) % 10 === 0) {
+            beep(880, 90);
+            setTimeout(() => beep(1320, 160), 100);
+          } else beep(880, 70);
+          buzz(20);
+          if (ex === "misto") {
+            mostrarContagem(counter.doAtual);
+            $("hUn").textContent = counter.atual ? t(EXERCICIOS[counter.atual].nome) : t("Pulo");
+            $("hPartes").textContent = textoPartes(counter.partes(active));
+          } else mostrarContagem(counter.count);
+        }
+      }
+      if (!ex && scale > 0 && novo) {
         const r = counter.update(y, scale, now);
         ultimoH = r.h;
         if (r.jumped) {
@@ -3186,23 +5198,12 @@ async function startWorkout() {
           if (profile.ropeSound) somCorda(actx, counter.period);
           else beep(880, 45);
           buzz(12);
-          if (counter.count % 50 === 0) {
-            const pr = premio(counter.count);
-            W.premios.push(pr.emoji);
-            profile.premios = (profile.premios || 0) + 1;
-            saveProfile();
-            renderProfile();
-            celebrate(counter.count, { actx: profile.sound ? actx : null, vibrate: profile.sound, premio: pr });
-            const k50 = kcal(active, profile.kg), cf50 = comida(k50);
-            kcalPop(`\u{1F525} ${num(k50, 1)} kcal queimadas`, cf50 ? cf50.texto : "");
-          }
-          $("hCount").textContent = counter.count;
-          $("hCount").classList.remove("pop");
-          void $("hCount").offsetWidth;
-          $("hCount").classList.add("pop");
+          premiarSaltos(counter.count);
+          mostrarContagem(counter.count);
         }
       }
-      const k = kcal(active, profile.kg);
+      const k = kcalAgora();
+      if (ex === "misto") W.partes = counter.partes(active);
       $("hTime").textContent = mmss(active);
       if (goal.type !== "free") {
         const frac = goal.type === "time" ? active / goal.v : goal.type === "kcal" ? k / goal.v : counter.count / goal.v;
@@ -3217,35 +5218,36 @@ async function startWorkout() {
       }
       W.end = { jumps: counter.count, secs: Math.round(active) };
     }
-    if (lmD) {
+    if (lmD && ex) desenharExercicio(ctx, P2, lmD, counter, TEMA, cw, ch, phase === "run");
+    else if (lmD) {
       ctx.fillStyle = "rgba(232,194,49,.85)";
       for (const i of hipOk && torsoOk ? [L.ls, L.rs, L.lh, L.rh] : [L.ls, L.rs]) {
-        const [x, y] = P(i);
+        const [x, y] = P2(i);
         ctx.beginPath();
         ctx.arc(x, y, 5, 0, 7);
         ctx.fill();
       }
-      if (phase === "run") efeitoChao(P, lmD, now, swD * vh * sc, ondas, ultimoH);
-      if (profile.rope && phase !== "position") drawRope(P, lmD, now, counter, lastJumpAt, swD * vh * sc, cw, ch);
+      if (phase === "run") efeitoChao(P2, lmD, now, swD * vh * sc, ondas, ultimoH);
+      if (profile.rope && phase !== "position") drawRope(P2, lmD, now, counter, lastJumpAt, swD * vh * sc, cw, ch);
     }
     ctx.restore();
   };
   loop();
 }
-function chaoDe(P, lm, swPx) {
-  const pes = [L.la, L.ra].filter((i) => vis(lm, i) > 0.3).map((i) => P(i));
+function chaoDe(P2, lm, swPx) {
+  const pes = [L.la, L.ra].filter((i) => vis(lm, i) > 0.3).map((i) => P2(i));
   if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.12 };
-  const a = P(L.ls), b2 = P(L.rs);
+  const a = P2(L.ls), b2 = P2(L.rs);
   return { x: (a[0] + b2[0]) / 2, y: (a[1] + b2[1]) / 2 + swPx * 3.6 };
 }
-function efeitoChao(P, lm, now, swPx, ondas, h) {
-  const c = chaoDe(P, lm, swPx), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
+function efeitoChao(P2, lm, now, swPx, ondas, h) {
+  const c = chaoDe(P2, lm, swPx), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
   ctx.save();
   ctx.fillStyle = "rgba(0,0,0,.38)";
   ctx.beginPath();
   ctx.ellipse(c.x, c.y, rx, rx * 0.22, 0, 0, 7);
   ctx.fill();
-  ctx.strokeStyle = "rgba(232,194,49,.45)";
+  ctx.strokeStyle = TEMA.c1a;
   ctx.lineWidth = 3;
   ctx.stroke();
   for (let i = ondas.length - 1; i >= 0; i--) {
@@ -3256,15 +5258,15 @@ function efeitoChao(P, lm, now, swPx, ondas, h) {
     }
     const r = swPx * 0.8 + a * swPx * 2.4;
     ctx.globalAlpha = 1 - a;
-    ctx.shadowColor = "#d4511a";
+    ctx.shadowColor = TEMA.c2;
     ctx.shadowBlur = 18;
     ctx.lineWidth = 2 + 7 * (1 - a);
-    ctx.strokeStyle = "#e8c231";
+    ctx.strokeStyle = TEMA.c1;
     ctx.beginPath();
     ctx.ellipse(c.x, c.y, r, r * 0.24, 0, 0, 7);
     ctx.stroke();
     ctx.lineWidth = 2 + 4 * (1 - a);
-    ctx.strokeStyle = "#d4511a";
+    ctx.strokeStyle = TEMA.c2;
     ctx.beginPath();
     ctx.ellipse(c.x, c.y, r * 0.65, r * 0.65 * 0.24, 0, 0, 7);
     ctx.stroke();
@@ -3281,12 +5283,12 @@ function efeitoChao(P, lm, now, swPx, ondas, h) {
 }
 var cordaAnc = null;
 var suave = (ant, alvo, a) => ant === void 0 ? alvo : ant + (alvo - ant) * a;
-function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
-  const [lsx, lsy] = P(L.ls), [rsx, rsy] = P(L.rs);
-  const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
-  const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
-  const feet = [L.la, L.ra].filter((i) => vis(lm, i) > 0.25).map((i) => P(i)[1]);
-  const nose = P(L.nose)[1];
+function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch) {
+  const [lsx, lsy] = P2(L.ls), [rsx, rsy] = P2(L.rs);
+  const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P2(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
+  const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P2(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
+  const feet = [L.la, L.ra].filter((i) => vis(lm, i) > 0.25).map((i) => P2(i)[1]);
+  const nose = P2(L.nose)[1];
   const feetY0 = feet.length ? Math.max(...feet) + 8 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 0.6, (ly0 + ry0) / 2 - swPx * 2);
   const A = cordaAnc || (cordaAnc = {});
   A.lx = suave(A.lx, lx0, 0.45);
@@ -3303,10 +5305,10 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     const alvo = nivel2 >= 0 ? hy + (topo - hy) * nivel2 : hy + (base - hy) * -nivel2;
     const dx = Math.abs(A.rx - A.lx), dir = A.lx < A.rx ? 1 : -1;
     const larg = Math.max(swPx * 1.8, dx + swPx * 0.9), e = (larg - dx) / 2 * 2.6, cy = hy + (alvo - hy) * 1.33;
-    const g = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
-    g.addColorStop(0, "#d4511a");
-    g.addColorStop(0.5, "#e8c231");
-    g.addColorStop(1, "#d4511a");
+    const g2 = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
+    g2.addColorStop(0, TEMA.c2);
+    g2.addColorStop(0.5, TEMA.c1);
+    g2.addColorStop(1, TEMA.c2);
     const caminho = () => {
       ctx.beginPath();
       ctx.moveTo(A.lx, A.ly);
@@ -3315,14 +5317,14 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     ctx.save();
     ctx.lineCap = "round";
     ctx.globalAlpha = alfa * 0.35;
-    ctx.strokeStyle = "#d4511a";
+    ctx.strokeStyle = TEMA.c2;
     ctx.lineWidth = 17;
-    ctx.shadowColor = "#e8c231";
+    ctx.shadowColor = TEMA.c1;
     ctx.shadowBlur = 26;
     caminho();
     ctx.stroke();
     ctx.globalAlpha = alfa;
-    ctx.strokeStyle = g;
+    ctx.strokeStyle = g2;
     ctx.lineWidth = 7;
     ctx.shadowBlur = 14;
     caminho();
@@ -3343,22 +5345,40 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     ctx.moveTo(x, y - 2);
     ctx.lineTo(x, y + 20);
     ctx.stroke();
-    ctx.fillStyle = "#e8c231";
+    ctx.fillStyle = TEMA.c1;
     ctx.beginPath();
     ctx.arc(x, y - 3, 8, 0, 7);
     ctx.fill();
   }
   ctx.restore();
 }
+var dicaCordaHtml = null;
+function montarDica() {
+  const ol = document.querySelector("#dica ol"), ex = W.ex;
+  if (!ol) return;
+  if (dicaCordaHtml === null) dicaCordaHtml = ol.innerHTML;
+  document.querySelector("#dica svg").toggleAttribute("hidden", !!ex);
+  if (!ex) {
+    ol.innerHTML = dicaCordaHtml;
+    return;
+  }
+  ol.innerHTML = "";
+  for (const d of EXERCICIOS[ex].dicas) {
+    const li = document.createElement("li");
+    li.textContent = t(d);
+    ol.appendChild(li);
+  }
+}
 function abrirDica(sim) {
   dicaAberta = !!sim;
+  if (sim) montarDica();
   $("dica").hidden = !sim;
 }
 $("dicaOk").addEventListener("click", () => abrirDica(false));
 $("ajuda").addEventListener("click", () => abrirDica(true));
 var kcalPopT = 0;
 function kcalPop(t1, t2, tent = 0) {
-  if (!$("banner").hidden) {
+  if (comemorando()) {
     if (tent < 5) setTimeout(() => {
       if (W.running) kcalPop(t1, t2, tent + 1);
     }, 1200);
@@ -3376,9 +5396,94 @@ function kcalPop(t1, t2, tent = 0) {
     el.hidden = true;
   }, 3400);
 }
+var video1 = { file: null, url: "", salvo: false, vez: 0 };
+function comecarVideo(counter, goal) {
+  const ok = iniciarGravacao({
+    camadas: [cv, $("fx")],
+    actx,
+    tema: () => TEMA,
+    lerEstado: () => {
+      const segs = W.end ? W.end.secs : 0, k = W.partes ? kcalPartes(W.partes) : kcalDe(segs, profile.kg, W.ex), misto = W.ex === "misto";
+      return {
+        saltos: misto ? counter.doAtual : counter.count,
+        rotulo: misto ? counter.count ? unidade(counter.doAtual, counter.atual) : t("Tudo junto") : unidade(counter.count, W.ex),
+        segs,
+        kcal: k,
+        frac: goal.type === "free" ? 0 : (goal.type === "time" ? segs : goal.type === "kcal" ? k : counter.count) / goal.v,
+        moedas: W.ex && !misto ? null : +$("bolsaN").textContent
+      };
+    },
+    aoLimite: () => {
+      $("recPill").hidden = true;
+      toast(t("O v\xEDdeo chegou a 10 minutos e parou de gravar. O treino continua."));
+    }
+  });
+  W.gravou = ok;
+  $("recPill").hidden = !ok;
+  $("recPill").classList.remove("parado");
+  if (!ok) toast(t("N\xE3o consegui gravar o v\xEDdeo neste aparelho. O treino continua normal."));
+}
+function limparVideo() {
+  video1.vez++;
+  const el = $("rVideo");
+  try {
+    el.pause();
+  } catch {
+  }
+  el.removeAttribute("src");
+  if (video1.url) URL.revokeObjectURL(video1.url);
+  video1.file = null;
+  video1.url = "";
+  video1.salvo = false;
+  $("rVideoBox").hidden = true;
+}
+async function fecharVideo() {
+  const vez = ++video1.vez;
+  $("rVideoBox").hidden = false;
+  $("rVideo").hidden = true;
+  $("rVideoBtn").hidden = true;
+  $("rVideoMsg").textContent = t("Preparando o v\xEDdeo\u2026");
+  const file = await terminarGravacao().catch(() => null);
+  if (vez !== video1.vez) return;
+  if (!file) {
+    $("rVideoMsg").textContent = t("O v\xEDdeo n\xE3o ficou pronto neste aparelho. No pr\xF3ximo treino, use a Grava\xE7\xE3o de Tela do celular.");
+    return;
+  }
+  video1.file = file;
+  video1.url = URL.createObjectURL(file);
+  $("rVideo").src = video1.url;
+  $("rVideo").hidden = false;
+  $("rVideoBtn").hidden = false;
+  $("rVideoMsg").textContent = tt`${num(file.size / 1048576, 1)} MB · só neste celular. Salve antes de sair desta tela.`;
+}
+var podePerderVideo = () => !video1.file || video1.salvo || confirm(t("O v\xEDdeo ainda n\xE3o foi salvo. Sair mesmo assim?"));
+$("rVideoBtn").addEventListener("click", async () => {
+  const file = video1.file;
+  if (!file) return;
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      video1.salvo = true;
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  const a = document.createElement("a");
+  a.href = video1.url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  video1.salvo = true;
+  toast(t("V\xEDdeo salvo nos downloads."));
+});
 function endWorkout(silent, manterCamera) {
+  $("recPill").hidden = true;
+  if (!manterCamera) descartarGravacao();
   abrirDica(false);
   estado("oculto");
+  pararComemoracao();
   $("kcalPop").hidden = true;
   $("pausa").hidden = true;
   W.pausa = false;
@@ -3398,17 +5503,33 @@ function endWorkout(silent, manterCamera) {
   $("cd").hidden = true;
 }
 function finish() {
-  const e = W.end || { jumps: 0, secs: 0 };
+  const e = W.end || { jumps: 0, secs: 0 }, ex = W.ex || "";
   endWorkout(false, true);
+  limparVideo();
   if (e.jumps < 1 || e.secs < 3) {
-    toast("Treino muito curto, nada foi salvo.");
+    descartarGravacao();
+    toast(t("Treino muito curto, nada foi salvo."));
     return;
   }
-  const k = kcal(e.secs, profile.kg), item = { t: Date.now(), jumps: e.jumps, secs: e.secs, kcal: +k.toFixed(1) };
-  history.unshift(item);
+  const partes = ex === "misto" ? W.partes || [] : [{ ex, n: e.jumps, secs: e.secs }];
+  const agora = Date.now();
+  const itens = partes.map((x, i) => {
+    const secs = ex === "misto" ? Math.max(x.ex ? 3 : 5, Math.ceil(x.n / 2.5), Math.round(x.secs)) : x.secs;
+    const feito = x.ex ? { jumps: 0, ex: x.ex, reps: x.n, ...x.ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: x.n };
+    return { t: agora - i, ...feito, secs, kcal: +kcalDe(x.secs, profile.kg, x.ex).toFixed(1) };
+  });
+  const k = kcalPartes(partes), item = { ...itens[0], jumps: itens.reduce((a, x) => a + x.jumps, 0), secs: e.secs, kcal: +k.toFixed(1), ...ex ? { ex } : {} };
+  const ganhou = moedasDe(item.jumps), saldo = saldoMoedas() + ganhou;
+  history.unshift(...itens);
+  store.set("rj.moedas", saldo);
   history = history.slice(0, 500);
   store.set("rj.hist", history);
+  store.set("rj.altura", Math.max(store.get("rj.altura", 0) || 0, item.jumps));
+  renderAlturas();
   $("rJumps").textContent = num(e.jumps);
+  $("rUn").textContent = unidade(e.jumps, ex);
+  $("rPartes").textContent = ex === "misto" ? textoPartes(partes) : "";
+  $("rPaceUn").textContent = ex ? t("por minuto") : t("saltos/min");
   $("rTime").textContent = mmss(e.secs);
   $("rKcal").textContent = num(k, 1);
   $("rPace").textContent = num(Math.round(e.jumps / e.secs * 60));
@@ -3416,26 +5537,33 @@ function finish() {
   $("kcalRes").hidden = !cf;
   if (cf) {
     $("rEmoji").textContent = cf.emoji;
-    $("rKcalTxt").textContent = `Voc\xEA queimou ${num(k, 1)} kcal`;
+    $("rKcalTxt").textContent = tt`Voc\xEA queimou ${num(k, 1)} kcal`;
     $("rFood").textContent = cf.texto;
   }
-  $("rPremios").textContent = W.premios && W.premios.length ? "Pr\xEAmios deste treino: " + W.premios.join(" ") : "";
+  const alt = melhorAltura(item.jumps);
+  $("rAltura").hidden = !ganhou;
+  if (ganhou) {
+    $("rAltNome").textContent = `+${num(ganhou)} ${ganhou === 1 ? t("moeda") : t("moedas")}`;
+    $("rAltSaldo").textContent = tt`Saldo: ${num(saldo)}`;
+    pintarMoeda($("rAltCv"), alt, !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
   $("rMeta").hidden = !W.meta;
-  const rt = ritmoDe(W.tempos || []);
-  $("rRitmo").textContent = rt ? `Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, comida: cf ? `${cf.emoji} ${cf.texto}` : "", premios: (W.premios || []).join(" "), ritmo: rt ? `Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
+  const rt = ex ? null : ritmoDe(W.tempos || []);
+  $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
+  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, moedas: ganhou, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : ex === "misto" ? textoPartes(partes) : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
+  if (W.gravou) fecharVideo();
   if (!token) {
-    $("rRank").textContent = "Treino salvo neste celular. Crie uma conta para entrar no ranking.";
+    $("rRank").textContent = !item.jumps ? t("Treino salvo neste celular.") : t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
     renderHome();
     return;
   }
-  pending.push({ t: item.t, jumps: e.jumps, secs: e.secs });
+  pending.push(...itens.map(({ kcal: _, ...x }) => x).reverse());
   store.set("rj.pending", pending);
-  $("rRank").textContent = "Enviando\u2026";
+  $("rRank").textContent = t("Enviando\u2026");
   flush().then((d) => {
-    $("rRank").textContent = d && d.posicao ? `Voc\xEA est\xE1 em ${d.posicao}\xBA no ranking da semana.` : d && d.ok ? "Treino salvo na sua conta." : pending.length ? "Sem conex\xE3o: o treino ser\xE1 enviado quando a internet voltar." : "";
+    $("rRank").textContent = d && d.posicao ? tt`Voc\xEA est\xE1 em ${d.posicao}\xBA no ranking da semana.` : d && d.ok ? t("Treino salvo na sua conta.") : pending.length ? t("Sem conex\xE3o: o treino ser\xE1 enviado quando a internet voltar.") : "";
   });
 }
 async function flush() {
@@ -3443,11 +5571,11 @@ async function flush() {
   let last = null;
   for (const it of [...pending]) {
     try {
-      const { ok, status, d } = await api("/api/score", { method: "POST", body: { jumps: it.jumps, secs: it.secs, t: it.t, pub: profile.rank } });
+      const { ok, status, d } = await api("/api/score", { method: "POST", body: { jumps: it.jumps, secs: it.secs, t: it.t, pub: profile.rank, ...it.ex ? { ex: it.ex, reps: it.reps, carga: it.carga } : {} } });
       if (ok) {
         last = d;
         pending = pending.filter((x) => x !== it);
-      } else if (status >= 400 && status < 500 && status !== 401 && status !== 429) pending = pending.filter((x) => x !== it);
+      } else if (status >= 400 && status < 500 && status !== 401 && status !== 402 && status !== 429) pending = pending.filter((x) => x !== it);
       else break;
     } catch {
       break;
@@ -3462,19 +5590,28 @@ $("stop").addEventListener("click", () => {
   if (!W.running) return;
   const e = W.end || { jumps: 0, secs: 0 };
   W.pausa = true;
-  $("pausaInfo").textContent = `${num(e.jumps)} saltos \xB7 ${mmss(e.secs)}`;
+  pararComemoracao();
+  $("pausaInfo").textContent = `${W.partes && W.partes.length ? textoPartes(W.partes) : `${num(e.jumps)} ${unidade(e.jumps, W.ex)}`} \xB7 ${mmss(e.secs)}`;
+  pausarGravacao(true);
+  $("recPill").classList.add("parado");
   $("pausa").hidden = false;
 });
 $("pContinuar").addEventListener("click", () => {
   W.pausa = false;
+  pausarGravacao(false);
+  $("recPill").classList.remove("parado");
   $("pausa").hidden = true;
 });
 $("pEncerrar").addEventListener("click", finish);
 $("rDeNovo").addEventListener("click", () => {
+  if (!podePerderVideo()) return;
+  limparVideo();
   $("result").hidden = true;
   startWorkout();
 });
 $("rClose").addEventListener("click", () => {
+  if (!podePerderVideo()) return;
+  limparVideo();
   pararCamera();
   $("result").hidden = true;
   show("home");
@@ -3482,9 +5619,9 @@ $("rClose").addEventListener("click", () => {
 $("rShare").addEventListener("click", async () => {
   const it = W.last;
   if (!it) return;
-  const text = `Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
+  const text = it.ex ? tt`Fiz ${it.n} ${nomeReps(it.ex, it.n)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
-    const blob = await gerarCartao({ jumps: it.jumps, secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, premios: it.premios, ritmo: it.ritmo, site: location.host });
+    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, moedas: it.moedas, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Ronald Jump", text });
@@ -3498,7 +5635,7 @@ $("rShare").addEventListener("click", async () => {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
-      toast("Imagem salva. Poste nos seus Stories!");
+      toast(t("Imagem salva. Poste nos seus Stories!"));
       return;
     }
   } catch (e) {
@@ -3508,9 +5645,27 @@ $("rShare").addEventListener("click", async () => {
     if (navigator.share) await navigator.share({ title: "Ronald Jump", text, url: location.origin });
     else {
       await navigator.clipboard.writeText(text + " " + location.origin);
-      toast("Texto copiado.");
+      toast(t("Texto copiado."));
     }
   } catch {
+  }
+});
+var LINK_CONVITE = "https://app.ronaldjump.com.br";
+$("convBtn").addEventListener("click", async () => {
+  const text = t("Pule comigo no Ronald Jump! O app conta seus saltos pela c\xE2mera do celular.");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Ronald Jump", text, url: LINK_CONVITE });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text + " " + LINK_CONVITE);
+    toast(t("Link copiado. Agora \xE9 s\xF3 colar na conversa."));
+  } catch {
+    toast(tt`Copie o link: ${LINK_CONVITE}`);
   }
 });
 document.addEventListener("visibilitychange", () => {
@@ -3536,7 +5691,7 @@ function modoAuth(m) {
   modo = m;
   $("auth").className = m === "login" ? "login" : "";
   document.querySelectorAll(".atab").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
-  $("aSubmit").textContent = m === "login" ? "Entrar" : "Criar conta";
+  $("aSubmit").textContent = m === "login" ? t("Entrar") : t("Criar conta");
   $("aPass").autocomplete = m === "login" ? "current-password" : "new-password";
   $("aErr").textContent = "";
 }
@@ -3544,29 +5699,29 @@ document.querySelectorAll(".atab").forEach((b) => b.addEventListener("click", ()
 $("aCountry").innerHTML = Object.entries(PAISES).map(([c, n]) => `<option value="${c}">${flag(c)} ${n}</option>`).join("");
 $("authForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const err = (t) => {
-    $("aErr").textContent = t;
+  const err = (t2) => {
+    $("aErr").textContent = t2;
   };
   err("");
   const email = $("aEmail").value.trim(), password = $("aPass").value;
-  if (!email || !password) return err("Preencha e-mail e senha.");
+  if (!email || !password) return err(t("Preencha e-mail e senha."));
   const body = { email, password };
   if (modo === "reg") {
     Object.assign(body, { name: $("aName").value.trim(), country: $("aCountry").value, kg: +String($("aKg").value).replace(",", "."), consent: $("aConsent").checked });
-    if (!body.name) return err("Escolha um nome para o ranking.");
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return err("A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros.");
-    if (!body.consent) return err("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade.");
+    if (!body.name) return err(t("Escolha um nome para o ranking."));
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return err(t("A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros."));
+    if (!body.consent) return err(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
   }
   $("aSubmit").disabled = true;
   try {
     const r = await api(modo === "reg" ? "/api/register" : "/api/login", { method: "POST", body });
-    if (!r.ok) return err(r.d.erro || "N\xE3o foi poss\xEDvel continuar.");
+    if (!r.ok) return err(r.d.erro || t("N\xE3o foi poss\xEDvel continuar."));
     token = r.d.token;
     store.set("rj.token", token);
     $("aPass").value = "";
     await iniciar();
   } catch {
-    err("Sem conex\xE3o. Tente de novo.");
+    err(t("Sem conex\xE3o. Tente de novo."));
   } finally {
     $("aSubmit").disabled = false;
   }
@@ -3576,8 +5731,8 @@ $("sChange").addEventListener("click", async () => {
   if (r && r.ok) {
     $("sOld").value = "";
     $("sNew").value = "";
-    toast("Senha alterada. Os outros aparelhos foram desconectados.");
-  } else toast(r && r.d.erro || "N\xE3o foi poss\xEDvel alterar agora.");
+    toast(t("Senha alterada. Os outros aparelhos foram desconectados."));
+  } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel alterar agora."));
 });
 $("sAll").addEventListener("click", async () => {
   try {
@@ -3585,7 +5740,7 @@ $("sAll").addEventListener("click", async () => {
   } catch {
   }
   sairLocal();
-  toast("Voc\xEA saiu de todos os aparelhos.");
+  toast(t("Voc\xEA saiu de todos os aparelhos."));
 });
 $("sExport").addEventListener("click", async () => {
   try {
@@ -3599,11 +5754,11 @@ $("sExport").addEventListener("click", async () => {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
   } catch {
-    toast("N\xE3o foi poss\xEDvel baixar seus dados agora.");
+    toast(t("N\xE3o foi poss\xEDvel baixar seus dados agora."));
   }
 });
 async function sair() {
-  if (!confirm("Sair da conta neste celular?")) return;
+  if (!confirm(t("Sair da conta neste celular?"))) return;
   try {
     await api("/api/logout", { method: "POST" });
   } catch {
@@ -3614,13 +5769,13 @@ $("logout").addEventListener("click", sair);
 $("logout2").addEventListener("click", sair);
 $("delAcc").addEventListener("click", async () => {
   const pw = $("dPass").value;
-  if (!pw) return toast("Digite sua senha para confirmar.");
+  if (!pw) return toast(t("Digite sua senha para confirmar."));
   const r = await api("/api/account", { method: "DELETE", body: { password: pw } }).catch(() => null);
   if (r && r.ok) {
     $("dPass").value = "";
     sairLocal();
-    toast("Conta exclu\xEDda.");
-  } else toast(r && r.d.erro || "N\xE3o foi poss\xEDvel excluir agora.");
+    toast(t("Conta exclu\xEDda."));
+  } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel excluir agora."));
 });
 function aplicarUsuario(u) {
   user = u;
@@ -3634,10 +5789,66 @@ function aplicarUsuario(u) {
   $("pEmailTopo").textContent = u.email;
   renderProfile();
   carregarMinhaFoto();
+  mostrarEmail();
 }
+var emailAtivo = false;
+function mostrarEmail() {
+  const ok = !!(user && user.emailOk);
+  $("pEmailSelo").hidden = !(user && (ok || emailAtivo));
+  $("pEmailSelo").textContent = ok ? t("\u2713 E-mail confirmado") : t("E-mail n\xE3o confirmado");
+  $("pEmailSelo").className = "selo " + (ok ? "ok" : "pend");
+  $("pConfirma").hidden = !(user && !ok && emailAtivo);
+  $("pConfirmaEmail").textContent = user ? user.email : "";
+}
+$("pConfirmaBtn").addEventListener("click", async () => {
+  const r = await api("/api/email/reenviar", { method: "POST" }).catch(() => null);
+  if (r && r.ok) {
+    if (r.d.jaConfirmado && user) {
+      user.emailOk = true;
+      store.set("rj.user", user);
+      mostrarEmail();
+      return toast(t("Seu e-mail j\xE1 est\xE1 confirmado."));
+    }
+    toast(t("Link enviado. Confira sua caixa de entrada e o spam."));
+  } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel enviar agora."));
+});
+var cobranca = { ativa: false, url: "" };
+function precisaComprar() {
+  return cobranca.ativa && !!user && user.acesso === false;
+}
+function mostrarPaywall() {
+  $("pwEmail").textContent = user ? user.email : "";
+  $("pwComprar").href = cobranca.url || "/conheca.html";
+  $("paywall").hidden = false;
+}
+$("pwJa").addEventListener("click", async () => {
+  $("pwJa").disabled = true;
+  const r = await api("/api/me").catch(() => null);
+  $("pwJa").disabled = false;
+  if (!r || !r.ok) return toast(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+  aplicarUsuario(r.d.user);
+  if (precisaComprar()) return toast(t("Ainda n\xE3o encontramos sua compra. Confira se usou o mesmo e-mail."));
+  $("paywall").hidden = true;
+  toast(t("Acesso liberado! Bom treino."));
+  if (!profile.boas) abrirBoas();
+  flush();
+});
+$("pwSair").addEventListener("click", async () => {
+  await api("/api/logout", { method: "POST" }).catch(() => null);
+  sairLocal();
+  irParaEntrar();
+});
 async function iniciar() {
   if (!token) {
     if (store.get("rj.guest", false)) {
+      try {
+        const h = await (await fetch(API + "/api/health", { cache: "no-store" })).json();
+        if (h && h.cobranca) {
+          store.set("rj.guest", false);
+          return irParaEntrar();
+        }
+      } catch {
+      }
       entrar();
       return;
     }
@@ -3657,17 +5868,21 @@ async function iniciar() {
   }
   if (!r.ok) {
     if (r.status === 401) return irParaEntrar();
-    toast("Servidor indispon\xEDvel agora. Tente de novo em instantes.");
+    toast(t("Servidor indispon\xEDvel agora. Tente de novo em instantes."));
     if (user) {
       aplicarUsuario(user);
       entrar();
     } else abrirAuth();
     return;
   }
+  emailAtivo = !!r.d.emailAtivo;
+  cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
-  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) }));
+  if (precisaComprar()) mostrarPaywall();
+  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, r.d.user.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
-  history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ t: p.t, jumps: p.jumps, secs: p.secs, kcal: +kcal(p.secs, profile.kg).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
+  if (Number.isFinite(r.d.moedas)) store.set("rj.moedas", r.d.moedas + pending.filter((p) => !ts.has(p.t)).reduce((a, p) => a + moedasDe(p.jumps), 0));
+  history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ ...p, kcal: +kcalDe(p.secs, profile.kg, p.ex).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
   store.set("rj.hist", history);
   entrar();
   flush();
@@ -3675,10 +5890,10 @@ async function iniciar() {
 function entrar() {
   $("auth").hidden = true;
   document.body.classList.toggle("convidado", !token);
-  renderGoals();
+  renderExercicio();
   renderProfile();
   show("home");
-  if (!profile.boas) abrirBoas();
+  if (!profile.boas && $("paywall").hidden) abrirBoas();
 }
 var boasI = 0;
 function abrirBoas() {
@@ -3691,7 +5906,7 @@ function mostrarBoas() {
     el.hidden = i !== boasI;
   });
   document.querySelectorAll("#boas .pts i").forEach((el, i) => el.classList.toggle("on", i === boasI));
-  $("boasNext").textContent = boasI === 2 ? "Come\xE7ar" : "Pr\xF3ximo";
+  $("boasNext").textContent = boasI === 2 ? t("Come\xE7ar") : t("Pr\xF3ximo");
 }
 $("boasNext").addEventListener("click", () => {
   if (boasI < 2) {
@@ -3708,7 +5923,7 @@ $("boasPular").addEventListener("click", () => {
   profile.boas = 1;
   saveProfile();
 });
-renderGoals();
+renderExercicio();
 renderProfile();
 renderHome();
 modoAuth("login");
@@ -3716,19 +5931,19 @@ iniciar();
 var LINK_APP = location.origin + "/";
 function atualizarInstalacao() {
   const inst = jaInstalado(), fechadoEm = +store.get("rj.ctaAppFechado", 0), inf = infoAtual();
-  $("instStatus").textContent = inst ? "\u2705 App instalado neste aparelho" : inf.desktop ? "No computador ou no celular (com c\xF3digo QR)" : "\xCDcone na tela inicial, abre como app";
+  $("instStatus").textContent = inst ? t("\u2705 App instalado neste aparelho") : inf.desktop ? t("No computador ou no celular (com c\xF3digo QR)") : t("\xCDcone na tela inicial, abre como app");
   $("instBtn").hidden = inst;
   $("ctaApp").hidden = inst || Date.now() - fechadoEm < 7 * 864e5;
-  $("ctaAppTxt").textContent = inf.desktop ? "Instale no computador ou escaneie o QR para usar no celular." : "Abre como app, sem digitar o endere\xE7o.";
+  $("ctaAppTxt").textContent = inf.desktop ? t("Instale no computador ou escaneie o QR para usar no celular.") : t("Abre como app, sem digitar o endere\xE7o.");
 }
 async function abrirInstalar() {
-  const g = await instalarAgora(LINK_APP);
-  if (!g) return;
-  if (g.feito) {
-    toast("Instalando\u2026");
+  const g2 = await instalarAgora(LINK_APP);
+  if (!g2) return;
+  if (g2.feito) {
+    toast(t("Instalando\u2026"));
     return;
   }
-  renderGuia($("instGuia"), g, LINK_APP);
+  renderGuia($("instGuia"), g2, LINK_APP);
   $("instSheet").hidden = false;
 }
 $("instBtn").addEventListener("click", abrirInstalar);
@@ -3743,7 +5958,7 @@ $("ctaAppX").addEventListener("click", () => {
 window.addEventListener("rj-instalado", () => {
   $("instSheet").hidden = true;
   atualizarInstalacao();
-  toast("App instalado! Abra pelo \xEDcone.");
+  toast(t("App instalado! Abra pelo \xEDcone."));
 });
 atualizarInstalacao();
 var versaoNova = 0;
@@ -3751,10 +5966,10 @@ var buildNovo = "";
 var novidades = [];
 function mostrarAtualizacao(estadoAtu) {
   const tem = estadoAtu === "nova";
-  $("versaoApp").textContent = "Vers\xE3o " + VERSAO;
+  $("versaoApp").textContent = t("Vers\xE3o ") + VERSAO;
   $("avisoAtu").hidden = !tem;
-  $("atuStatus").textContent = tem ? `H\xE1 uma vers\xE3o nova (${versaoNova}). Voc\xEA continua logado.` : estadoAtu === "erro" ? "Sem internet: n\xE3o consegui verificar." : estadoAtu === "verificando" ? "Verificando\u2026" : "\u2705 Voc\xEA est\xE1 na \xFAltima vers\xE3o.";
-  $("btnAtualizar").textContent = tem ? "Atualizar agora" : "Verificar atualiza\xE7\xE3o";
+  $("atuStatus").textContent = tem ? tt`H\xE1 uma vers\xE3o nova (${versaoNova}). Voc\xEA continua logado.` : estadoAtu === "erro" ? t("Sem internet: n\xE3o consegui verificar.") : estadoAtu === "verificando" ? t("Verificando\u2026") : t("\u2705 Voc\xEA est\xE1 na \xFAltima vers\xE3o.");
+  $("btnAtualizar").textContent = tem ? t("Atualizar agora") : t("Verificar atualiza\xE7\xE3o");
   const ul = $("atuNovidades");
   ul.innerHTML = "";
   ul.hidden = !(tem && novidades.length);
@@ -3787,8 +6002,8 @@ async function verificarAtualizacao() {
   }
 }
 async function atualizarApp() {
-  if (W.running) return toast("Termine o treino antes de atualizar.");
-  toast("Atualizando\u2026");
+  if (W.running) return toast(t("Termine o treino antes de atualizar."));
+  toast(t("Atualizando\u2026"));
   try {
     sessionStorage.setItem("rj.esperaBuild", buildNovo || "");
     sessionStorage.setItem("rj.esperaVersao", String(versaoNova || ""));
@@ -3820,14 +6035,14 @@ async function atualizarApp() {
   if (!build && !versao) return;
   setTimeout(() => {
     const ok = build && MEU_BUILD ? build === MEU_BUILD : +versao ? VERSAO >= +versao : true;
-    toast(ok ? `Atualizado! Voc\xEA est\xE1 na vers\xE3o ${VERSAO}.` : "A vers\xE3o nova ainda n\xE3o chegou neste aparelho. Feche o app por completo e abra de novo.");
+    toast(ok ? tt`Atualizado! Voc\xEA est\xE1 na vers\xE3o ${VERSAO}.` : t("A vers\xE3o nova ainda n\xE3o chegou neste aparelho. Feche o app por completo e abra de novo."));
   }, 1800);
 })();
 $("btnAtualizar").addEventListener("click", async () => {
   if (versaoNova) return atualizarApp();
   mostrarAtualizacao("verificando");
   const r = await verificarAtualizacao();
-  if (r === "ok") toast("Voc\xEA j\xE1 est\xE1 na \xFAltima vers\xE3o.");
+  if (r === "ok") toast(t("Voc\xEA j\xE1 est\xE1 na \xFAltima vers\xE3o."));
 });
 $("avisoAtuBtn").addEventListener("click", atualizarApp);
 mostrarAtualizacao("verificando");
