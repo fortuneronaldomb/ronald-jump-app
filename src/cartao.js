@@ -6,7 +6,7 @@ var carregar = (url) => new Promise((ok, no) => {
   i.onerror = no;
   i.src = url;
 });
-async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: comida2 = "", altura = null, moedas = 0, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
+async function gerarCartao({ contagens, treino = false, secs, kcal: kcal2, comida: comida2 = "", altura = null, moedas = 0, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
   const W2 = 1080, H = 1920, c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -46,12 +46,22 @@ async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: com
   x.fillStyle = "#f5f0e8";
   x.font = f(DISP, 96);
   x.fillText("RONALD JUMP", W2 / 2, 800);
-  x.fillStyle = "#e8c231";
-  x.font = f(DISP, 380);
-  x.fillText(String(jumps), W2 / 2, 1130);
-  x.fillStyle = "#f5f0e8";
-  x.font = f(DISP, 84);
-  x.fillText((unidade || t("saltos")).toUpperCase(), W2 / 2, 1220);
+  // um número grande por exercício, lado a lado
+  const col = (W2 - 100) / contagens.length, caber = (textos, px) => {
+    x.font = f(DISP, px);
+    return f(DISP, Math.floor(Math.min(px, ...textos.map((s) => px * (col - 36) / x.measureText(s).width))));
+  };
+  const rotulos = contagens.map((q) => q.rotulo.toUpperCase()), varios = contagens.length > 1;
+  const fN = caber(contagens.map((q) => q.n), varios ? 290 : 380), fR = caber(rotulos, varios ? 70 : 84);
+  contagens.forEach((q, i) => {
+    const cx = 50 + col * (i + 0.5);
+    x.fillStyle = "#e8c231";
+    x.font = fN;
+    x.fillText(q.n, cx, 1130);
+    x.fillStyle = "#f5f0e8";
+    x.font = fR;
+    x.fillText(rotulos[i], cx, 1220);
+  });
   const mm = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
   x.font = f(DISP, 120);
   x.fillStyle = "#e8c231";
@@ -76,7 +86,7 @@ async function gerarCartao({ jumps, unidade = "", secs, kcal: kcal2, comida: com
   }
   x.fillStyle = "#e8c231";
   x.font = f(SANS, 40);
-  x.fillText(site ? (unidade ? t("Treine tamb\xE9m: ") : t("Salte tamb\xE9m: ")) + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
+  x.fillText(site ? (treino ? t("Treine tamb\xE9m: ") : t("Salte tamb\xE9m: ")) + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
   return new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
 }
 

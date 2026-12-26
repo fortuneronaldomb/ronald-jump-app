@@ -484,6 +484,7 @@ var en_default = {
   Boxe: "Boxing",
   Quadra: "Court",
   "Novos fundos: Rio, Nova York, Roma, Dubai, T\xF3quio e quatro academias": "New backgrounds: Rio, New York, Rome, Dubai, Tokyo and four gyms",
+  "Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flex\xF5es que voc\xEA fez": "When you finish and share a workout, it shows the jumps, squats and push-ups you did",
   "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
   "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
   "Fundo do treino mais natural: contorno melhor em volta de voc\xEA, luz da cidade e sombra no ch\xE3o": "More natural workout background: cleaner outline around you, city light and a shadow on the ground",
@@ -496,7 +497,9 @@ var en_default = {
   salto: "jump",
   "Pulo, agachamento e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.": "Jumps, squats and push-ups in one workout. Stand the phone upright on the floor and face it, about 2 meters away, with your whole body on screen.",
   "Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor against a wall, with the front camera facing you.",
-  "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot."
+  "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot.",
+  "Fiz {0} em {1} no Ronald Jump e queimei {2} kcal. Venha treinar tamb\xE9m!": "I did {0} in {1} on Ronald Jump and burned {2} kcal. Come train too!",
+  " e ": " and "
 };
 
 // src/i18n.js
@@ -1128,7 +1131,7 @@ var carregar = (url) => new Promise((ok, no) => {
   i.onerror = no;
   i.src = url;
 });
-async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, comida: comida2 = "", altura: altura2 = null, moedas = 0, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
+async function gerarCartao({ contagens, treino: treino2 = false, secs, kcal: kcal2, comida: comida2 = "", altura: altura2 = null, moedas = 0, ritmo = "", logoUrl = "/icons/logo.png", site = "" }) {
   const W2 = 1080, H = 1920, c = document.createElement("canvas");
   c.width = W2;
   c.height = H;
@@ -1168,12 +1171,21 @@ async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, c
   x.fillStyle = "#f5f0e8";
   x.font = f(DISP, 96);
   x.fillText("RONALD JUMP", W2 / 2, 800);
-  x.fillStyle = "#e8c231";
-  x.font = f(DISP, 380);
-  x.fillText(String(jumps), W2 / 2, 1130);
-  x.fillStyle = "#f5f0e8";
-  x.font = f(DISP, 84);
-  x.fillText((unidade2 || t("saltos")).toUpperCase(), W2 / 2, 1220);
+  const col = (W2 - 100) / contagens.length, caber2 = (textos, px) => {
+    x.font = f(DISP, px);
+    return f(DISP, Math.floor(Math.min(px, ...textos.map((s) => px * (col - 36) / x.measureText(s).width))));
+  };
+  const rotulos = contagens.map((q) => q.rotulo.toUpperCase()), varios = contagens.length > 1;
+  const fN = caber2(contagens.map((q) => q.n), varios ? 290 : 380), fR = caber2(rotulos, varios ? 70 : 84);
+  contagens.forEach((q, i) => {
+    const cx = 50 + col * (i + 0.5);
+    x.fillStyle = "#e8c231";
+    x.font = fN;
+    x.fillText(q.n, cx, 1130);
+    x.fillStyle = "#f5f0e8";
+    x.font = fR;
+    x.fillText(rotulos[i], cx, 1220);
+  });
   const mm = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
   x.font = f(DISP, 120);
   x.fillStyle = "#e8c231";
@@ -1198,7 +1210,7 @@ async function gerarCartao({ jumps, unidade: unidade2 = "", secs, kcal: kcal2, c
   }
   x.fillStyle = "#e8c231";
   x.font = f(SANS, 40);
-  x.fillText(site ? (unidade2 ? t("Treine tamb\xE9m: ") : t("Salte tamb\xE9m: ")) + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
+  x.fillText(site ? (treino2 ? t("Treine tamb\xE9m: ") : t("Salte tamb\xE9m: ")) + site : t("Salte tamb\xE9m no Ronald Jump"), W2 / 2, 1855);
   return new Promise((ok) => c.toBlob((b) => ok(b), "image/png"));
 }
 
@@ -4260,6 +4272,10 @@ function definirMeta(id) {
 var kcalDe = (secs, kg, ex) => kcal(secs, kg) * (ex ? EXERCICIOS[ex].met / MET_PULO : 1);
 var kcalPartes = (partes) => partes.reduce((a, x) => a + kcalDe(x.secs, profile.kg, x.ex), 0);
 var textoPartes = (partes) => partes.map((x) => `${num(x.n)} ${x.ex ? nomeReps(x.ex, x.n) : x.n === 1 ? t("salto") : t("saltos")}`).join(" \xB7 ");
+var frasePartes = (partes) => {
+  const l = partes.map((x) => textoPartes([x]));
+  return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + t(" e ") + l[l.length - 1];
+};
 var unidade = (n, ex) => ex ? nomeReps(ex, n) : t("saltos");
 function renderExercicio() {
   const ex = exAtual();
@@ -5572,9 +5588,12 @@ function finish() {
   store.set("rj.hist", history);
   store.set("rj.altura", Math.max(store.get("rj.altura", 0) || 0, item.jumps));
   renderAlturas();
+  const varios = partes.length > 1;
+  $("rJumps").hidden = $("rUn").hidden = varios;
   $("rJumps").textContent = num(e.jumps);
-  $("rUn").textContent = unidade(e.jumps, ex);
-  $("rPartes").textContent = ex === "misto" ? textoPartes(partes) : "";
+  $("rUn").textContent = unidade(e.jumps, varios ? ex : partes[0].ex);
+  $("rPartes").hidden = !varios;
+  $("rPartes").innerHTML = varios ? partes.map((x) => `<div><b>${num(x.n)}</b><span>${esc(unidade(x.n, x.ex))}</span></div>`).join("") : "";
   $("rPaceUn").textContent = ex ? t("por minuto") : t("saltos/min");
   $("rTime").textContent = mmss(e.secs);
   $("rKcal").textContent = num(k, 1);
@@ -5596,9 +5615,10 @@ function finish() {
   $("rMeta").hidden = !W.meta;
   const rt = ex ? null : ritmoDe(W.tempos || []);
   $("rRitmo").textContent = rt ? tt`Ritmo est\xE1vel: ${rt.estavel}% \xB7 cad\xEAncia m\xE9dia: ${rt.cadencia} saltos/min` : "";
-  W.last = { ...item, n: e.jumps, comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, moedas: ganhou, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : ex === "misto" ? textoPartes(partes) : "" };
+  W.last = { ...item, n: e.jumps, partes: partes.map((x) => ({ ex: x.ex, n: x.n })), comida: cf ? `${cf.emoji} ${cf.texto}` : "", altura: alt, moedas: ganhou, ritmo: rt ? tt`Ritmo est\xE1vel ${rt.estavel}% \xB7 ${rt.cadencia} saltos/min` : "" };
   $("rRank").textContent = "";
   $("result").hidden = false;
+  $("result").scrollTop = 0;
   if (W.gravou) fecharVideo();
   if (!token) {
     $("rRank").textContent = !item.jumps ? t("Treino salvo neste celular.") : t("Treino salvo neste celular. Crie uma conta para entrar no ranking.");
@@ -5665,9 +5685,9 @@ $("rClose").addEventListener("click", () => {
 $("rShare").addEventListener("click", async () => {
   const it = W.last;
   if (!it) return;
-  const text = it.ex ? tt`Fiz ${it.n} ${nomeReps(it.ex, it.n)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
+  const text = it.ex ? tt`Fiz ${frasePartes(it.partes)} em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha treinar tamb\xE9m!` : tt`Fiz ${it.jumps} saltos em ${mmss(it.secs)} no Ronald Jump e queimei ${num(it.kcal, 1)} kcal. Venha saltar tamb\xE9m!`;
   try {
-    const blob = await gerarCartao({ jumps: it.n, unidade: it.ex ? nomeReps(it.ex, it.n) : "", secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, moedas: it.moedas, ritmo: it.ritmo, site: location.host });
+    const blob = await gerarCartao({ contagens: it.partes.map((x) => ({ n: num(x.n), rotulo: unidade(x.n, x.ex) })), treino: !!it.ex, secs: it.secs, kcal: num(it.kcal, 1), comida: it.comida, altura: it.altura, moedas: it.moedas, ritmo: it.ritmo, site: location.host });
     const file = blob && new File([blob], "ronald-jump-treino.png", { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Ronald Jump", text });

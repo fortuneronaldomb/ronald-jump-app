@@ -481,6 +481,7 @@
 "Boxe": "Boxing",
 "Quadra": "Court",
 "Novos fundos: Rio, Nova York, Roma, Dubai, Tóquio e quatro academias": "New backgrounds: Rio, New York, Rome, Dubai, Tokyo and four gyms",
+"Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez": "When you finish and share a workout, it shows the jumps, squats and push-ups you did",
 "Este celular ficou lento com o fundo. Voltei para a imagem da câmera para não perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
 "O fundo não funcionou neste celular. Voltei para a imagem da câmera.": "The background did not work on this phone. I switched back to the camera image.",
 "Fundo do treino mais natural: contorno melhor em volta de você, luz da cidade e sombra no chão": "More natural workout background: cleaner outline around you, city light and a shadow on the ground",
@@ -493,5 +494,7 @@
 "salto": "jump",
 "Pulo, agachamento e flexão no mesmo treino. Apoie o celular em pé no chão e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.": "Jumps, squats and push-ups in one workout. Stand the phone upright on the floor and face it, about 2 meters away, with your whole body on screen.",
 "Apoie o celular em pé no chão, encostado na parede, com a câmera da frente virada para você.": "Stand the phone upright on the floor against a wall, with the front camera facing you.",
-"Pule, agache ou faça flexão: o app reconhece quando você troca. Faça a flexão de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot."
+"Pule, agache ou faça flexão: o app reconhece quando você troca. Faça a flexão de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot.",
+"Fiz {0} em {1} no Ronald Jump e queimei {2} kcal. Venha treinar também!": "I did {0} in {1} on Ronald Jump and burned {2} kcal. Come train too!",
+" e ": " and "
 }
