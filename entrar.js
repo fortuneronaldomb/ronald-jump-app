@@ -484,7 +484,9 @@
     salto: "jump",
     "Pulo, agachamento e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.": "Jumps, squats and push-ups in one workout. Stand the phone upright on the floor and face it, about 2 meters away, with your whole body on screen.",
     "Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor against a wall, with the front camera facing you.",
-    "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot."
+    "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot.",
+    "Fiz {0} em {1} no Ronald Jump e queimei {2} kcal. Venha treinar tamb\xE9m!": "I did {0} in {1} on Ronald Jump and burned {2} kcal. Come train too!",
+    " e ": " and "
   };
 
   // src/i18n.js

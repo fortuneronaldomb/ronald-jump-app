@@ -330,5 +330,9 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 .tres .hUn{font-size:calc(var(--lk,1)*min(4.7vw,3.2vh,30px));letter-spacing:.03em;margin-top:2px}
 .tres .cont:not(.atual) .count{color:#fff}.tres .atual .hUn{color:var(--yellow)}
 #workout.altura .tres{display:flex;justify-content:center;gap:22px}#workout.altura .tres .cont{margin:0;text-align:center}
-.rPartes{margin:6px 0 0;font-size:15px;font-weight:700;color:var(--orange)}.rPartes:empty{display:none}
+.rPartes{display:flex;justify-content:center;gap:14px;margin:14px 0 4px}.rPartes div{flex:1;min-width:0}
+.rPartes b{display:block;font:var(--dw) clamp(56px,18vw,84px)/.95 var(--disp);color:var(--bone);letter-spacing:-.02em}
+.rPartes span{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--orange)}
 @media(orientation:landscape) and (max-height:480px){.tres .count,.tres .count[data-digitos]{font-size:calc(var(--lk,1)*9.5vh)}.tres .cont{margin-bottom:7px}}
+/* resultado mais alto que a tela: começa do topo e rola (centralizado cortava as contagens) */
+#result{align-items:flex-start}#result .card{margin:auto}
