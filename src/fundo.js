@@ -1,13 +1,26 @@
 // Fundo do treino: troca o que está atrás da pessoa por uma foto (Paris, Londres…).
 // O recorte vem do mesmo detector que conta os saltos (outputSegmentationMasks), sem baixar outro modelo.
-// Fotos: Unsplash (licença livre, uso comercial permitido): Dwain Norsa (Paris), Anna Hunko (Paris à noite), Yoav Aziz (Londres).
-// Para incluir outra cidade: foto 720x1280 com chão livre embaixo e o monumento ao lado do centro (a pessoa fica no meio),
-// mais uma miniatura 210x280, e uma linha aqui. "luz" multiplica o vermelho, verde e azul da pessoa para combinar com a cena.
-export const FUNDOS = {
-  paris: { nome: "Paris", foto: "/fundo-paris.jpg", mini: "/fundo-paris-mini.jpg", luz: [1.03, 1.01, 0.98] },
-  "paris-noite": { nome: "Paris à noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", luz: [0.88, 0.84, 0.86] },
-  londres: { nome: "Londres", foto: "/fundo-londres.jpg", mini: "/fundo-londres-mini.jpg", luz: [0.98, 1, 1.03] },
-};
+// Fotos: Unsplash (licença livre, uso comercial permitido): Dwain Norsa (Paris), Anna Hunko (Paris à noite), Yoav Aziz (Londres),
+// Gergin Photography (Rio), Josh Miller (Nova York), Marco Grosso (Roma), Pawanpreet Singh (Dubai), Valentin Beauvais (Tóquio),
+// Frederick Shaw (academia), Ambitious Studio (crossfit), Temple Noble Art (boxe), Mattia Graziani (quadra).
+// Para incluir outro lugar: foto 720x1280 com chão livre embaixo e o monumento ao lado do centro (a pessoa fica no meio),
+// mais uma miniatura 210x280 (fundo-<id>.jpg e fundo-<id>-mini.jpg), uma linha aqui e os nomes em montar-app-mobile.mjs.
+// "luz" multiplica o vermelho, verde e azul da pessoa para combinar com a cena.
+const lugar = (id, grupo, nome, luz) => [id, { nome, grupo, luz, foto: `/fundo-${id}.jpg`, mini: `/fundo-${id}-mini.jpg` }];
+export const FUNDOS = Object.fromEntries([
+  lugar("paris", "cidades", "Paris", [1.03, 1.01, 0.98]),
+  lugar("paris-noite", "cidades", "Paris à noite", [0.88, 0.84, 0.86]),
+  lugar("londres", "cidades", "Londres", [0.98, 1, 1.03]),
+  lugar("rio", "cidades", "Rio de Janeiro", [1.05, 0.99, 0.9]),
+  lugar("nova-york", "cidades", "Nova York", [0.98, 0.94, 0.92]),
+  lugar("roma", "cidades", "Roma", [1.03, 0.98, 0.93]),
+  lugar("dubai", "cidades", "Dubai", [1.01, 1, 1]),
+  lugar("toquio", "cidades", "Tóquio", [0.84, 0.82, 0.97]),
+  lugar("academia", "academias", "Musculação", [0.89, 0.92, 0.98]),
+  lugar("crossfit", "academias", "Crossfit", [0.91, 0.93, 0.96]),
+  lugar("boxe", "academias", "Boxe", [0.97, 0.92, 0.87]),
+  lugar("quadra", "academias", "Quadra", [0.99, 0.95, 0.9]),
+]);
 export const fundoValido = (id) => Object.prototype.hasOwnProperty.call(FUNDOS, id);
 
 const fotos = {};

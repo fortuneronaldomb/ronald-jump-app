@@ -317,8 +317,11 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 .cofre b{display:block;font:var(--dw) 44px/1 var(--disp);color:#f6bd3c;margin:3px 0 5px}
 @media(prefers-reduced-motion:reduce){#bolsa.pop{animation:none}}
 /* escolha do fundo do treino */
-.fundos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.fundos button{background:none;border:0;padding:0;font-weight:700;font-size:13px;line-height:1.2;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:center}
+.fundos{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+.fundos::-webkit-scrollbar{display:none}
+@media(min-width:600px){.fundos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-right:0;padding-right:0}}
+.fundosTit{margin:12px 0 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.fundos button{flex:0 0 max(21%,72px);min-width:0;background:none;border:0;padding:0;font-weight:700;font-size:13px;line-height:1.2;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:center}
 .fundos img,.fundos .casa{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:2px solid var(--mid);background:var(--ink)}
 .fundos svg{width:44%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fundos [aria-checked=true]{color:var(--bone)}.fundos [aria-checked=true] img,.fundos [aria-checked=true] .casa{border-color:var(--yellow)}
