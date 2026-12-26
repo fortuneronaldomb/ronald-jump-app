@@ -472,6 +472,19 @@ var en_default = {
   Paris: "Paris",
   "Paris \xE0 noite": "Paris at night",
   Londres: "London",
+  "Rio de Janeiro": "Rio de Janeiro",
+  "Nova York": "New York",
+  Roma: "Rome",
+  Dubai: "Dubai",
+  T\u00F3quio: "Tokyo",
+  Cidades: "Cities",
+  Academias: "Gyms",
+  Muscula\u00E7\u00E3o: "Weights",
+  Crossfit: "CrossFit",
+  Boxe: "Boxing",
+  Quadra: "Court",
+  "Novos fundos: Rio, Nova York, Roma, Dubai, T\xF3quio e quatro academias": "New backgrounds: Rio, New York, Rome, Dubai, Tokyo and four gyms",
+  "Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flex\xF5es que voc\xEA fez": "When you finish and share a workout, it shows the jumps, squats and push-ups you did",
   "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
   "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
   "Fundo do treino mais natural: contorno melhor em volta de voc\xEA, luz da cidade e sombra no ch\xE3o": "More natural workout background: cleaner outline around you, city light and a shadow on the ground",
@@ -3394,11 +3407,21 @@ function somCorda(a, periodoMs = 500, volume = 1) {
 }
 
 // src/fundo.js
-var FUNDOS = {
-  paris: { nome: "Paris", foto: "/fundo-paris.jpg", mini: "/fundo-paris-mini.jpg", luz: [1.03, 1.01, 0.98] },
-  "paris-noite": { nome: "Paris \xE0 noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", luz: [0.88, 0.84, 0.86] },
-  londres: { nome: "Londres", foto: "/fundo-londres.jpg", mini: "/fundo-londres-mini.jpg", luz: [0.98, 1, 1.03] }
-};
+var lugar = (id, grupo, nome, luz) => [id, { nome, grupo, luz, foto: `/fundo-${id}.jpg`, mini: `/fundo-${id}-mini.jpg` }];
+var FUNDOS = Object.fromEntries([
+  lugar("paris", "cidades", "Paris", [1.03, 1.01, 0.98]),
+  lugar("paris-noite", "cidades", "Paris \xE0 noite", [0.88, 0.84, 0.86]),
+  lugar("londres", "cidades", "Londres", [0.98, 1, 1.03]),
+  lugar("rio", "cidades", "Rio de Janeiro", [1.05, 0.99, 0.9]),
+  lugar("nova-york", "cidades", "Nova York", [0.98, 0.94, 0.92]),
+  lugar("roma", "cidades", "Roma", [1.03, 0.98, 0.93]),
+  lugar("dubai", "cidades", "Dubai", [1.01, 1, 1]),
+  lugar("toquio", "cidades", "T\xF3quio", [0.84, 0.82, 0.97]),
+  lugar("academia", "academias", "Muscula\xE7\xE3o", [0.89, 0.92, 0.98]),
+  lugar("crossfit", "academias", "Crossfit", [0.91, 0.93, 0.96]),
+  lugar("boxe", "academias", "Boxe", [0.97, 0.92, 0.87]),
+  lugar("quadra", "academias", "Quadra", [0.99, 0.95, 0.9])
+]);
 var fundoValido = (id) => Object.prototype.hasOwnProperty.call(FUNDOS, id);
 var fotos = {};
 function carregarFundo(id) {
@@ -4105,7 +4128,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 35;
+var VERSAO = 36;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4492,15 +4515,20 @@ function renderFundo() {
   document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.fundo === atual)));
   carregarFundo(atual);
 }
+function mostrarFundoEscolhido() {
+  const b = document.querySelector("#fundos [aria-checked=true]"), f = b && b.parentElement;
+  if (f) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2;
+}
 for (const [id, f] of Object.entries(FUNDOS)) {
   const b = document.createElement("button"), i = document.createElement("img");
   b.type = "button";
   b.setAttribute("role", "radio");
   b.dataset.fundo = id;
+  i.loading = "lazy";
   i.src = f.mini;
   i.alt = "";
   b.append(i, t(f.nome));
-  $("fundos").append(b);
+  $("fundos-" + f.grupo).append(b);
 }
 document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListener("click", () => {
   profile.fundo = b.dataset.fundo;
@@ -4508,6 +4536,7 @@ document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListe
   renderFundo();
 }));
 renderFundo();
+mostrarFundoEscolhido();
 function mostrarGravar() {
   const pode = podeGravar();
   $("gravarLbl").hidden = !pode;

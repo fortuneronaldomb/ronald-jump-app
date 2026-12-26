@@ -18,6 +18,7 @@ const arquivos = [
   'vendor/fonts/dm-sans-latin-400-normal.woff2', 'vendor/fonts/dm-sans-latin-700-normal.woff2',
   'vendor/fonts/barlow-condensed-latin-700-normal.woff2', 'vendor/fonts/space-grotesk-latin-700-normal.woff2',
   'fundo-paris.jpg', 'fundo-paris-mini.jpg', 'fundo-paris-noite.jpg', 'fundo-paris-noite-mini.jpg', 'fundo-londres.jpg', 'fundo-londres-mini.jpg',
+  'fundo-rio.jpg', 'fundo-rio-mini.jpg', 'fundo-nova-york.jpg', 'fundo-nova-york-mini.jpg', 'fundo-roma.jpg', 'fundo-roma-mini.jpg', 'fundo-dubai.jpg', 'fundo-dubai-mini.jpg', 'fundo-toquio.jpg', 'fundo-toquio-mini.jpg', 'fundo-academia.jpg', 'fundo-academia-mini.jpg', 'fundo-crossfit.jpg', 'fundo-crossfit-mini.jpg', 'fundo-boxe.jpg', 'fundo-boxe-mini.jpg', 'fundo-quadra.jpg', 'fundo-quadra-mini.jpg',
   'vendor/mediapipe/vision_bundle.mjs',
   'vendor/mediapipe/wasm/vision_wasm_internal.js', 'vendor/mediapipe/wasm/vision_wasm_internal.wasm',
   'vendor/mediapipe/wasm/vision_wasm_module_internal.js', 'vendor/mediapipe/wasm/vision_wasm_module_internal.wasm'

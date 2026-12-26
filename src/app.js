@@ -19,7 +19,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 35;
+var VERSAO = 36;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -405,15 +405,21 @@ function renderFundo() {
   document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.fundo === atual)));
   carregarFundo(atual);
 }
+// a fileira rola de lado: ao abrir, deixa à vista o fundo escolhido
+function mostrarFundoEscolhido() {
+  const b = document.querySelector("#fundos [aria-checked=true]"), f = b && b.parentElement;
+  if (f) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2;
+}
 for (const [id, f] of Object.entries(FUNDOS)) {
   const b = document.createElement("button"), i = document.createElement("img");
   b.type = "button";
   b.setAttribute("role", "radio");
   b.dataset.fundo = id;
+  i.loading = "lazy";
   i.src = f.mini;
   i.alt = "";
   b.append(i, t(f.nome));
-  $("fundos").append(b);
+  $("fundos-" + f.grupo).append(b);
 }
 document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListener("click", () => {
   profile.fundo = b.dataset.fundo;
@@ -421,6 +427,7 @@ document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListe
   renderFundo();
 }));
 renderFundo();
+mostrarFundoEscolhido();
 function mostrarGravar() {
   const pode = podeGravar();
   $("gravarLbl").hidden = !pode;
