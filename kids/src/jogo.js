@@ -7,7 +7,7 @@ import { dados, salvar, apagarTudo, acabouPorHoje, somar, semana, criarSenha, se
 const $ = (i) => document.getElementById(i), TAU = Math.PI * 2;
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const META = 100;
-const VERSAO_TERMO = '1.0-minuta'; // ao mudar, o Kids pede uma nova autorização antes de a criança continuar
+const VERSAO_TERMO = '1.1-minuta'; // ao mudar, o Kids pede uma nova autorização antes de a criança continuar
 const OMBRO_E = 11, OMBRO_D = 12, QUADRIL_E = 23, QUADRIL_D = 24, ORELHA_E = 7, ORELHA_D = 8;
 
 // ---------- som ----------

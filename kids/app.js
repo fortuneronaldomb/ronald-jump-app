@@ -587,7 +587,7 @@ var $ = (i) => document.getElementById(i);
 var TAU2 = Math.PI * 2;
 var calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
 var META = 100;
-var VERSAO_TERMO = "1.0-minuta";
+var VERSAO_TERMO = "1.1-minuta";
 var OMBRO_E = 11;
 var OMBRO_D = 12;
 var QUADRIL_E = 23;
