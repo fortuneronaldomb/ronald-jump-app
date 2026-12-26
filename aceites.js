@@ -81,8 +81,8 @@
 
   // Kids: registros sem nome, achados pelo código
   let limiteKids = POR_VEZ;
-  const CAB_KIDS = ['Código', 'Autorizado em', 'Versão', 'Situação', 'Código do texto'];
-  const linhaKids = k => [k.codigo, quando(k.em), k.versao.replace('kids-', ''), k.retirado ? 'Retirada em ' + quando(k.retirado) : 'Valendo', k.texto];
+  const CAB_KIDS = ['Código', 'Situação', 'Autorizado em', 'Versão', 'Código do texto'];
+  const linhaKids = k => [k.codigo, k.retirado ? 'Retirada em ' + quando(k.retirado) : 'Valendo', quando(k.em), k.versao.replace('kids-', ''), k.texto];
   const limpo = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
   const kidsFiltrados = () => { const q = limpo($('kidsBusca').value); return dados.kids.filter(k => limpo(k.codigo).includes(q)); };
   function mostrarKids() {
