@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14264a">
 <meta name="robots" content="noindex">
+<!-- Único endereço para onde o Kids envia algo: o registro sem nome da autorização. O servidor.mjs lê daqui para liberar a conexão. -->
+<meta name="servidor-aceite" content="https://ronald-jump-teste-production.up.railway.app">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png">
@@ -71,6 +73,7 @@
     <div class="caixa"><h2>Dados da criança</h2>
       <label>Apelido<input id="oApelido" maxlength="14" autocomplete="off"></label>
       <p id="oAceite" class="nota"></p>
+      <p>Código da sua autorização: <b id="oCodigo"></b></p>
       <button class="bt" id="baixar" type="button">Baixar os dados</button>
       <p><a href="/termo.html" target="_blank" rel="noopener">Ler o termo completo</a></p></div>
     <div class="caixa"><h2>Retirar a autorização</h2><p>Encerra o Kids e apaga deste celular o apelido, os pulos, os bichos e a sua senha.</p>

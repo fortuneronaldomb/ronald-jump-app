@@ -4,7 +4,8 @@ Versão infantil do Ronald Jump. Fica toda nesta pasta e não usa contas, rankin
 
 - Rodar: `npm install`, `node kids/montar.mjs` e `node kids/servidor.mjs` (porta 3100, ou `PORT`).
 - Editar: `kids/src/`. O `kids/app.js` é gerado pelo `montar.mjs`.
-- Tudo o que o Kids sabe da criança fica no celular (`localStorage`, chave `kids.dados`). O servidor só entrega arquivos, e a regra `connect-src 'self'` impede a página de enviar dados para outro endereço.
+- Tudo o que o Kids sabe da criança fica no celular (`localStorage`, chave `kids.dados`). O servidor só entrega arquivos.
+- Só sai do celular o registro sem nome da autorização: um código aleatório, a versão do termo e a data (`kids/src/registro.js`). O endereço fica na meta `servidor-aceite` do `index.html`, e a página não consegue enviar nada para outro lugar.
 
 ## Antes de publicar
 

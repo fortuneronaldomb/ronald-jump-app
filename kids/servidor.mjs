@@ -22,8 +22,9 @@ const ARQUIVOS = new Map([
 ARQUIVOS.set('/', ARQUIVOS.get('/index.html'));
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.task': 'application/octet-stream' };
-// connect-src só 'self': mesmo com um erro no código, a página não consegue mandar nada para outro endereço.
-const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+// A página só consegue enviar algo para o endereço do registro sem nome da autorização, escrito no index.html.
+const ACEITE = /<meta name="servidor-aceite" content="(https:\/\/[a-z0-9.-]+)">/.exec(fs.readFileSync(path.join(KIDS, 'index.html'), 'utf8'))[1];
+const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' " + ACEITE + "; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 async function baixarModelo() {
   if (fs.existsSync(MODELO) && fs.statSync(MODELO).size > 1e6) return;

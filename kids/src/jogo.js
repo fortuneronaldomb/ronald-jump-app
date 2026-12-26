@@ -1,4 +1,5 @@
 // Ronald Jump Kids: telas e o jogo. A contagem usa o mesmo contador do app adulto (src/jump-counter.js).
+import { novoCodigo, retirar, sincronizar } from './registro.js';
 import { JumpCounter } from '../../src/jump-counter.js';
 import { BICHOS, W as LARG, H as ALT, bicho, ovo, orelhas, mundo, el } from './desenho.js';
 import * as cam from './camera.js';
@@ -7,7 +8,7 @@ import { dados, salvar, apagarTudo, acabouPorHoje, somar, semana, criarSenha, se
 const $ = (i) => document.getElementById(i), TAU = Math.PI * 2;
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const META = 100;
-const VERSAO_TERMO = '1.1-minuta'; // ao mudar, o Kids pede uma nova autorização antes de a criança continuar
+const VERSAO_TERMO = 'kids-1.2'; // ao mudar, o Kids pede uma nova autorização antes de a criança continuar
 const OMBRO_E = 11, OMBRO_D = 12, QUADRIL_E = 23, QUADRIL_D = 24, ORELHA_E = 7, ORELHA_D = 8;
 
 // ---------- som ----------
@@ -74,6 +75,7 @@ function mostrarPais() {
   $('apagar').textContent = 'Retirar e apagar tudo';
   $('oApelido').value = dados.apelido;
   $('oAceite').textContent = `Autorizado em ${new Date(dados.aceite.em).toLocaleString('pt-BR')}, termo versão ${dados.aceite.versao}.`;
+  $('oCodigo').textContent = dados.aceite.codigo;
   const s = semana(), max = Math.max(100, ...s.map((d) => d.pulos));
   $('dias').replaceChildren(...s.map((d) => {
     const x = document.createElement('div'), i = document.createElement('i');
@@ -91,8 +93,9 @@ $('fAceite').onsubmit = async (ev) => {
   if (dados.senha && !(await senhaCerta($('cSenha').value))) { $('naoTxt').textContent = 'Use a senha dos pais que você já criou.'; return; }
   dados.apelido = apelido;
   if (!dados.senha) await criarSenha($('cSenha').value);
-  dados.aceite = { em: new Date().toISOString(), versao: VERSAO_TERMO };
+  dados.aceite = { em: new Date().toISOString(), versao: VERSAO_TERMO, codigo: novoCodigo() };
   salvar();
+  sincronizar();
   ev.target.reset();
   abrir('tAmigos');
 };
@@ -119,9 +122,12 @@ $('baixar').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-$('apagar').onclick = () => { // dois toques, para não apagar sem querer
+$('apagar').onclick = async () => { // dois toques, para não apagar sem querer
   if ($('apagar').textContent === 'Retirar e apagar tudo') { $('apagar').textContent = 'Tocar de novo para apagar'; return; }
+  retirar(dados.aceite.codigo);
   apagarTudo();
+  dados.aceite = null; // a retirada vai antes de tudo; se faltar internet, só o código fica guardado até conseguir
+  await Promise.race([sincronizar(), new Promise((ok) => setTimeout(ok, 3000))]);
   location.reload();
 };
 
@@ -382,4 +388,6 @@ document.addEventListener('visibilitychange', () => {
 const autorizado = !!dados.aceite && dados.aceite.versao === VERSAO_TERMO;
 $('cApelido').value = dados.apelido;
 abrir(autorizado ? 'tAmigos' : 'tAceite');
+sincronizar();
+addEventListener('online', () => sincronizar());
 if (autorizado) setTimeout(() => cam.carregar().catch(() => {}), 1500); // adianta o detector

@@ -1,16 +1,130 @@
 /* ARQUIVO GERADO por "node kids/montar.mjs". Não edite aqui: edite os arquivos em kids/src/. */
 
+// kids/src/progresso.js
+var CHAVE = "kids.dados";
+var PADRAO = { apelido: "", sal: "", senha: "", aceite: null, limite: 1, agua: true, som: true, bichos: [], dias: {} };
+function ler() {
+  try {
+    return { ...PADRAO, ...JSON.parse(localStorage.getItem(CHAVE) || "{}") };
+  } catch {
+    return { ...PADRAO };
+  }
+}
+var dados = ler();
+function salvar() {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(dados));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function apagarTudo() {
+  try {
+    localStorage.removeItem(CHAVE);
+  } catch {
+  }
+}
+function dia(d = /* @__PURE__ */ new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+var hoje = () => dados.dias[dia()] || { pulos: 0, missoes: 0 };
+var acabouPorHoje = () => hoje().missoes >= dados.limite || hoje().pulos >= dados.limite * 100;
+function somar(pulos, missoes) {
+  const h = hoje();
+  dados.dias[dia()] = { pulos: h.pulos + pulos, missoes: h.missoes + missoes };
+  const antigos = Object.keys(dados.dias).sort().slice(0, -31);
+  for (const k of antigos) delete dados.dias[k];
+  salvar();
+}
+function semana() {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = /* @__PURE__ */ new Date();
+    d.setDate(d.getDate() - 6 + i);
+    return { letra: "DSTQQSS"[d.getDay()], pulos: (dados.dias[dia(d)] || {}).pulos || 0 };
+  });
+}
+async function cifrar(senha, sal) {
+  const b2 = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sal + ":" + senha));
+  return [...new Uint8Array(b2)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function criarSenha(senha) {
+  dados.sal = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  dados.senha = await cifrar(senha, dados.sal);
+}
+var senhaCerta = async (senha) => await cifrar(senha, dados.sal) === dados.senha;
+
+// kids/src/registro.js
+var URL_ACEITE = document.querySelector('meta[name="servidor-aceite"]').content;
+var LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var CHAVE_RETIRAR = "kids.retirar";
+function novoCodigo() {
+  const l = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => LETRAS[x % 32]).join("");
+  return `RJK-${l.slice(0, 4)}-${l.slice(4, 8)}-${l.slice(8)}`;
+}
+async function enviar(caminho, corpo) {
+  try {
+    const r = await fetch(URL_ACEITE + caminho, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(corpo),
+      credentials: "omit",
+      keepalive: true,
+      signal: AbortSignal.timeout(2e4)
+    });
+    return { fim: r.status < 500 && r.status !== 429, ok: r.ok };
+  } catch {
+    return { fim: false, ok: false };
+  }
+}
+function pendentes() {
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_RETIRAR) || "[]");
+  } catch {
+    return [];
+  }
+}
+function guardarPendentes(l) {
+  try {
+    if (l.length) localStorage.setItem(CHAVE_RETIRAR, JSON.stringify(l));
+    else localStorage.removeItem(CHAVE_RETIRAR);
+  } catch {
+  }
+}
+function retirar(codigo) {
+  if (codigo) guardarPendentes([...pendentes(), codigo]);
+}
+var enviando = null;
+function sincronizar() {
+  enviando = enviando || (async () => {
+    for (const codigo of pendentes()) {
+      if ((await enviar("/api/kids/retirar", { codigo })).fim) guardarPendentes(pendentes().filter((x) => x !== codigo));
+    }
+    const a = dados.aceite;
+    if (a && a.codigo && !a.registro) {
+      const r = await enviar("/api/kids/aceite", { codigo: a.codigo, versao: a.versao, em: a.em });
+      if (r.fim && dados.aceite === a) {
+        a.registro = r.ok ? "feito" : "recusado";
+        salvar();
+      }
+    }
+  })().finally(() => {
+    enviando = null;
+  });
+  return enviando;
+}
+
 // src/i18n.js
-var CHAVE = "rj.lang";
+var CHAVE2 = "rj.lang";
 function escolher() {
   try {
     const q = new URLSearchParams(location.search).get("lang");
-    if (q === "en" || q === "pt") localStorage.setItem(CHAVE, q);
+    if (q === "en" || q === "pt") localStorage.setItem(CHAVE2, q);
   } catch {
   }
   let salvo = "";
   try {
-    salvo = localStorage.getItem(CHAVE) || "";
+    salvo = localStorage.getItem(CHAVE2) || "";
   } catch {
   }
   if (salvo === "en" || salvo === "pt") return salvo;
@@ -528,66 +642,12 @@ function detectar(agora) {
   }
 }
 
-// kids/src/progresso.js
-var CHAVE2 = "kids.dados";
-var PADRAO = { apelido: "", sal: "", senha: "", aceite: null, limite: 1, agua: true, som: true, bichos: [], dias: {} };
-function ler() {
-  try {
-    return { ...PADRAO, ...JSON.parse(localStorage.getItem(CHAVE2) || "{}") };
-  } catch {
-    return { ...PADRAO };
-  }
-}
-var dados = ler();
-function salvar() {
-  try {
-    localStorage.setItem(CHAVE2, JSON.stringify(dados));
-    return true;
-  } catch {
-    return false;
-  }
-}
-function apagarTudo() {
-  try {
-    localStorage.removeItem(CHAVE2);
-  } catch {
-  }
-}
-function dia(d = /* @__PURE__ */ new Date()) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-var hoje = () => dados.dias[dia()] || { pulos: 0, missoes: 0 };
-var acabouPorHoje = () => hoje().missoes >= dados.limite || hoje().pulos >= dados.limite * 100;
-function somar(pulos, missoes) {
-  const h = hoje();
-  dados.dias[dia()] = { pulos: h.pulos + pulos, missoes: h.missoes + missoes };
-  const antigos = Object.keys(dados.dias).sort().slice(0, -31);
-  for (const k of antigos) delete dados.dias[k];
-  salvar();
-}
-function semana() {
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = /* @__PURE__ */ new Date();
-    d.setDate(d.getDate() - 6 + i);
-    return { letra: "DSTQQSS"[d.getDay()], pulos: (dados.dias[dia(d)] || {}).pulos || 0 };
-  });
-}
-async function cifrar(senha, sal) {
-  const b2 = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sal + ":" + senha));
-  return [...new Uint8Array(b2)].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-async function criarSenha(senha) {
-  dados.sal = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join("");
-  dados.senha = await cifrar(senha, dados.sal);
-}
-var senhaCerta = async (senha) => await cifrar(senha, dados.sal) === dados.senha;
-
 // kids/src/jogo.js
 var $ = (i) => document.getElementById(i);
 var TAU2 = Math.PI * 2;
 var calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
 var META = 100;
-var VERSAO_TERMO = "1.1-minuta";
+var VERSAO_TERMO = "kids-1.2";
 var OMBRO_E = 11;
 var OMBRO_D = 12;
 var QUADRIL_E = 23;
@@ -674,6 +734,7 @@ function mostrarPais() {
   $("apagar").textContent = "Retirar e apagar tudo";
   $("oApelido").value = dados.apelido;
   $("oAceite").textContent = `Autorizado em ${new Date(dados.aceite.em).toLocaleString("pt-BR")}, termo vers\xE3o ${dados.aceite.versao}.`;
+  $("oCodigo").textContent = dados.aceite.codigo;
   const s = semana(), max = Math.max(100, ...s.map((d) => d.pulos));
   $("dias").replaceChildren(...s.map((d) => {
     const x = document.createElement("div"), i = document.createElement("i");
@@ -692,8 +753,9 @@ $("fAceite").onsubmit = async (ev) => {
   }
   dados.apelido = apelido;
   if (!dados.senha) await criarSenha($("cSenha").value);
-  dados.aceite = { em: (/* @__PURE__ */ new Date()).toISOString(), versao: VERSAO_TERMO };
+  dados.aceite = { em: (/* @__PURE__ */ new Date()).toISOString(), versao: VERSAO_TERMO, codigo: novoCodigo() };
   salvar();
+  sincronizar();
   ev.target.reset();
   abrir("tAmigos");
 };
@@ -754,12 +816,15 @@ $("baixar").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
 };
-$("apagar").onclick = () => {
+$("apagar").onclick = async () => {
   if ($("apagar").textContent === "Retirar e apagar tudo") {
     $("apagar").textContent = "Tocar de novo para apagar";
     return;
   }
+  retirar(dados.aceite.codigo);
   apagarTudo();
+  dados.aceite = null;
+  await Promise.race([sincronizar(), new Promise((ok) => setTimeout(ok, 3e3))]);
   location.reload();
 };
 var cv = $("cv");
@@ -1120,5 +1185,7 @@ document.addEventListener("visibilitychange", () => {
 var autorizado = !!dados.aceite && dados.aceite.versao === VERSAO_TERMO;
 $("cApelido").value = dados.apelido;
 abrir(autorizado ? "tAmigos" : "tAceite");
+sincronizar();
+addEventListener("online", () => sincronizar());
 if (autorizado) setTimeout(() => carregar().catch(() => {
 }), 1500);
