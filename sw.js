@@ -1,7 +1,7 @@
 // Service worker: o app abre offline; o modelo de pose fica em cache depois do 1º uso.
-const V = 'rj-app-35'; // mesmo número da versão do app
+const V = 'rj-app-37'; // mesmo número da versão do app
 const PESADO = 'rj-detector-1'; // detector e modelo (~18 MB): cache separado, NÃO é apagado a cada versão nova. Só mude se trocar os arquivos do detector.
-const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/jump-counter.js', '/celebration.js', '/config.js', '/boot.js', '/tema.js', '/splash.js', '/privacidade.html', '/manifest.webmanifest',
+const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/jump-counter.js', '/celebration.js', '/config.js', '/boot.js', '/tema.js', '/splash.js', '/privacidade.html', '/contrato.html', '/manifest.webmanifest',
   '/icons/logo.png', '/icons/icon-192.png', '/icons/apple-touch-icon.png',
   '/vendor/fonts/big-shoulders-display-latin-900-normal.woff2', '/vendor/fonts/big-shoulders-display-latin-700-normal.woff2',
   '/vendor/fonts/dm-sans-latin-400-normal.woff2', '/vendor/fonts/dm-sans-latin-700-normal.woff2',

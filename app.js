@@ -77,13 +77,11 @@ var en_default = {
   "Preencha e-mail e senha.": "Enter your email and password.",
   "Escolha um nome para o ranking.": "Choose a leaderboard name.",
   "A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros.": "Your password needs at least 8 characters, with letters and numbers.",
-  "Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade.": "Confirm you're 18 or older and accept the Privacy Policy.",
   "N\xE3o foi poss\xEDvel continuar.": "Couldn't continue.",
   "Sem conex\xE3o. Tente de novo.": "No connection. Try again.",
   "Senha alterada. Os outros aparelhos foram desconectados.": "Password changed. Your other devices were signed out.",
   "N\xE3o foi poss\xEDvel alterar agora.": "Couldn't change it right now.",
   "Voc\xEA saiu de todos os aparelhos.": "You signed out of all devices.",
-  "N\xE3o foi poss\xEDvel baixar seus dados agora.": "Couldn't download your data right now.",
   "Sair da conta neste celular?": "Sign out on this phone?",
   "Digite sua senha para confirmar.": "Enter your password to confirm.",
   "Conta exclu\xEDda.": "Account deleted.",
@@ -216,7 +214,6 @@ var en_default = {
   "Aparecer no ranking mundial": "Show me on the global leaderboard",
   "Instalar o app": "Install the app",
   "No iPhone: toque em Compartilhar e depois em Adicionar \xE0 Tela de In\xEDcio.": "On iPhone: tap Share, then Add to Home Screen.",
-  "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo s\xF3 \xE9 gravado se voc\xEA ligar essa op\xE7\xE3o, fica no seu celular e n\xE3o \xE9 enviado para n\xF3s. Guardamos seu e-mail, nome, pa\xEDs, peso e os treinos.": "The camera is only used to detect your movements, right on your phone. Video is only recorded if you turn that option on, stays on your phone and is never sent to us. We store your email, name, country, weight and workouts.",
   "Pol\xEDtica de Privacidade": "Privacy Policy",
   "As calorias s\xE3o uma estimativa (10 METs \xD7 peso \xD7 tempo) e n\xE3o substituem orienta\xE7\xE3o profissional.": "Calories are an estimate (10 METs \xD7 weight \xD7 time) and are not a substitute for professional advice.",
   "Seguran\xE7a e meus dados": "Security and my data",
@@ -267,7 +264,6 @@ var en_default = {
   "da sua conta. A libera\xE7\xE3o leva at\xE9 2 minutos depois do pagamento aprovado. Comprou com outro e-mail? Fale com a gente pelo contato do produtor na sua compra da Hotmart.": "as your account. Access is unlocked within 2 minutes after payment is approved. Bought with a different email? Contact us through the seller contact in your Hotmart purchase.",
   "Sair desta conta": "Sign out of this account",
   "Nome no ranking": "Leaderboard name",
-  "Tenho 18 anos ou mais e aceito a": "I'm 18 or older and I accept the",
   "Pol\xEDtica de Privacidade e os Termos de Uso": "Privacy Policy and Terms of Use",
   ", inclusive o uso do meu peso para calcular calorias.": ", including the use of my weight to calculate calories.",
   "Problemas para entrar? Use a vers\xE3o est\xE1vel (sem conta)": "Trouble signing in? Use the stable version (no account)",
@@ -380,7 +376,6 @@ var en_default = {
   "Senha atual incorreta.": "Current password is incorrect.",
   "Senha incorreta.": "Incorrect password.",
   "Seu acesso ainda n\xE3o est\xE1 liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.": "Your access isn't unlocked yet. Buy Ronald Jump to save workouts and join the leaderboard.",
-  "\xC9 preciso aceitar a Pol\xEDtica de Privacidade para criar a conta.": "You need to accept the Privacy Policy to create an account.",
   "A senha precisa ter de 8 a 128 caracteres.": "Your password needs 8 to 128 characters.",
   "A senha precisa ter letras e n\xFAmeros.": "Your password needs letters and numbers.",
   "Evite sequ\xEAncias (1234, abcd) e caracteres repetidos.": "Avoid sequences (1234, abcd) and repeated characters.",
@@ -486,7 +481,52 @@ var en_default = {
   "Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor against a wall, with the front camera facing you.",
   "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot.",
   "Fiz {0} em {1} no Ronald Jump e queimei {2} kcal. Venha treinar tamb\xE9m!": "I did {0} in {1} on Ronald Jump and burned {2} kcal. Come train too!",
-  " e ": " and "
+  " e ": " and ",
+  "Para continuar, confirme que tem 18 anos ou mais e aceite o contrato.": "To continue, confirm you're 18 or older and accept the agreement.",
+  "O contrato foi atualizado. Feche e abra o app para ler a vers\xE3o nova.": "The agreement was updated. Close and reopen the app to read the new version.",
+  "Responda \xE0s perguntas sobre o peso e o ranking.": "Answer the questions about your weight and the ranking.",
+  "\xC9 preciso aceitar o contrato para criar a conta.": "You need to accept the agreement to create an account.",
+  "Aceite a vers\xE3o atual do contrato para baixar o comprovante.": "Accept the current agreement to download your copy.",
+  "Para criar a conta": "To create your account",
+  "Tenho 18 anos ou mais.": "I'm 18 or older.",
+  "Li e aceito o": "I have read and accept the",
+  "Contrato de Uso": "Terms of Use",
+  "e a": "and the",
+  "Voc\xEA escolhe (opcional)": "Your choice (optional)",
+  "Quero aparecer no ranking mundial. Meu nome, pa\xEDs e total de saltos ficam \xE0 vista de todos.": "Show me in the world ranking. My name, country and total jumps will be visible to everyone.",
+  "Autorizo guardar meu peso na conta, em servidor nos Estados Unidos, s\xF3 para calcular minhas calorias.": "I allow my weight to be stored in my account, on a server in the United States, only to calculate my calories.",
+  "Peso (kg)": "Weight (kg)",
+  "Voc\xEA pode mudar essas escolhas quando quiser em Perfil.": "You can change these choices anytime in Profile.",
+  "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo s\xF3 \xE9 gravado se voc\xEA ligar essa op\xE7\xE3o, fica no seu celular e n\xE3o \xE9 enviado para n\xF3s. Usamos seus dados s\xF3 para o app funcionar para voc\xEA.": "The camera is only used to detect your movements, right on your phone. Video is only recorded if you turn that option on, stays on your phone and is never sent to us. We use your data only to run the app for you.",
+  "Meu contrato": "My agreement",
+  "Baixar meu contrato": "Download my agreement",
+  "Guardar meu peso na conta, para calcular calorias em qualquer aparelho": "Store my weight in my account, to calculate calories on any device",
+  "Nosso combinado": "Our agreement",
+  "Leia e aceite para continuar. Seus treinos est\xE3o guardados.": "Read and accept to continue. Your workouts are safe.",
+  "Usamos seus dados s\xF3 para o app funcionar para voc\xEA.": "We use your data only to run the app for you.",
+  "N\xE3o vendemos seus dados nem fazemos propaganda com eles.": "We don't sell your data or use it for ads.",
+  "A imagem da c\xE2mera n\xE3o sai do seu celular.": "Camera images never leave your phone.",
+  "Voc\xEA pode baixar ou apagar tudo quando quiser.": "You can download or delete everything anytime.",
+  "Li e aceito o Contrato de Uso e a Pol\xEDtica de Privacidade.": "I have read and accept the Terms of Use and the Privacy Policy.",
+  "Guardar seu peso na conta?": "Store your weight in your account?",
+  "Serve s\xF3 para calcular suas calorias. Fica em servidor nos Estados Unidos.": "Only used to calculate your calories. Stored on a server in the United States.",
+  "Autorizo guardar": "Yes, store it",
+  "N\xE3o, deixar s\xF3 neste celular": "No, keep it on this phone only",
+  "Aparecer no ranking mundial?": "Appear in the world ranking?",
+  "Seu nome, pa\xEDs e total de saltos ficam \xE0 vista de todos.": "Your name, country and total jumps will be visible to everyone.",
+  "Quero aparecer": "Yes, show me",
+  "Prefiro n\xE3o aparecer": "No, don't show me",
+  "Aceitar e continuar": "Accept and continue",
+  "N\xE3o aceito": "I don't accept",
+  "Sem o aceite n\xE3o d\xE1 para usar o app, mas seus dados continuam sendo seus.": "You can't use the app without accepting, but your data is still yours.",
+  Sair: "Log out",
+  "Voc\xEA aparece no ranking mundial.": "You're in the world ranking.",
+  "Pronto. Voc\xEA saiu do ranking.": "Done. You left the ranking.",
+  "Peso guardado na sua conta.": "Weight stored in your account.",
+  "Peso apagado da conta. Ele fica s\xF3 neste celular.": "Weight deleted from your account. It stays on this phone only.",
+  "Aceito em {0}, vers\xE3o {1}": "Accepted on {0}, version {1}",
+  "N\xE3o foi poss\xEDvel baixar agora.": "Couldn't download right now.",
+  "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking"
 };
 
 // src/i18n.js
@@ -4105,7 +4145,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 35;
+var VERSAO = 37;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4210,6 +4250,9 @@ async function api(path, opts = {}) {
 function sairLocal() {
   token = "";
   user = null;
+  profile.name = "";
+  profile.kg = 70;
+  saveProfile();
   history = [];
   pending = [];
   ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas"].forEach((k) => {
@@ -4443,7 +4486,7 @@ document.querySelectorAll(".moedaIc").forEach((c) => pintarMoeda(c));
 async function salvarConta() {
   saveProfile();
   if (!token) return;
-  const r = await api("/api/me", { method: "PATCH", body: { name: profile.name, country: profile.country, kg: profile.kg } }).catch(() => null);
+  const r = await api("/api/me", { method: "PATCH", body: { name: profile.name, country: profile.country, ...user && user.pesoOk === false ? {} : { kg: profile.kg } } }).catch(() => null);
   if (r && r.ok) {
     user = r.d.user;
     store.set("rj.user", user);
@@ -4479,9 +4522,20 @@ $("pSound").addEventListener("change", (e) => {
   profile.sound = e.target.checked;
   saveProfile();
 });
+async function mudarPreferencia(local, campo, chave) {
+  const quer = chave.checked;
+  const r = await api("/api/me", { method: "PATCH", body: { [campo]: quer, ...campo === "peso" && quer ? { kg: profile.kg } : {} } }).catch(() => null);
+  if (!r || !r.ok) {
+    chave.checked = !quer;
+    return toast(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+  }
+  aplicarUsuario(r.d.user);
+  if (local === "rank") toast(quer ? t("Voc\xEA aparece no ranking mundial.") : t("Pronto. Voc\xEA saiu do ranking."));
+  else toast(quer ? t("Peso guardado na sua conta.") : t("Peso apagado da conta. Ele fica s\xF3 neste celular."));
+}
+$("pPeso").addEventListener("change", (e) => mudarPreferencia("peso", "peso", e.target));
 $("pRank").addEventListener("change", (e) => {
-  profile.rank = e.target.checked;
-  saveProfile();
+  mudarPreferencia("rank", "ranking", e.target);
 });
 $("ropeToggle").addEventListener("change", (e) => {
   profile.rope = e.target.checked;
@@ -5711,7 +5765,6 @@ document.addEventListener("visibilitychange", () => {
   else if (!$("workout").hidden) endWorkout(true);
   pararCamera();
 });
-var modo = "login";
 function irParaEntrar() {
   try {
     location.replace("/entrar.html");
@@ -5721,19 +5774,8 @@ function irParaEntrar() {
 }
 function abrirAuth() {
   $("auth").hidden = false;
-  $("auth").className = modo === "login" ? "login" : "";
   $("aErr").textContent = "";
 }
-function modoAuth(m) {
-  modo = m;
-  $("auth").className = m === "login" ? "login" : "";
-  document.querySelectorAll(".atab").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
-  $("aSubmit").textContent = m === "login" ? t("Entrar") : t("Criar conta");
-  $("aPass").autocomplete = m === "login" ? "current-password" : "new-password";
-  $("aErr").textContent = "";
-}
-document.querySelectorAll(".atab").forEach((b) => b.addEventListener("click", () => modoAuth(b.dataset.m)));
-$("aCountry").innerHTML = Object.entries(PAISES).map(([c, n]) => `<option value="${c}">${flag(c)} ${n}</option>`).join("");
 $("authForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const err = (t2) => {
@@ -5742,16 +5784,9 @@ $("authForm").addEventListener("submit", async (ev) => {
   err("");
   const email = $("aEmail").value.trim(), password = $("aPass").value;
   if (!email || !password) return err(t("Preencha e-mail e senha."));
-  const body = { email, password };
-  if (modo === "reg") {
-    Object.assign(body, { name: $("aName").value.trim(), country: $("aCountry").value, kg: +String($("aKg").value).replace(",", "."), consent: $("aConsent").checked });
-    if (!body.name) return err(t("Escolha um nome para o ranking."));
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return err(t("A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros."));
-    if (!body.consent) return err(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
-  }
   $("aSubmit").disabled = true;
   try {
-    const r = await api(modo === "reg" ? "/api/register" : "/api/login", { method: "POST", body });
+    const r = await api("/api/login", { method: "POST", body: { email, password } });
     if (!r.ok) return err(r.d.erro || t("N\xE3o foi poss\xEDvel continuar."));
     token = r.d.token;
     store.set("rj.token", token);
@@ -5779,21 +5814,24 @@ $("sAll").addEventListener("click", async () => {
   sairLocal();
   toast(t("Voc\xEA saiu de todos os aparelhos."));
 });
-$("sExport").addEventListener("click", async () => {
+async function baixar(rota, nome) {
   try {
-    const r = await fetch(API + "/api/export", { headers: { Authorization: "Bearer " + token } });
+    const r = await fetch(API + rota, { headers: { Authorization: "Bearer " + token } });
     if (!r.ok) throw 0;
     const blob = await r.blob(), a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "meus-dados-ronald-jump.json";
+    a.download = nome;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
   } catch {
-    toast(t("N\xE3o foi poss\xEDvel baixar seus dados agora."));
+    toast(t("N\xE3o foi poss\xEDvel baixar agora."));
   }
-});
+}
+var baixarDados = () => baixar("/api/export", "meus-dados-ronald-jump.json");
+$("sExport").addEventListener("click", baixarDados);
+$("contratoBtn").addEventListener("click", () => baixar("/api/contrato", "meu-contrato-ronald-jump.html"));
 async function sair() {
   if (!confirm(t("Sair da conta neste celular?"))) return;
   try {
@@ -5804,25 +5842,31 @@ async function sair() {
 }
 $("logout").addEventListener("click", sair);
 $("logout2").addEventListener("click", sair);
-$("delAcc").addEventListener("click", async () => {
-  const pw = $("dPass").value;
+async function excluirConta(campo) {
+  const pw = $(campo).value;
   if (!pw) return toast(t("Digite sua senha para confirmar."));
   const r = await api("/api/account", { method: "DELETE", body: { password: pw } }).catch(() => null);
   if (r && r.ok) {
-    $("dPass").value = "";
+    $(campo).value = "";
     sairLocal();
     toast(t("Conta exclu\xEDda."));
   } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel excluir agora."));
-});
+}
+$("delAcc").addEventListener("click", () => excluirConta("dPass"));
+$("acDel").addEventListener("click", () => excluirConta("acPass"));
 function aplicarUsuario(u) {
   user = u;
   store.set("rj.user", u);
   profile.name = u.name;
   profile.country = u.country;
-  profile.kg = u.kg;
+  if (u.kg) profile.kg = u.kg;
+  if (typeof u.ranking === "boolean") profile.rank = u.ranking;
   saveProfile();
   $("pEmail").textContent = u.email;
   $("pNomeTopo").textContent = u.name;
+  $("pPeso").checked = u.pesoOk !== false;
+  $("contratoInfo").textContent = u.aceite ? tt`Aceito em ${new Date(u.aceite.em).toLocaleDateString(LOCALE)}, vers\xE3o ${u.aceite.versao}` : "";
+  $("contratoCard").hidden = !u.aceite;
   $("pEmailTopo").textContent = u.email;
   renderProfile();
   carregarMinhaFoto();
@@ -5880,6 +5924,7 @@ async function iniciar() {
     if (store.get("rj.guest", false)) {
       try {
         const h = await (await fetch(API + "/api/health", { cache: "no-store" })).json();
+        contratoVersao = h && h.contrato || "";
         if (h && h.cobranca) {
           store.set("rj.guest", false);
           return irParaEntrar();
@@ -5913,10 +5958,11 @@ async function iniciar() {
     return;
   }
   emailAtivo = !!r.d.emailAtivo;
+  contratoVersao = r.d.contrato || "";
   cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
   if (precisaComprar()) mostrarPaywall();
-  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, r.d.user.kg, w.ex).toFixed(1) })));
+  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, profile.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, profile.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
   if (Number.isFinite(r.d.moedas)) store.set("rj.moedas", r.d.moedas + pending.filter((p) => !ts.has(p.t)).reduce((a, p) => a + moedasDe(p.jumps), 0));
   history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ ...p, kcal: +kcalDe(p.secs, profile.kg, p.ex).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
@@ -5930,8 +5976,60 @@ function entrar() {
   renderExercicio();
   renderProfile();
   show("home");
+  if (precisaAceitar()) return abrirAceite();
   if (!profile.boas && $("paywall").hidden) abrirBoas();
 }
+var contratoVersao = "";
+function precisaAceitar() {
+  if (!contratoVersao) return false;
+  const a = token ? user && user.aceite : store.get("rj.aceite", null);
+  return !(a && a.versao === contratoVersao);
+}
+function abrirAceite() {
+  $("aceite").hidden = false;
+  $("acErr").textContent = "";
+  $("screens").inert = $("nav").inert = true;
+  $("acTit").focus();
+}
+function fecharAceite() {
+  $("aceite").hidden = true;
+  $("screens").inert = $("nav").inert = false;
+  if (!profile.boas && $("paywall").hidden) abrirBoas();
+}
+$("acForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = (m) => {
+    $("acErr").textContent = m;
+  };
+  const resp = (n) => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+  err("");
+  if (!$("ac18").checked || !$("acOk").checked) return err(t("Para continuar, confirme que tem 18 anos ou mais e aceite o contrato."));
+  if (!token) {
+    store.set("rj.aceite", { versao: contratoVersao, em: Date.now() });
+    return fecharAceite();
+  }
+  const peso = resp("acPeso"), rank = resp("acRank");
+  if (!peso || !rank) return err(t("Responda \xE0s perguntas sobre o peso e o ranking."));
+  $("acGo").disabled = true;
+  const r = await api("/api/aceite", { method: "POST", body: { versao: contratoVersao, maior18: true, contrato: true, peso: peso === "1", ranking: rank === "1", ...peso === "1" ? { kg: profile.kg } : {} } }).catch(() => null);
+  $("acGo").disabled = false;
+  if (!r || !r.ok) return err(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+  aplicarUsuario(r.d.user);
+  fecharAceite();
+});
+$("acNao").addEventListener("click", () => {
+  $("acSaida").hidden = false;
+  $("acSaida").scrollIntoView({ block: "nearest" });
+});
+$("acBaixar").addEventListener("click", baixarDados);
+$("acSair").addEventListener("click", async () => {
+  if (!token) {
+    store.set("rj.guest", false);
+    return irParaEntrar();
+  }
+  await api("/api/logout", { method: "POST" }).catch(() => null);
+  sairLocal();
+});
 var boasI = 0;
 function abrirBoas() {
   boasI = 0;
@@ -5963,7 +6061,6 @@ $("boasPular").addEventListener("click", () => {
 renderExercicio();
 renderProfile();
 renderHome();
-modoAuth("login");
 iniciar();
 var LINK_APP = location.origin + "/";
 function atualizarInstalacao() {

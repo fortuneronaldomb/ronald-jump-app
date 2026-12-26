@@ -19,7 +19,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 35;
+var VERSAO = 37;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -118,6 +118,9 @@ async function api(path, opts = {}) {
 function sairLocal() {
   token = "";
   user = null;
+  profile.name = "";
+  profile.kg = 70;
+  saveProfile();
   history = [];
   pending = [];
   ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas"].forEach((k) => {
@@ -355,7 +358,7 @@ document.querySelectorAll(".moedaIc").forEach((c) => pintarMoeda(c));
 async function salvarConta() {
   saveProfile();
   if (!token) return;
-  const r = await api("/api/me", { method: "PATCH", body: { name: profile.name, country: profile.country, kg: profile.kg } }).catch(() => null);
+  const r = await api("/api/me", { method: "PATCH", body: { name: profile.name, country: profile.country, ...user && user.pesoOk === false ? {} : { kg: profile.kg } } }).catch(() => null);
   if (r && r.ok) {
     user = r.d.user;
     store.set("rj.user", user);
@@ -391,9 +394,21 @@ $("pSound").addEventListener("change", (e) => {
   profile.sound = e.target.checked;
   saveProfile();
 });
+// Escolhas da LGPD (peso e ranking): o servidor registra a data; se não der para salvar, a chave volta.
+async function mudarPreferencia(local, campo, chave) {
+  const quer = chave.checked;
+  const r = await api("/api/me", { method: "PATCH", body: { [campo]: quer, ...campo === "peso" && quer ? { kg: profile.kg } : {} } }).catch(() => null);
+  if (!r || !r.ok) {
+    chave.checked = !quer;
+    return toast(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+  }
+  aplicarUsuario(r.d.user);
+  if (local === "rank") toast(quer ? t("Voc\xEA aparece no ranking mundial.") : t("Pronto. Voc\xEA saiu do ranking."));
+  else toast(quer ? t("Peso guardado na sua conta.") : t("Peso apagado da conta. Ele fica s\xF3 neste celular."));
+}
+$("pPeso").addEventListener("change", (e) => mudarPreferencia("peso", "peso", e.target));
 $("pRank").addEventListener("change", (e) => {
-  profile.rank = e.target.checked;
-  saveProfile();
+  mudarPreferencia("rank", "ranking", e.target);
 });
 $("ropeToggle").addEventListener("change", (e) => {
   profile.rope = e.target.checked;
@@ -1631,7 +1646,6 @@ document.addEventListener("visibilitychange", () => {
   else if (!$("workout").hidden) endWorkout(true);
   pararCamera();
 });
-var modo = "login";
 function irParaEntrar() {
   try {
     location.replace("/entrar.html");
@@ -1641,19 +1655,8 @@ function irParaEntrar() {
 }
 function abrirAuth() {
   $("auth").hidden = false;
-  $("auth").className = modo === "login" ? "login" : "";
   $("aErr").textContent = "";
 }
-function modoAuth(m) {
-  modo = m;
-  $("auth").className = m === "login" ? "login" : "";
-  document.querySelectorAll(".atab").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
-  $("aSubmit").textContent = m === "login" ? t("Entrar") : t("Criar conta");
-  $("aPass").autocomplete = m === "login" ? "current-password" : "new-password";
-  $("aErr").textContent = "";
-}
-document.querySelectorAll(".atab").forEach((b) => b.addEventListener("click", () => modoAuth(b.dataset.m)));
-$("aCountry").innerHTML = Object.entries(PAISES).map(([c, n]) => `<option value="${c}">${flag(c)} ${n}</option>`).join("");
 $("authForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const err = (t) => {
@@ -1662,16 +1665,9 @@ $("authForm").addEventListener("submit", async (ev) => {
   err("");
   const email = $("aEmail").value.trim(), password = $("aPass").value;
   if (!email || !password) return err(t("Preencha e-mail e senha."));
-  const body = { email, password };
-  if (modo === "reg") {
-    Object.assign(body, { name: $("aName").value.trim(), country: $("aCountry").value, kg: +String($("aKg").value).replace(",", "."), consent: $("aConsent").checked });
-    if (!body.name) return err(t("Escolha um nome para o ranking."));
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return err(t("A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros."));
-    if (!body.consent) return err(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
-  }
-  $("aSubmit").disabled = true;
+    $("aSubmit").disabled = true;
   try {
-    const r = await api(modo === "reg" ? "/api/register" : "/api/login", { method: "POST", body });
+    const r = await api("/api/login", { method: "POST", body: { email, password } });
     if (!r.ok) return err(r.d.erro || t("N\xE3o foi poss\xEDvel continuar."));
     token = r.d.token;
     store.set("rj.token", token);
@@ -1699,21 +1695,24 @@ $("sAll").addEventListener("click", async () => {
   sairLocal();
   toast(t("Voc\xEA saiu de todos os aparelhos."));
 });
-$("sExport").addEventListener("click", async () => {
+async function baixar(rota, nome) {
   try {
-    const r = await fetch(API + "/api/export", { headers: { Authorization: "Bearer " + token } });
+    const r = await fetch(API + rota, { headers: { Authorization: "Bearer " + token } });
     if (!r.ok) throw 0;
     const blob = await r.blob(), a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "meus-dados-ronald-jump.json";
+    a.download = nome;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
   } catch {
-    toast(t("N\xE3o foi poss\xEDvel baixar seus dados agora."));
+    toast(t("N\xE3o foi poss\xEDvel baixar agora."));
   }
-});
+}
+var baixarDados = () => baixar("/api/export", "meus-dados-ronald-jump.json");
+$("sExport").addEventListener("click", baixarDados);
+$("contratoBtn").addEventListener("click", () => baixar("/api/contrato", "meu-contrato-ronald-jump.html"));
 async function sair() {
   if (!confirm(t("Sair da conta neste celular?"))) return;
   try {
@@ -1724,25 +1723,31 @@ async function sair() {
 }
 $("logout").addEventListener("click", sair);
 $("logout2").addEventListener("click", sair);
-$("delAcc").addEventListener("click", async () => {
-  const pw = $("dPass").value;
+async function excluirConta(campo) {
+  const pw = $(campo).value;
   if (!pw) return toast(t("Digite sua senha para confirmar."));
   const r = await api("/api/account", { method: "DELETE", body: { password: pw } }).catch(() => null);
   if (r && r.ok) {
-    $("dPass").value = "";
+    $(campo).value = "";
     sairLocal();
     toast(t("Conta exclu\xEDda."));
   } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel excluir agora."));
-});
+}
+$("delAcc").addEventListener("click", () => excluirConta("dPass"));
+$("acDel").addEventListener("click", () => excluirConta("acPass"));
 function aplicarUsuario(u) {
   user = u;
   store.set("rj.user", u);
   profile.name = u.name;
   profile.country = u.country;
-  profile.kg = u.kg;
+  if (u.kg) profile.kg = u.kg;
+  if (typeof u.ranking === "boolean") profile.rank = u.ranking;
   saveProfile();
   $("pEmail").textContent = u.email;
   $("pNomeTopo").textContent = u.name;
+  $("pPeso").checked = u.pesoOk !== false;
+  $("contratoInfo").textContent = u.aceite ? tt`Aceito em ${new Date(u.aceite.em).toLocaleDateString(LOCALE)}, vers\xE3o ${u.aceite.versao}` : "";
+  $("contratoCard").hidden = !u.aceite;
   $("pEmailTopo").textContent = u.email;
   renderProfile();
   carregarMinhaFoto();
@@ -1800,6 +1805,7 @@ async function iniciar() {
     if (store.get("rj.guest", false)) {
       try {
         const h = await (await fetch(API + "/api/health", { cache: "no-store" })).json();
+        contratoVersao = h && h.contrato || "";
         if (h && h.cobranca) {
           store.set("rj.guest", false);
           return irParaEntrar();
@@ -1833,10 +1839,11 @@ async function iniciar() {
     return;
   }
   emailAtivo = !!r.d.emailAtivo;
+  contratoVersao = r.d.contrato || "";
   cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
   if (precisaComprar()) mostrarPaywall();
-  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, r.d.user.kg, w.ex).toFixed(1) })));
+  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, profile.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, profile.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
   if (Number.isFinite(r.d.moedas)) store.set("rj.moedas", r.d.moedas + pending.filter((p) => !ts.has(p.t)).reduce((a, p) => a + moedasDe(p.jumps), 0));
   history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ ...p, kcal: +kcalDe(p.secs, profile.kg, p.ex).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
@@ -1850,8 +1857,62 @@ function entrar() {
   renderExercicio();
   renderProfile();
   show("home");
+  if (precisaAceitar()) return abrirAceite();
   if (!profile.boas && $("paywall").hidden) abrirBoas();
 }
+// ---- contrato e LGPD: aparece uma vez por versão do contrato, para quem tem conta e para quem usa sem conta.
+// Sem internet não aparece (não dá para registrar): fica para a próxima abertura.
+var contratoVersao = "";
+function precisaAceitar() {
+  if (!contratoVersao) return false;
+  const a = token ? user && user.aceite : store.get("rj.aceite", null);
+  return !(a && a.versao === contratoVersao);
+}
+function abrirAceite() {
+  $("aceite").hidden = false;
+  $("acErr").textContent = "";
+  $("screens").inert = $("nav").inert = true;
+  $("acTit").focus();
+}
+function fecharAceite() {
+  $("aceite").hidden = true;
+  $("screens").inert = $("nav").inert = false;
+  if (!profile.boas && $("paywall").hidden) abrirBoas();
+}
+$("acForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = (m) => {
+    $("acErr").textContent = m;
+  };
+  const resp = (n) => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+  err("");
+  if (!$("ac18").checked || !$("acOk").checked) return err(t("Para continuar, confirme que tem 18 anos ou mais e aceite o contrato."));
+  if (!token) {
+    store.set("rj.aceite", { versao: contratoVersao, em: Date.now() });
+    return fecharAceite();
+  }
+  const peso = resp("acPeso"), rank = resp("acRank");
+  if (!peso || !rank) return err(t("Responda \xE0s perguntas sobre o peso e o ranking."));
+  $("acGo").disabled = true;
+  const r = await api("/api/aceite", { method: "POST", body: { versao: contratoVersao, maior18: true, contrato: true, peso: peso === "1", ranking: rank === "1", ...peso === "1" ? { kg: profile.kg } : {} } }).catch(() => null);
+  $("acGo").disabled = false;
+  if (!r || !r.ok) return err(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+  aplicarUsuario(r.d.user);
+  fecharAceite();
+});
+$("acNao").addEventListener("click", () => {
+  $("acSaida").hidden = false;
+  $("acSaida").scrollIntoView({ block: "nearest" });
+});
+$("acBaixar").addEventListener("click", baixarDados);
+$("acSair").addEventListener("click", async () => {
+  if (!token) { // sem conta: volta para a entrada sem apagar os treinos deste celular
+    store.set("rj.guest", false);
+    return irParaEntrar();
+  }
+  await api("/api/logout", { method: "POST" }).catch(() => null);
+  sairLocal();
+});
 var boasI = 0;
 function abrirBoas() {
   boasI = 0;
@@ -1883,7 +1944,6 @@ $("boasPular").addEventListener("click", () => {
 renderExercicio();
 renderProfile();
 renderHome();
-modoAuth("login");
 iniciar();
 var LINK_APP = location.origin + "/";
 function atualizarInstalacao() {
