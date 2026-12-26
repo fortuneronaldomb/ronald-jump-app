@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aceites — Ronald Jump</title><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/vendor/fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(/vendor/fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(/vendor/fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--char:#121315;--mid:#2b2e33;--ac:#2bd4e0;--mut:#9aa0a6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#f2f4f5;font:400 16px/1.5 "DM Sans",system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 20px 60px}
+h1{font:700 48px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;margin:0 0 6px}
+h2{font-size:18px;margin:36px 0 10px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:14px}.err{color:#ff8a65;font-weight:700;min-height:1.5em}
+a{color:var(--ac)}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input{width:100%;background:var(--char);border:1.5px solid var(--mid);border-radius:14px;color:inherit;font:inherit;padding:13px 14px;min-height:50px}
+button{font:inherit;font-weight:700;border-radius:999px;border:1.5px solid var(--mid);background:none;color:inherit;padding:10px 16px;min-height:44px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#001114}
+#entrar{max-width:420px;margin-top:22px}#entrar button{width:100%;margin-top:12px;min-height:52px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}
+.filtros button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#lista{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--mid)}
+#lista>li{border-bottom:1px solid var(--mid)}
+summary{display:flex;gap:4px 16px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:14px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{display:block}summary span.e{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.sit{font-size:14px;font-weight:700;color:#7ee39a}.sit.falta{color:#ffc27a}.sit::after{content:"▸";display:inline-block;margin-left:8px;color:var(--mut)}details[open] .sit::after{transform:rotate(90deg)}
+details>div{padding:0 0 18px}
+.rolar{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--mid);white-space:nowrap}th{color:var(--mut);font-weight:400}
+</style>
+</head>
+<body><main>
+<h1>Aceites</h1>
+<p class="mut">Quem aceitou o contrato do Ronald Jump, quando, qual versão e o que autorizou.</p>
+<form id="entrar">
+  <label for="senha">Senha do administrador</label>
+  <input id="senha" type="password" autocomplete="current-password" required>
+  <button class="p" type="submit">Ver aceites</button>
+  <p class="err" id="erro" role="alert"></p>
+</form>
+<div id="painel" hidden>
+  <div class="filtros" id="filtros" role="group" aria-label="Mostrar"></div>
+  <label for="busca" class="mut">Buscar por nome ou e-mail</label>
+  <input id="busca" type="search" autocomplete="off">
+  <ul id="lista"></ul>
+  <p id="vazio" class="mut" hidden>Ninguém encontrado.</p>
+  <button id="mais" type="button" hidden>Mostrar mais</button>
+  <div class="acoes"><button id="csv" type="button">Baixar planilha</button><button id="sair" type="button">Sair</button></div>
+  <h2>Versões do contrato</h2>
+  <p class="mut">Cópia do texto exato que as pessoas aceitaram.</p>
+  <div class="rolar"><table id="textos"></table></div>
+  <p class="mut">Esta lista tem dados pessoais. Use só para provar um aceite ou atender a um pedido da pessoa. Quem exclui a conta sai da lista.</p>
+</div>
+</main>
+<script src="/aceites.js"></script>
+</body></html>

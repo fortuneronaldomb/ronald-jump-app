@@ -51,7 +51,7 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 37;
+const VERSAO_APP = 38;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
 const NOVIDADES = ['Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
@@ -197,18 +197,33 @@ function erroAceite(a) {
   if (typeof a.peso !== 'boolean' || typeof a.ranking !== 'boolean') return 'Responda às perguntas sobre o peso e o ranking.';
   return null;
 }
+// Cópia do texto exato de cada versão aceita, guardada junto com os dados: sem ela não dá para mostrar depois o que a pessoa leu.
+const TEXTOS = path.join(DATA_DIR, 'contratos');
+const arqTexto = codigo => path.join(TEXTOS, codigo + '.json');
+function arquivarTexto(d) {
+  if (fs.existsSync(arqTexto(d.codigo))) return;
+  fs.mkdirSync(TEXTOS, { recursive: true });
+  fs.writeFileSync(arqTexto(d.codigo) + '.tmp', JSON.stringify(d), { mode: 0o600 }); fs.renameSync(arqTexto(d.codigo) + '.tmp', arqTexto(d.codigo));
+}
+function lerTexto(codigo) {
+  if (codigo === CONTRATO.codigo) return { ...CONTRATO, contrato: DOC_CONTRATO, privacidade: DOC_PRIVACIDADE };
+  try { return /^[a-f0-9]{16}$/.test(codigo) ? carregarArquivo(arqTexto(codigo)) : null; } catch { return null; }
+}
+const listarTextos = () => { try { return fs.readdirSync(TEXTOS).filter(f => /^[a-f0-9]{16}\.json$/.test(f)).map(f => carregarArquivo(path.join(TEXTOS, f))); } catch { return []; } };
 function registrarAceite(u, { versao, codigo, peso, ranking }, via) { // guarda cada escolha com data: é a prova do consentimento (LGPD, art. 8º, § 2º)
+  if (via !== 'perfil') arquivarTexto({ ...CONTRATO, desde: Date.now(), contrato: DOC_CONTRATO, privacidade: DOC_PRIVACIDADE });
   u.ranking = ranking; if (!peso) u.kg = null;
   const l = u.aceites || (u.aceites = []); l.push({ versao, codigo, em: Date.now(), via, maior18: true, contrato: true, peso, ranking });
   if (l.length > 60) l.splice(1, l.length - 60); // mantém o primeiro e os mais recentes
 }
 function comprovante(u) { // o contrato completo com os dados do aceite no topo, para a pessoa guardar
   const quando = t => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' (horário de Brasília)', a = ultimoAceite(u), sim = v => v ? 'Sim' : 'Não';
-  const aceito = u.aceites.find(x => x.versao === a.versao);
+  const aceito = u.aceites.find(x => x.versao === a.versao), texto = lerTexto(aceito.codigo);
+  if (!texto) return null;
   const linhas = [['Nome no app', u.name], ['E-mail da conta', u.email], ['Aceito em', quando(aceito.em)], ['Versão do contrato', a.versao], ['Código do texto', aceito.codigo], ['Declarou ter 18 anos ou mais', 'Sim'], ['Autoriza guardar o peso', sim(a.peso)], ['Autoriza aparecer no ranking', sim(a.ranking)], ['Escolhas atualizadas em', quando(a.em)]];
   const caixa = '<h2>Comprovante de aceite</h2><table>' + linhas.map(([k, v]) => '<tr><th>' + k + '</th><td>' + escHtml(v) + '</td></tr>').join('') + '</table>';
-  const politica = (/<main>([\s\S]*)<\/main>/.exec(DOC_PRIVACIDADE) || [])[1] || '';
-  return DOC_CONTRATO.replace('<!--COMPROVANTE-->', () => caixa).replace('</main>', () => '<hr>' + politica + '</main>').replace(/href="\//g, 'href="' + APP_URL + '/');
+  const politica = (/<main>([\s\S]*)<\/main>/.exec(texto.privacidade) || [])[1] || '';
+  return texto.contrato.replace('<!--COMPROVANTE-->', () => caixa).replace('</main>', () => '<hr>' + politica + '</main>').replace(/href="\//g, 'href="' + APP_URL + '/');
 }
 
 const pidMemo = new Map();
@@ -444,21 +459,35 @@ async function api(req, res, url, ip) {
   if (p.startsWith('/api/admin/')) { // só com o ADMIN_TOKEN configurado no Railway (Variables)
     const tk = process.env.ADMIN_TOKEN || '', recebido = (req.headers.authorization || '').replace(/^Bearer /, '');
     if (tk.length < 24) return json(res, 404, { erro: 'Não encontrado' });
-    if (limited('admin:' + ip, 10, 9e5)) return json(res, 429, { erro: 'Muitas tentativas.' });
+    if ((hits.get('admin:' + ip) || []).filter(x => Date.now() - x < 9e5).length >= 10) return json(res, 429, { erro: 'Muitas tentativas. Aguarde 15 minutos.' }); // só conta senha errada
     const a = Buffer.from(recebido), b2 = Buffer.from(tk);
-    if (a.length !== b2.length || !crypto.timingSafeEqual(a, b2)) { log('admin_recusado', ip); return json(res, 401, { erro: 'Não autorizado.' }); }
+    if (a.length !== b2.length || !crypto.timingSafeEqual(a, b2)) { limited('admin:' + ip, 10, 9e5); log('admin_recusado', ip); return json(res, 401, { erro: 'Não autorizado.' }); }
     if (p === '/api/admin/acesso' && m === 'POST') { // dar ou tirar acesso de cortesia: {"email": "...", "liberar": true}
       const b = await readBody(req), alvo = idxU().byEmail.get(clean(b.email, 120).toLowerCase());
       if (!alvo) return json(res, 404, { erro: 'Conta não encontrada.' });
       alvo.cortesia = b.liberar === true; saveUsers(); log('admin_acesso', ip, b.liberar === true ? 'liberou' : 'tirou');
       return json(res, 200, { ok: true, email: alvo.email, acesso: temAcesso(alvo), cortesia: !!alvo.cortesia, compra: compras[alvo.email] || null });
     }
+    if (p === '/api/admin/aceites' && m === 'GET') { // painel /aceites: quem aceitou, quando, qual versão e quais escolhas
+      log('admin_aceites', ip);
+      return json(res, 200, { versao: CONTRATO.versao, contas: users.map(x => ({ id: x.id, nome: x.name, email: x.email, criada: x.created, aceites: x.aceites || [] })), textos: listarTextos().map(d => ({ versao: d.versao, codigo: d.codigo, desde: d.desde })) });
+    }
+    if (p === '/api/admin/comprovante' && m === 'GET') {
+      const alvo = idxU().byId.get(url.searchParams.get('id') || ''), doc = alvo && ultimoAceite(alvo) && comprovante(alvo);
+      if (!doc) return json(res, 404, { erro: 'Comprovante não encontrado.' });
+      log('admin_comprovante', ip); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(doc);
+    }
+    if (p === '/api/admin/texto' && m === 'GET') {
+      const d = lerTexto(url.searchParams.get('codigo') || ''); if (!d) return json(res, 404, { erro: 'Texto não encontrado.' });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(d.contrato.replace('</main>', () => '<hr>' + ((/<main>([\s\S]*)<\/main>/.exec(d.privacidade) || [])[1] || '') + '</main>'));
+    }
     if (p === '/api/admin/estado' && m === 'GET') return json(res, 200, { cobrancaAtiva: COBRANCA_ATIVA, compras: Object.values(compras).filter(c => c.status === 'ativo').length, contas: users.length, treinos: scores.length, fotos: users.filter(x => x.foto).length, disco: espacoDisco(), dados: ONDE, duravel: DURAVEL, pasta: DATA_DIR, versao: VERSAO_APP });
     if (p === '/api/admin/backup' && m === 'GET') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="backup-ronald-jump-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
       const comFoto = users.filter(x => x.foto).map(x => x.id), us = users.slice(), sc = scores.slice(); // cópia do momento: o resto do servidor continua funcionando enquanto envia
       const escrever = t => new Promise(ok => { if (res.write(t)) ok(); else res.once('drain', ok); });
-      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"fotos":{');
+      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"contratos":' + JSON.stringify(listarTextos()) + ',"fotos":{');
       let primeira = true;
       for (const id of comFoto) {
         let buf; try { buf = await fs.promises.readFile(path.join(FOTOS, id + '.jpg')); } catch { continue; }
@@ -483,6 +512,9 @@ async function api(req, res, url, ip) {
         if (!x || !users.some(y => y.id === x.id) || !(+x.jumps >= 1) || !(+x.secs >= 5)) continue;
         if (scores.some(y => y.id === x.id && y.ts === +x.ts && y.jumps === +x.jumps)) continue;
         scores.push({ id: x.id, jumps: Math.floor(+x.jumps), secs: Math.floor(+x.secs), ts: Math.floor(+x.ts), pub: x.pub !== false }); treinos++;
+      }
+      for (const d of Array.isArray(b.contratos) ? b.contratos : []) { // só entra se o código bater com o texto
+        if (d && typeof d.contrato === 'string' && typeof d.privacidade === 'string' && crypto.createHash('sha256').update(d.contrato + d.privacidade).digest('hex').slice(0, 16) === d.codigo) arquivarTexto({ versao: String(d.versao), codigo: d.codigo, desde: +d.desde || 0, contrato: d.contrato, privacidade: d.privacidade });
       }
       for (const [id, d] of Object.entries(b.fotos || {})) {
         const u2 = users.find(y => y.id === id), mm = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d));
@@ -517,9 +549,9 @@ async function api(req, res, url, ip) {
     return json(res, 200, { user: pub(u) });
   }
   if (p === '/api/contrato' && m === 'GET') { // o contrato que a pessoa aceitou, com o comprovante
-    const a = ultimoAceite(u); if (!a || a.versao !== CONTRATO.versao) return json(res, 409, { erro: 'Aceite a versão atual do contrato para baixar o comprovante.' });
+    const a = ultimoAceite(u), doc = a && a.versao === CONTRATO.versao && comprovante(u); if (!doc) return json(res, 409, { erro: 'Aceite a versão atual do contrato para baixar o comprovante.' });
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': 'attachment; filename="meu-contrato-ronald-jump.html"', 'Cache-Control': 'no-store' });
-    return res.end(comprovante(u));
+    return res.end(doc);
   }
   if (p === '/api/me' && m === 'PATCH') {
     const b = await readBody(req), merged = { name: b.name ?? u.name, country: b.country ?? u.country, kg: b.kg ?? u.kg };
@@ -655,6 +687,7 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/privacidade') p = '/privacidade.html';
   if (p === '/contrato' || p === '/termos') p = '/contrato.html';
   if (p === '/status') p = '/status.html';
+  if (p === '/aceites') p = '/aceites.html';
   if (p === '/estavel') p = '/estavel/';
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(PUB, p));
