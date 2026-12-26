@@ -67,26 +67,44 @@
   });
   $('busca').addEventListener('input', () => { limite = POR_VEZ; mostrar(); });
   $('mais').addEventListener('click', () => { limite += POR_VEZ; mostrar(); });
+  // aspas duplicadas, e apóstrofo antes de = + - @ para a planilha não tratar um nome como fórmula
+  const cel = v => '"' + String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+  const planilha = (linhas, nome) => baixar(new Blob(['\ufeff' + linhas.map(l => l.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), nome);
   $('csv').addEventListener('click', () => {
-    // aspas duplicadas, e apóstrofo antes de = + - @ para a planilha não tratar um nome como fórmula
-    const cel = v => '"' + String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
     const linhas = [['Nome', 'E-mail', 'Data', 'Versão', 'Onde', 'Tem 18 anos ou mais', 'Aceitou o contrato', 'Guardar peso', 'Ranking', 'Código do texto']];
     for (const c of filtrados()) {
       if (!c.aceites.length) linhas.push([c.nome, c.email, 'Ainda não respondeu', '', '', '', '', '', '', '']);
       for (const a of c.aceites) linhas.push([c.nome, c.email, quando(a.em), a.versao, ONDE[a.via] || a.via, sim(a.maior18), sim(a.contrato), sim(a.peso), sim(a.ranking), a.codigo]);
     }
-    baixar(new Blob(['\ufeff' + linhas.map(l => l.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'aceites-ronald-jump.csv');
+    planilha(linhas, 'aceites-ronald-jump.csv');
   });
+
+  // Kids: registros sem nome, achados pelo código
+  let limiteKids = POR_VEZ;
+  const CAB_KIDS = ['Código', 'Autorizado em', 'Versão', 'Situação', 'Código do texto'];
+  const linhaKids = k => [k.codigo, quando(k.em), k.versao.replace('kids-', ''), k.retirado ? 'Retirada em ' + quando(k.retirado) : 'Valendo', k.texto];
+  const limpo = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const kidsFiltrados = () => { const q = limpo($('kidsBusca').value); return dados.kids.filter(k => limpo(k.codigo).includes(q)); };
+  function mostrarKids() {
+    const l = kidsFiltrados(), fora = dados.kids.filter(k => k.retirado).length;
+    $('kidsTotal').textContent = dados.kids.length + ' no total: ' + (dados.kids.length - fora) + ' valendo e ' + fora + (fora === 1 ? ' retirada.' : ' retiradas.');
+    tabela($('kids'), CAB_KIDS, l.slice(0, limiteKids).map(linhaKids));
+    $('kids').hidden = !l.length; $('kidsVazio').hidden = l.length > 0; $('kidsMais').hidden = l.length <= limiteKids;
+  }
+  $('kidsBusca').addEventListener('input', () => { limiteKids = POR_VEZ; mostrarKids(); });
+  $('kidsMais').addEventListener('click', () => { limiteKids += POR_VEZ; mostrarKids(); });
+  $('kidsCsv').addEventListener('click', () => planilha([CAB_KIDS, ...kidsFiltrados().map(linhaKids)], 'autorizacoes-ronald-jump-kids.csv'));
   $('sair').addEventListener('click', () => location.reload());
   $('entrar').addEventListener('submit', async e => {
     e.preventDefault(); $('erro').textContent = ''; senha = $('senha').value.trim();
     try { dados = await (await pedir('/api/admin/aceites')).json(); } catch (x) { $('erro').textContent = x.message; return; }
     dados.contas.sort((a, b) => ((ultimo(b) || {}).em || 0) - ((ultimo(a) || {}).em || 0) || b.criada - a.criada);
     $('senha').value = ''; $('entrar').hidden = true; $('painel').hidden = false; mostrar();
+    dados.kids.sort((a, b) => b.em - a.em); mostrarKids();
     tabela($('textos'), ['Versão', 'Texto', 'Primeiro aceite', 'Código do texto'], dados.textos.sort((a, b) => b.desde - a.desde).map(d => {
       const b = el('button', 'Baixar'); b.type = 'button';
       b.addEventListener('click', () => baixarRota(b, '/api/admin/texto?codigo=' + d.codigo, 'contrato-versao-' + d.versao + '.html'));
-      return [d.versao, b, quando(d.desde), d.codigo];
+      return [d.versao.replace('kids-', 'Kids '), b, quando(d.desde), d.codigo];
     }));
   });
 })();
