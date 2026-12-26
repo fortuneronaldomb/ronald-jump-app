@@ -91,7 +91,23 @@ h1{font:900 clamp(40px,12vw,56px)/.95 var(--disp);text-transform:uppercase;margi
 #auth .tabs{margin-bottom:6px}
 #auth form{text-align:left}
 #auth .switch{font-size:14px;color:var(--muted)}
-#auth.login .reg{display:none}
+a.atab{text-decoration:none;display:flex;align-items:center;justify-content:center}
+/* contrato e LGPD */
+#aceite{position:fixed;inset:0;z-index:95;background:var(--ink);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px calc(30px + env(safe-area-inset-bottom,0px))}
+#aceite .card{max-width:440px;margin:0 auto}
+#aceite .card>img{border-radius:50%}
+#aceite h1{margin:10px 0 8px;outline:0}
+#aceite p{margin:0 0 12px}
+.acRes{list-style:none;margin:0 0 14px;padding:14px 16px;background:var(--char);border:1px solid var(--mid);border-radius:16px}
+.acRes li{position:relative;padding:5px 0 5px 26px}.acRes li::before{content:"✓";position:absolute;left:0;color:var(--yellow);font-weight:700}
+.acDocs{display:flex;flex-wrap:wrap;gap:4px 20px}.acDocs a{padding:10px 0;font-weight:700}
+.acChk,#aceite fieldset label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.acChk input,#aceite fieldset input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--yellow)}
+#aceite fieldset{border:1px solid var(--mid);border-radius:16px;margin:14px 0;padding:14px 16px 6px}
+#aceite legend{font-weight:700;padding:0 6px;margin-left:-6px}
+#aceite fieldset p{color:var(--muted);font-size:14px;margin:0 0 4px}
+#aceite .err{text-align:left}
+#aceite .link-sair{display:block;margin:8px auto 0}
 .err{color:#ff8a65;font-weight:700;min-height:1.5em;margin:10px 0 0;text-align:center}
 a{color:var(--yellow)}
 details.danger{margin:22px 0 0;border:1px solid var(--mid);border-radius:14px;padding:12px 14px}

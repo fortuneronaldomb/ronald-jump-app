@@ -77,13 +77,11 @@
     "Preencha e-mail e senha.": "Enter your email and password.",
     "Escolha um nome para o ranking.": "Choose a leaderboard name.",
     "A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros.": "Your password needs at least 8 characters, with letters and numbers.",
-    "Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade.": "Confirm you're 18 or older and accept the Privacy Policy.",
     "N\xE3o foi poss\xEDvel continuar.": "Couldn't continue.",
     "Sem conex\xE3o. Tente de novo.": "No connection. Try again.",
     "Senha alterada. Os outros aparelhos foram desconectados.": "Password changed. Your other devices were signed out.",
     "N\xE3o foi poss\xEDvel alterar agora.": "Couldn't change it right now.",
     "Voc\xEA saiu de todos os aparelhos.": "You signed out of all devices.",
-    "N\xE3o foi poss\xEDvel baixar seus dados agora.": "Couldn't download your data right now.",
     "Sair da conta neste celular?": "Sign out on this phone?",
     "Digite sua senha para confirmar.": "Enter your password to confirm.",
     "Conta exclu\xEDda.": "Account deleted.",
@@ -216,7 +214,6 @@
     "Aparecer no ranking mundial": "Show me on the global leaderboard",
     "Instalar o app": "Install the app",
     "No iPhone: toque em Compartilhar e depois em Adicionar \xE0 Tela de In\xEDcio.": "On iPhone: tap Share, then Add to Home Screen.",
-    "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo s\xF3 \xE9 gravado se voc\xEA ligar essa op\xE7\xE3o, fica no seu celular e n\xE3o \xE9 enviado para n\xF3s. Guardamos seu e-mail, nome, pa\xEDs, peso e os treinos.": "The camera is only used to detect your movements, right on your phone. Video is only recorded if you turn that option on, stays on your phone and is never sent to us. We store your email, name, country, weight and workouts.",
     "Pol\xEDtica de Privacidade": "Privacy Policy",
     "As calorias s\xE3o uma estimativa (10 METs \xD7 peso \xD7 tempo) e n\xE3o substituem orienta\xE7\xE3o profissional.": "Calories are an estimate (10 METs \xD7 weight \xD7 time) and are not a substitute for professional advice.",
     "Seguran\xE7a e meus dados": "Security and my data",
@@ -267,7 +264,6 @@
     "da sua conta. A libera\xE7\xE3o leva at\xE9 2 minutos depois do pagamento aprovado. Comprou com outro e-mail? Fale com a gente pelo contato do produtor na sua compra da Hotmart.": "as your account. Access is unlocked within 2 minutes after payment is approved. Bought with a different email? Contact us through the seller contact in your Hotmart purchase.",
     "Sair desta conta": "Sign out of this account",
     "Nome no ranking": "Leaderboard name",
-    "Tenho 18 anos ou mais e aceito a": "I'm 18 or older and I accept the",
     "Pol\xEDtica de Privacidade e os Termos de Uso": "Privacy Policy and Terms of Use",
     ", inclusive o uso do meu peso para calcular calorias.": ", including the use of my weight to calculate calories.",
     "Problemas para entrar? Use a vers\xE3o est\xE1vel (sem conta)": "Trouble signing in? Use the stable version (no account)",
@@ -380,7 +376,6 @@
     "Senha atual incorreta.": "Current password is incorrect.",
     "Senha incorreta.": "Incorrect password.",
     "Seu acesso ainda n\xE3o est\xE1 liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.": "Your access isn't unlocked yet. Buy Ronald Jump to save workouts and join the leaderboard.",
-    "\xC9 preciso aceitar a Pol\xEDtica de Privacidade para criar a conta.": "You need to accept the Privacy Policy to create an account.",
     "A senha precisa ter de 8 a 128 caracteres.": "Your password needs 8 to 128 characters.",
     "A senha precisa ter letras e n\xFAmeros.": "Your password needs letters and numbers.",
     "Evite sequ\xEAncias (1234, abcd) e caracteres repetidos.": "Avoid sequences (1234, abcd) and repeated characters.",
@@ -486,7 +481,52 @@
     "Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor against a wall, with the front camera facing you.",
     "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot.",
     "Fiz {0} em {1} no Ronald Jump e queimei {2} kcal. Venha treinar tamb\xE9m!": "I did {0} in {1} on Ronald Jump and burned {2} kcal. Come train too!",
-    " e ": " and "
+    " e ": " and ",
+    "Para continuar, confirme que tem 18 anos ou mais e aceite o contrato.": "To continue, confirm you're 18 or older and accept the agreement.",
+    "O contrato foi atualizado. Feche e abra o app para ler a vers\xE3o nova.": "The agreement was updated. Close and reopen the app to read the new version.",
+    "Responda \xE0s perguntas sobre o peso e o ranking.": "Answer the questions about your weight and the ranking.",
+    "\xC9 preciso aceitar o contrato para criar a conta.": "You need to accept the agreement to create an account.",
+    "Aceite a vers\xE3o atual do contrato para baixar o comprovante.": "Accept the current agreement to download your copy.",
+    "Para criar a conta": "To create your account",
+    "Tenho 18 anos ou mais.": "I'm 18 or older.",
+    "Li e aceito o": "I have read and accept the",
+    "Contrato de Uso": "Terms of Use",
+    "e a": "and the",
+    "Voc\xEA escolhe (opcional)": "Your choice (optional)",
+    "Quero aparecer no ranking mundial. Meu nome, pa\xEDs e total de saltos ficam \xE0 vista de todos.": "Show me in the world ranking. My name, country and total jumps will be visible to everyone.",
+    "Autorizo guardar meu peso na conta, em servidor nos Estados Unidos, s\xF3 para calcular minhas calorias.": "I allow my weight to be stored in my account, on a server in the United States, only to calculate my calories.",
+    "Peso (kg)": "Weight (kg)",
+    "Voc\xEA pode mudar essas escolhas quando quiser em Perfil.": "You can change these choices anytime in Profile.",
+    "A c\xE2mera \xE9 usada s\xF3 para detectar seus movimentos, direto no celular. O v\xEDdeo s\xF3 \xE9 gravado se voc\xEA ligar essa op\xE7\xE3o, fica no seu celular e n\xE3o \xE9 enviado para n\xF3s. Usamos seus dados s\xF3 para o app funcionar para voc\xEA.": "The camera is only used to detect your movements, right on your phone. Video is only recorded if you turn that option on, stays on your phone and is never sent to us. We use your data only to run the app for you.",
+    "Meu contrato": "My agreement",
+    "Baixar meu contrato": "Download my agreement",
+    "Guardar meu peso na conta, para calcular calorias em qualquer aparelho": "Store my weight in my account, to calculate calories on any device",
+    "Nosso combinado": "Our agreement",
+    "Leia e aceite para continuar. Seus treinos est\xE3o guardados.": "Read and accept to continue. Your workouts are safe.",
+    "Usamos seus dados s\xF3 para o app funcionar para voc\xEA.": "We use your data only to run the app for you.",
+    "N\xE3o vendemos seus dados nem fazemos propaganda com eles.": "We don't sell your data or use it for ads.",
+    "A imagem da c\xE2mera n\xE3o sai do seu celular.": "Camera images never leave your phone.",
+    "Voc\xEA pode baixar ou apagar tudo quando quiser.": "You can download or delete everything anytime.",
+    "Li e aceito o Contrato de Uso e a Pol\xEDtica de Privacidade.": "I have read and accept the Terms of Use and the Privacy Policy.",
+    "Guardar seu peso na conta?": "Store your weight in your account?",
+    "Serve s\xF3 para calcular suas calorias. Fica em servidor nos Estados Unidos.": "Only used to calculate your calories. Stored on a server in the United States.",
+    "Autorizo guardar": "Yes, store it",
+    "N\xE3o, deixar s\xF3 neste celular": "No, keep it on this phone only",
+    "Aparecer no ranking mundial?": "Appear in the world ranking?",
+    "Seu nome, pa\xEDs e total de saltos ficam \xE0 vista de todos.": "Your name, country and total jumps will be visible to everyone.",
+    "Quero aparecer": "Yes, show me",
+    "Prefiro n\xE3o aparecer": "No, don't show me",
+    "Aceitar e continuar": "Accept and continue",
+    "N\xE3o aceito": "I don't accept",
+    "Sem o aceite n\xE3o d\xE1 para usar o app, mas seus dados continuam sendo seus.": "You can't use the app without accepting, but your data is still yours.",
+    Sair: "Log out",
+    "Voc\xEA aparece no ranking mundial.": "You're in the world ranking.",
+    "Pronto. Voc\xEA saiu do ranking.": "Done. You left the ranking.",
+    "Peso guardado na sua conta.": "Weight stored in your account.",
+    "Peso apagado da conta. Ele fica s\xF3 neste celular.": "Weight deleted from your account. It stays on this phone only.",
+    "Aceito em {0}, vers\xE3o {1}": "Accepted on {0}, version {1}",
+    "N\xE3o foi poss\xEDvel baixar agora.": "Couldn't download right now.",
+    "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking"
   };
 
   // src/i18n.js
@@ -2367,6 +2407,7 @@
     };
     var API = window.RJ_API_BASE || "";
     var modo = "login";
+    var contratoVersao = "";
     var PAISES = { BR: "Brasil", PT: "Portugal", US: t("Estados Unidos"), AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: t("Col\xF4mbia"), MX: t("M\xE9xico"), ES: "Espanha", IT: t("It\xE1lia"), FR: t("Fran\xE7a"), DE: "Alemanha", GB: t("Reino Unido"), JP: t("Jap\xE3o"), AO: "Angola", MZ: t("Mo\xE7ambique") };
     function flag(c) {
       try {
@@ -2437,6 +2478,9 @@
       });
     }
     $("senha").addEventListener("input", regras);
+    $("okPeso").addEventListener("change", function() {
+      $("kgLbl").hidden = !$("okPeso").checked;
+    });
     $("f").addEventListener("submit", function(ev) {
       ev.preventDefault();
       erro("");
@@ -2446,13 +2490,13 @@
       if (modo === "reg") {
         body.name = $("nome").value.trim();
         body.country = $("pais").value;
-        body.kg = Number(String($("kg").value).replace(",", "."));
-        body.consent = $("ok").checked;
+        body.aceite = { versao: contratoVersao, maior18: $("ok18").checked, contrato: $("ok").checked, peso: $("okPeso").checked, ranking: $("okRank").checked };
+        body.kg = body.aceite.peso ? Number(String($("kg").value).replace(",", ".")) : null;
         if (!body.name) return erro(t("Escolha um nome para o ranking."));
         var c = checaSenha(senha);
         if (!(c.r1 && c.r2 && c.r3)) return erro(t("A senha precisa seguir as tr\xEAs regras da lista."));
-        if (!(body.kg >= 30 && body.kg <= 250)) return erro(t("O peso deve estar entre 30 e 250 kg."));
-        if (!body.consent) return erro(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
+        if (body.aceite.peso && !(body.kg >= 30 && body.kg <= 250)) return erro(t("O peso deve estar entre 30 e 250 kg."));
+        if (!body.aceite.maior18 || !body.aceite.contrato) return erro(t("Para continuar, confirme que tem 18 anos ou mais e aceite o contrato."));
       }
       $("go").disabled = true;
       $("go").textContent = t("Aguarde\u2026");
@@ -2541,6 +2585,7 @@
       return r.json();
     }).then(function(h) {
       if (h && h.duravel === false) $("avisoDados").hidden = false;
+      if (h && h.contrato) contratoVersao = h.contrato;
       if (h && h.email) $("esqueciLink").hidden = false;
       if (h && h.cobranca) {
         semContaOff = true;

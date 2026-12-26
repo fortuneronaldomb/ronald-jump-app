@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Ronald Jump</title>
 <meta name="theme-color" content="#000000">
-<meta name="rj-versao" content="35">
+<meta name="rj-versao" content="37">
 <meta name="description" content="Conte seus saltos pela câmera, veja as calorias e entre no ranking.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -133,7 +133,10 @@
     <p class="muted" id="iosHint" hidden>No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
     <button class="btn ghost so-conta" id="logout" type="button">Sair da conta</button>
     <h2 class="sub">Privacidade</h2>
-    <p class="muted">A câmera é usada só para detectar seus movimentos, direto no celular. O vídeo só é gravado se você ligar essa opção, fica no seu celular e não é enviado para nós. Guardamos seu e-mail, nome, país, peso e os treinos. <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></p>
+    <p class="muted">A câmera é usada só para detectar seus movimentos, direto no celular. O vídeo só é gravado se você ligar essa opção, fica no seu celular e não é enviado para nós. Usamos seus dados só para o app funcionar para você.</p>
+    <div class="atu-card so-conta" id="contratoCard"><div><b>Meu contrato</b><small id="contratoInfo"></small></div><button class="btn small" id="contratoBtn" type="button">Baixar meu contrato</button></div>
+    <label class="switch so-conta"><input type="checkbox" id="pPeso"><span>Guardar meu peso na conta, para calcular calorias em qualquer aparelho</span></label>
+    <p class="muted"><a href="/contrato.html" target="_blank" rel="noopener">Contrato de Uso</a> · <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></p>
     <p class="muted">As calorias são uma estimativa (10 METs × peso × tempo) e não substituem orientação profissional.</p>
     <details class="danger sec so-conta"><summary>Segurança e meus dados</summary>
       <label class="field">Senha atual<input id="sOld" type="password" autocomplete="current-password"></label>
@@ -258,18 +261,57 @@
   </div>
 </div>
 
+<div id="aceite" hidden role="dialog" aria-modal="true" aria-labelledby="acTit">
+  <div class="card">
+    <img src="/icons/logo.png" alt="" width="64" height="64">
+    <h1 id="acTit" tabindex="-1">Nosso combinado</h1>
+    <p>Leia e aceite para continuar. Seus treinos estão guardados.</p>
+    <ul class="acRes">
+      <li>Usamos seus dados só para o app funcionar para você.</li>
+      <li>Não vendemos seus dados nem fazemos propaganda com eles.</li>
+      <li>A imagem da câmera não sai do seu celular.</li>
+      <li>Você pode baixar ou apagar tudo quando quiser.</li>
+    </ul>
+    <p class="acDocs"><a href="/contrato.html" target="_blank" rel="noopener">Contrato de Uso</a><a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></p>
+    <form id="acForm" novalidate>
+      <label class="acChk"><input type="checkbox" id="ac18"><span>Tenho 18 anos ou mais.</span></label>
+      <label class="acChk"><input type="checkbox" id="acOk"><span>Li e aceito o Contrato de Uso e a Política de Privacidade.</span></label>
+      <fieldset class="so-conta"><legend>Guardar seu peso na conta?</legend>
+        <p>Serve só para calcular suas calorias. Fica em servidor nos Estados Unidos.</p>
+        <label><input type="radio" name="acPeso" value="1"><span>Autorizo guardar</span></label>
+        <label><input type="radio" name="acPeso" value="0"><span>Não, deixar só neste celular</span></label>
+      </fieldset>
+      <fieldset class="so-conta"><legend>Aparecer no ranking mundial?</legend>
+        <p>Seu nome, país e total de saltos ficam à vista de todos.</p>
+        <label><input type="radio" name="acRank" value="1"><span>Quero aparecer</span></label>
+        <label><input type="radio" name="acRank" value="0"><span>Prefiro não aparecer</span></label>
+      </fieldset>
+      <p class="muted so-conta">Você pode mudar essas escolhas quando quiser em Perfil.</p>
+      <p class="err" id="acErr" role="alert"></p>
+      <button class="btn big" id="acGo" type="submit">Aceitar e continuar</button>
+    </form>
+    <button class="link-sair" id="acNao" type="button">Não aceito</button>
+    <div id="acSaida" hidden>
+      <p>Sem o aceite não dá para usar o app, mas seus dados continuam sendo seus.</p>
+      <button class="btn ghost so-conta" id="acBaixar" type="button">Baixar meus dados</button>
+      <button class="btn ghost" id="acSair" type="button">Sair</button>
+      <details class="danger so-conta"><summary>Excluir minha conta</summary>
+        <p class="muted">Apaga sua conta, seus treinos e seu lugar no ranking. Não dá para desfazer.</p>
+        <label class="field">Confirme sua senha<input id="acPass" type="password" autocomplete="current-password"></label>
+        <button class="btn stop" id="acDel" type="button">Excluir para sempre</button>
+      </details>
+    </div>
+  </div>
+</div>
+
 <div id="auth" hidden>
   <div class="card">
     <img src="/icons/logo.png" alt="" width="84" height="84">
     <h1>Ronald Jump</h1>
-    <div class="tabs"><button class="atab on" data-m="login" type="button">Entrar</button><button class="atab" data-m="reg" type="button">Criar conta</button></div>
+    <div class="tabs"><button class="atab on" type="button">Entrar</button><a class="atab" href="/entrar.html">Criar conta</a></div>
     <form id="authForm" novalidate>
-      <label class="field reg">Nome no ranking<input id="aName" maxlength="20" autocomplete="nickname" placeholder="Como você quer aparecer"></label>
       <label class="field">E-mail<input id="aEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off"></label>
       <label class="field">Senha<input id="aPass" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres"></label>
-      <label class="field reg">País<select id="aCountry"></select></label>
-      <label class="field reg">Peso (kg), para estimar calorias<input id="aKg" type="number" inputmode="decimal" min="30" max="250" step="0.5" value="70"></label>
-      <label class="switch reg"><input type="checkbox" id="aConsent"><span>Tenho 18 anos ou mais e aceito a <a href="/privacidade.html" target="_blank" rel="noopener">Política de Privacidade e os Termos de Uso</a>, inclusive o uso do meu peso para calcular calorias.</span></label>
       <button class="btn big" id="aSubmit" type="submit">Entrar</button>
       <p class="err" id="aErr" role="alert"></p>
     </form>

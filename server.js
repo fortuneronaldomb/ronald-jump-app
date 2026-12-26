@@ -51,9 +51,9 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 35;
+const VERSAO_APP = 37;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
+const NOVIDADES = ['Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -184,6 +184,33 @@ function seguranca(res, https) {
   if (https) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 }
 
+// ---- contrato e LGPD. A versão que vale é a escrita em contrato.html (meta contrato-versao): ao mudar o texto de forma
+// importante, aumente o número lá e o app pede um novo aceite a todos. O código identifica o texto exato que a pessoa viu.
+const lerDoc = nome => { try { return fs.readFileSync(achar(nome), 'utf8'); } catch { return ''; } };
+const DOC_CONTRATO = lerDoc('contrato.html'), DOC_PRIVACIDADE = lerDoc('privacidade.html');
+const CONTRATO = { versao: (/name="contrato-versao" content="([^"]+)"/.exec(DOC_CONTRATO) || [])[1] || '', codigo: crypto.createHash('sha256').update(DOC_CONTRATO + DOC_PRIVACIDADE).digest('hex').slice(0, 16) };
+const ultimoAceite = u => (u.aceites && u.aceites[u.aceites.length - 1]) || null;
+const pesoOk = u => { const a = ultimoAceite(u); return a ? a.peso : true; }; // contas antigas: vale o aceite antigo, que incluía o peso, até responderem de novo
+function erroAceite(a) {
+  if (!a || a.maior18 !== true || a.contrato !== true) return 'Para continuar, confirme que tem 18 anos ou mais e aceite o contrato.';
+  if (a.versao !== CONTRATO.versao) return 'O contrato foi atualizado. Feche e abra o app para ler a versão nova.';
+  if (typeof a.peso !== 'boolean' || typeof a.ranking !== 'boolean') return 'Responda às perguntas sobre o peso e o ranking.';
+  return null;
+}
+function registrarAceite(u, { versao, codigo, peso, ranking }, via) { // guarda cada escolha com data: é a prova do consentimento (LGPD, art. 8º, § 2º)
+  u.ranking = ranking; if (!peso) u.kg = null;
+  const l = u.aceites || (u.aceites = []); l.push({ versao, codigo, em: Date.now(), via, maior18: true, contrato: true, peso, ranking });
+  if (l.length > 60) l.splice(1, l.length - 60); // mantém o primeiro e os mais recentes
+}
+function comprovante(u) { // o contrato completo com os dados do aceite no topo, para a pessoa guardar
+  const quando = t => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' (horário de Brasília)', a = ultimoAceite(u), sim = v => v ? 'Sim' : 'Não';
+  const aceito = u.aceites.find(x => x.versao === a.versao);
+  const linhas = [['Nome no app', u.name], ['E-mail da conta', u.email], ['Aceito em', quando(aceito.em)], ['Versão do contrato', a.versao], ['Código do texto', aceito.codigo], ['Declarou ter 18 anos ou mais', 'Sim'], ['Autoriza guardar o peso', sim(a.peso)], ['Autoriza aparecer no ranking', sim(a.ranking)], ['Escolhas atualizadas em', quando(a.em)]];
+  const caixa = '<h2>Comprovante de aceite</h2><table>' + linhas.map(([k, v]) => '<tr><th>' + k + '</th><td>' + escHtml(v) + '</td></tr>').join('') + '</table>';
+  const politica = (/<main>([\s\S]*)<\/main>/.exec(DOC_PRIVACIDADE) || [])[1] || '';
+  return DOC_CONTRATO.replace('<!--COMPROVANTE-->', () => caixa).replace('</main>', () => '<hr>' + politica + '</main>').replace(/href="\//g, 'href="' + APP_URL + '/');
+}
+
 const pidMemo = new Map();
 const pidDe = u => { let v = pidMemo.get(u.id); if (!v) { v = sha('pid:' + u.id).slice(0, 16); pidMemo.set(u.id, v); } return v; }; // identificador público (não revela o id interno)
 // ---- venda pela Hotmart (acesso pago)
@@ -236,7 +263,7 @@ function processarHotmart(ev) { // devolve o que foi feito (texto curto) ou null
   if (idEv) { eventosVistos.add(idEv); if (eventosVistos.size > 5000) eventosVistos.delete(eventosVistos.values().next().value); persist('hotmart-eventos.json', () => [...eventosVistos]); }
   return feito;
 }
-const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking, emailOk: !!u.emailOk, acesso: temAcesso(u) });
+const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking, emailOk: !!u.emailOk, acesso: temAcesso(u), pesoOk: pesoOk(u), ranking: u.ranking, aceite: ultimoAceite(u) && { versao: ultimoAceite(u).versao, em: ultimoAceite(u).em } });
 // ---- e-mails (esqueci a senha, confirmação de e-mail, aviso de senha trocada)
 // Usa o serviço Resend (resend.com). Configure no Railway (Variables): RESEND_API_KEY e EMAIL_FROM (ex.: "Ronald Jump <nao-responda@seudominio.com.br>").
 // Sem essas variáveis, o app funciona normalmente e apenas esconde "Esqueci minha senha".
@@ -289,7 +316,7 @@ const okProfile = b => {
   const name = clean(b.name, 20), country = clean(b.country, 2).toUpperCase(), kg = +b.kg;
   if (!name) return 'Informe um nome (até 20 letras).';
   if (!/^[A-Z]{2}$/.test(country)) return 'País inválido.';
-  if (!(kg >= 30 && kg <= 250)) return 'Peso deve estar entre 30 e 250 kg.';
+  if (b.kg !== null && !(kg >= 30 && kg <= 250)) return 'Peso deve estar entre 30 e 250 kg.';
   return null;
 };
 
@@ -307,7 +334,7 @@ function calcRanking(period) {
   const per = new Map(), countries = new Map();
   for (const s of scores) {
     const u = byId.get(s.id);
-    if (!u || s.ex || s.pub === false || s.ts < since) continue;
+    if (!u || u.ranking === false || s.ex || s.pub === false || s.ts < since) continue;
     const r = per.get(u.id) || { r: pidDe(u), name: u.name, country: u.country, jumps: 0, secs: 0, ...(u.foto && u.fotoRanking ? { pid: pidDe(u), fv: u.fotoV || 0 } : {}) };
     r.jumps += s.jumps; r.secs += s.secs; per.set(u.id, r);
     countries.set(u.country, (countries.get(u.country) || 0) + s.jumps);
@@ -335,7 +362,7 @@ async function api(req, res, url, ip) {
 
   if (p.startsWith('/api/foto/') && m === 'GET') { // foto só aparece para outras pessoas se o dono ativou "mostrar no ranking"
     const dono = idxU().byPid.get(p.slice(10));
-    if (!dono || !dono.foto || !dono.fotoRanking) return json(res, 404, { erro: 'Não encontrado' });
+    if (!dono || !dono.foto || !dono.fotoRanking || dono.ranking === false) return json(res, 404, { erro: 'Não encontrado' });
     return fs.readFile(arqFoto(dono), (e, buf) => {
       if (e) return json(res, 404, { erro: 'Não encontrado' });
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=3600' }); res.end(buf);
@@ -360,11 +387,16 @@ async function api(req, res, url, ip) {
     const email = clean(b.email, 120).toLowerCase(), pw = String(b.password ?? '');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(res, 400, { erro: 'E-mail inválido.' });
     const fraca = senhaFraca(pw, email); if (fraca) return json(res, 400, { erro: fraca });
+    // app novo manda b.aceite; app antigo ainda em cache manda só b.consent e recebe a tela de aceite quando atualizar
+    const ac = b.aceite || null;
+    if (ac) { const e = erroAceite(ac); if (e) return json(res, 400, { erro: e }); if (!ac.peso) b.kg = null; else if (b.kg == null) return json(res, 400, { erro: 'Peso deve estar entre 30 e 250 kg.' }); }
+    else if (b.consent !== true) return json(res, 400, { erro: 'É preciso aceitar o contrato para criar a conta.' });
+    else if (b.kg == null) return json(res, 400, { erro: 'Peso deve estar entre 30 e 250 kg.' });
     const bad = okProfile(b); if (bad) return json(res, 400, { erro: bad });
-    if (b.consent !== true) return json(res, 400, { erro: 'É preciso aceitar a Política de Privacidade para criar a conta.' });
     if (idxU().byEmail.has(email)) return json(res, 409, { erro: 'Este e-mail já está cadastrado. Entre com sua senha.' });
     const salt = crypto.randomBytes(16).toString('hex'), hash = (await scrypt(pw, salt)).toString('hex');
-    const u = { id: crypto.randomUUID(), email, name: clean(b.name, 20), country: clean(b.country, 2).toUpperCase(), kg: +b.kg, salt, hash, created: Date.now() };
+    const u = { id: crypto.randomUUID(), email, name: clean(b.name, 20), country: clean(b.country, 2).toUpperCase(), kg: b.kg === null ? null : +b.kg, salt, hash, created: Date.now() };
+    if (ac) registrarAceite(u, { ...CONTRATO, peso: ac.peso, ranking: ac.ranking }, 'cadastro');
     users.push(u); saveUsers(); log('register', ip); enviarConfirmacao(u);
     return json(res, 200, { token: newSession(u.id), user: pub(u) });
   }
@@ -441,7 +473,7 @@ async function api(req, res, url, ip) {
       for (const x of b.users) {
         if (!x || typeof x.id !== 'string' || typeof x.email !== 'string' || typeof x.hash !== 'string' || typeof x.salt !== 'string') continue;
         if (users.some(y => y.id === x.id || y.email === x.email)) continue;
-        users.push({ id: x.id, email: clean(x.email, 120).toLowerCase(), name: clean(x.name, 20), country: clean(x.country, 2).toUpperCase(), kg: +x.kg || 70, salt: x.salt, hash: x.hash, created: +x.created || Date.now(), emailOk: !!x.emailOk, foto: false, fotoV: 0, fotoRanking: !!x.fotoRanking }); novas++;
+        users.push({ id: x.id, email: clean(x.email, 120).toLowerCase(), name: clean(x.name, 20), country: clean(x.country, 2).toUpperCase(), kg: x.kg === null ? null : +x.kg || 70, ...(Array.isArray(x.aceites) ? { aceites: x.aceites } : {}), ...(typeof x.ranking === 'boolean' ? { ranking: x.ranking } : {}), salt: x.salt, hash: x.hash, created: +x.created || Date.now(), emailOk: !!x.emailOk, foto: false, fotoV: 0, fotoRanking: !!x.fotoRanking }); novas++;
       }
       for (const x of b.scores) {
         if (x && EXERCICIOS.has(x.ex)) {
@@ -475,12 +507,31 @@ async function api(req, res, url, ip) {
     const todos = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts);
     const workouts = todos.filter(s => !s.ex).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
     const exercicios = todos.filter(s => s.ex).slice(0, 300).map(s => ({ t: s.ts, ex: s.ex, reps: s.reps, carga: s.carga, secs: s.secs }));
-    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL });
+    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, contrato: CONTRATO.versao });
+  }
+  if (p === '/api/aceite' && m === 'POST') { // tela de aceite do app
+    const b = await readBody(req), e = erroAceite(b); if (e) return json(res, 400, { erro: e });
+    if (limited('aceite:' + u.id, 30, 36e5)) return json(res, 429, { erro: 'Muitas tentativas.' });
+    if (b.peso && +b.kg >= 30 && +b.kg <= 250) u.kg = +b.kg;
+    registrarAceite(u, { ...CONTRATO, peso: b.peso, ranking: b.ranking }, 'app'); saveUsers(); log('aceite', ip, CONTRATO.versao);
+    return json(res, 200, { user: pub(u) });
+  }
+  if (p === '/api/contrato' && m === 'GET') { // o contrato que a pessoa aceitou, com o comprovante
+    const a = ultimoAceite(u); if (!a || a.versao !== CONTRATO.versao) return json(res, 409, { erro: 'Aceite a versão atual do contrato para baixar o comprovante.' });
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': 'attachment; filename="meu-contrato-ronald-jump.html"', 'Cache-Control': 'no-store' });
+    return res.end(comprovante(u));
   }
   if (p === '/api/me' && m === 'PATCH') {
     const b = await readBody(req), merged = { name: b.name ?? u.name, country: b.country ?? u.country, kg: b.kg ?? u.kg };
+    const a = ultimoAceite(u), mudaPeso = !!a && typeof b.peso === 'boolean' && b.peso !== a.peso, mudaRank = typeof b.ranking === 'boolean' && b.ranking !== u.ranking;
+    if ((mudaPeso || mudaRank) && limited('pref:' + u.id, 30, 36e5)) return json(res, 429, { erro: 'Muitas tentativas.' });
+    const autoriza = mudaPeso ? b.peso : pesoOk(u);
+    if (!autoriza) merged.kg = null; // sem autorização o peso não é guardado, mesmo que um app antigo mande
+    else if (merged.kg == null) return json(res, 400, { erro: 'Peso deve estar entre 30 e 250 kg.' });
     const bad = okProfile(merged); if (bad) return json(res, 400, { erro: bad });
-    u.name = clean(merged.name, 20); u.country = clean(merged.country, 2).toUpperCase(); u.kg = +merged.kg;
+    u.name = clean(merged.name, 20); u.country = clean(merged.country, 2).toUpperCase(); u.kg = merged.kg === null ? null : +merged.kg;
+    if (mudaRank) u.ranking = b.ranking;
+    if (a && (mudaPeso || mudaRank)) registrarAceite(u, { versao: a.versao, codigo: a.codigo, peso: autoriza, ranking: u.ranking }, 'perfil');
     if (typeof b.fotoRanking === 'boolean') u.fotoRanking = b.fotoRanking && !!u.foto;
     saveUsers();
     return json(res, 200, { user: pub(u) });
@@ -542,7 +593,7 @@ async function api(req, res, url, ip) {
     const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).map(s => ({ data: new Date(s.ts).toISOString(), ...(s.ex ? { exercicio: s.ex, repeticoes: s.reps, cargaKg: s.carga } : { saltos: s.jumps }), segundos: s.secs, noRanking: !s.ex && s.pub !== false }));
     let foto = null; try { if (u.foto) foto = 'data:image/jpeg;base64,' + fs.readFileSync(arqFoto(u)).toString('base64'); } catch {}
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="meus-dados-ronald-jump.json"', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
+    return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, aceites: (u.aceites || []).map(x => ({ data: new Date(x.em).toISOString(), versao: x.versao, codigoDoTexto: x.codigo, maiorDe18: x.maior18, aceitouContrato: x.contrato, autorizaPeso: x.peso, autorizaRanking: x.ranking, onde: x.via })), compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
   }
   if (p === '/api/score' && m === 'POST') {
     if (!temAcesso(u)) return json(res, 402, { erro: 'Seu acesso ainda não está liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.', semAcesso: true });
@@ -561,10 +612,10 @@ async function api(req, res, url, ip) {
     if (meus.some(s => s.ts === t && s.jumps === jumps)) return json(res, 200, { ok: true, ts: t, posicao: null });
     const day = meus.filter(s => s.ts > now - 864e5).reduce((a, s) => a + s.jumps, 0);
     if (day + jumps > 60000) return json(res, 400, { erro: 'Limite diário atingido.' });
-    addScore({ id: u.id, jumps, secs, ts: t, pub: b.pub !== false });
+    addScore({ id: u.id, jumps, secs, ts: t, pub: b.pub !== false && u.ranking !== false });
     // posição na semana: soma os saltos da própria pessoa agora e compara com o ranking pronto (sem refazer a conta de todo mundo)
     let pos = 0;
-    if (b.pub !== false) {
+    if (b.pub !== false && u.ranking !== false) {
       const desde = now - 7 * 864e5, minha = treinosDe(u.id).reduce((a, s) => a + (s.pub !== false && s.ts >= desde ? s.jumps : 0), 0), eu = pidDe(u);
       const outros = ranking('week').users.filter(x => x.r !== eu);
       const acima = outros.filter(x => x.jumps > minha).length;
@@ -590,7 +641,7 @@ const srv = http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, email: EMAIL_ATIVO, cobranca: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
+    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, email: EMAIL_ATIVO, cobranca: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, contrato: CONTRATO.versao, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
     if (limited('api:' + ip, 600, 6e4)) return json(res, 429, { erro: 'Muitas requisições. Aguarde um instante.' });
     try { return await api(req, res, url, ip); }
     catch (e) { return json(res, e && e.message === 'grande' ? 413 : 400, { erro: 'Requisição inválida.' }); }
@@ -601,7 +652,8 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/conheca' || p === '/comprar') p = '/conheca.html';
   if (p === '/bem-vindo') p = '/bem-vindo.html';
   if (p === '/excluir-conta') p = '/excluir-conta.html';
-  if (p === '/privacidade' || p === '/termos') p = '/privacidade.html';
+  if (p === '/privacidade') p = '/privacidade.html';
+  if (p === '/contrato' || p === '/termos') p = '/contrato.html';
   if (p === '/status') p = '/status.html';
   if (p === '/estavel') p = '/estavel/';
   if (p.endsWith('/')) p += 'index.html';
