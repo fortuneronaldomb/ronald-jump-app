@@ -72,7 +72,7 @@ async function enviar(caminho, corpo) {
       keepalive: true,
       signal: AbortSignal.timeout(2e4)
     });
-    return { fim: r.status < 500 && r.status !== 429, ok: r.ok };
+    return { fim: r.status < 500 && r.status !== 429 && r.status !== 409, ok: r.ok };
   } catch {
     return { fim: false, ok: false };
   }

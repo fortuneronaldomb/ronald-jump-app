@@ -11,14 +11,14 @@ export function novoCodigo() {
   return `RJK-${l.slice(0, 4)}-${l.slice(4, 8)}-${l.slice(8)}`;
 }
 
-// fim true: o servidor respondeu e não adianta repetir. fim false: falta de rede, servidor fora ou excesso de pedidos.
+// fim true: o servidor respondeu e não adianta repetir. fim false: falta de rede, servidor fora, excesso de pedidos ou termo ainda em troca (409).
 async function enviar(caminho, corpo) {
   try {
     const r = await fetch(URL_ACEITE + caminho, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
       credentials: 'omit', keepalive: true, signal: AbortSignal.timeout(20000),
     });
-    return { fim: r.status < 500 && r.status !== 429, ok: r.ok };
+    return { fim: r.status < 500 && r.status !== 429 && r.status !== 409, ok: r.ok };
   } catch { return { fim: false, ok: false }; }
 }
 
