@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ronald Jump Kids</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14264a">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<main>
+  <section id="tAceite" class="tela" hidden>
+    <h1>Ronald Jump Kids</h1>
+    <p><b>Esta parte é para o pai, a mãe ou o responsável.</b> A criança só entra depois da sua autorização.</p>
+    <form id="fAceite">
+      <div class="caixa">
+        <h2>O combinado em poucas linhas</h2>
+        <ul>
+          <li>A criança só brinca com a sua autorização.</li>
+          <li>Guardamos apenas o apelido, os pulos, os bichos e o limite, e tudo fica só neste celular.</li>
+          <li>Não há foto, ranking, conversa, propaganda, compra nem sorteio.</li>
+          <li>A imagem da câmera não é gravada e não sai do celular.</li>
+          <li>Você define o limite por dia e pode apagar tudo quando quiser.</li>
+        </ul>
+        <p><a href="/termo.html" target="_blank" rel="noopener">Ler o termo completo</a></p>
+        <p class="nota">Minuta em revisão.</p>
+      </div>
+      <label>Apelido da criança (não use o nome completo)<input id="cApelido" maxlength="14" autocomplete="off" required></label>
+      <label>Crie uma senha dos pais, com 4 números<input id="cSenha" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+      <label class="marca"><input id="cAdulto" type="checkbox" required><span>Tenho 18 anos ou mais e sou mãe, pai ou responsável legal desta criança.</span></label>
+      <label class="marca"><input id="cAceito" type="checkbox" required><span>Li e aceito o termo do Ronald Jump Kids e vou acompanhar a brincadeira.</span></label>
+      <button class="bt" type="submit">Autorizar</button>
+      <button class="bt" id="agoraNao" type="button">Agora não</button>
+      <p id="naoTxt" role="status"></p>
+    </form>
+  </section>
+
+  <section id="tAmigos" class="tela" hidden>
+    <h1 id="oi"></h1>
+    <p id="amigosTxt"></p>
+    <div id="ovos"></div>
+    <button class="bt claro" id="irPais" type="button">Área dos pais</button>
+  </section>
+
+  <section id="tSenha" class="tela" hidden>
+    <h1>Área dos pais</h1>
+    <form id="fSenha">
+      <label>Senha dos pais<input id="pSenha" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+      <p id="senhaErro" role="alert"></p>
+      <button class="bt" type="submit">Entrar</button>
+      <button class="bt claro volta" type="button">Voltar</button>
+    </form>
+  </section>
+
+  <section id="tPais" class="tela" hidden>
+    <h1>Área dos pais</h1>
+    <div class="caixa"><h2>Missões por dia</h2>
+      <div class="seg" id="limite" role="radiogroup" aria-label="Missões por dia"><button type="button" role="radio" data-v="1">1</button><button type="button" role="radio" data-v="2">2</button><button type="button" role="radio" data-v="3">3</button></div>
+      <p class="nota">Cada missão tem 100 pulos.</p></div>
+    <div class="caixa"><h2>Pulos na semana</h2><div id="dias"></div></div>
+    <div class="caixa">
+      <label class="marca"><input id="oAgua" type="checkbox"><span>Lembrar de beber água no fim da missão</span></label>
+      <label class="marca"><input id="oSom" type="checkbox"><span>Sons</span></label>
+    </div>
+    <div class="caixa"><h2>Dados da criança</h2>
+      <label>Apelido<input id="oApelido" maxlength="14" autocomplete="off"></label>
+      <p id="oAceite" class="nota"></p>
+      <button class="bt" id="baixar" type="button">Baixar os dados</button>
+      <p><a href="/termo.html" target="_blank" rel="noopener">Ler o termo completo</a></p></div>
+    <div class="caixa"><h2>Retirar a autorização</h2><p>Encerra o Kids e apaga deste celular o apelido, os pulos, os bichos e a sua senha.</p>
+      <button class="bt perigo" id="apagar" type="button">Retirar e apagar tudo</button></div>
+    <button class="bt claro volta" type="button">Voltar</button>
+  </section>
+
+  <section id="tJogo" hidden>
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <div id="hud">
+      <button id="sair" type="button" aria-label="Sair">✕</button>
+      <div class="trilha"><i id="prog"></i><b data-m="10">10</b><b data-m="30">30</b><b data-m="50">50</b><b data-m="100">100</b></div>
+    </div>
+    <div id="placar"><span id="n">0</span><span id="msg" role="status"></span></div>
+    <div id="faixa" role="status"></div>
+    <div id="fim" hidden><h2>Missão cumprida!</h2><p id="fimP"></p><button class="bt" id="outro" type="button"></button></div>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
