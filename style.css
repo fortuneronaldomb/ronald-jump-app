@@ -352,3 +352,7 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 @media(orientation:landscape) and (max-height:480px){.tres .count,.tres .count[data-digitos]{font-size:calc(var(--lk,1)*9.5vh)}.tres .cont{margin-bottom:7px}}
 /* resultado mais alto que a tela: começa do topo e rola (centralizado cortava as contagens) */
 #result{align-items:flex-start}#result .card{margin:auto}
+/* assinatura no Perfil */
+.cartao-plano{border:1px solid var(--linha,#ffffff1f);background:#ffffff0a;border-radius:16px;padding:14px 16px;margin:12px 0}
+.cartao-plano b{display:block}.cartao-plano span{display:block;font-size:14px;margin:4px 0}.cartao-plano a{font-size:14px;font-weight:700}
+.cartao-plano.alerta{border-color:#ff8a3c66;background:#ff8a3c14}

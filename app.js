@@ -256,12 +256,7 @@ var en_default = {
   "Libere seu Ronald Jump": "Unlock Ronald Jump",
   "Sua conta": "Your account",
   "ainda n\xE3o tem o acesso liberado.": "doesn't have access yet.",
-  "Compre uma vez e use para sempre: contador de saltos pela c\xE2mera, metas, calorias e ranking mundial.": "Buy once and use it forever: camera jump counter, goals, calories and the global leaderboard.",
-  "Comprar agora": "Buy now",
-  "J\xE1 comprei, verificar de novo": "I already bought it, check again",
-  "Use na compra o": "At checkout, use the",
   "mesmo e-mail": "same email",
-  "da sua conta. A libera\xE7\xE3o leva at\xE9 2 minutos depois do pagamento aprovado. Comprou com outro e-mail? Fale com a gente pelo contato do produtor na sua compra da Hotmart.": "as your account. Access is unlocked within 2 minutes after payment is approved. Bought with a different email? Contact us through the seller contact in your Hotmart purchase.",
   "Sair desta conta": "Sign out of this account",
   "Nome no ranking": "Leaderboard name",
   "Pol\xEDtica de Privacidade e os Termos de Uso": "Privacy Policy and Terms of Use",
@@ -526,7 +521,24 @@ var en_default = {
   "Peso apagado da conta. Ele fica s\xF3 neste celular.": "Weight deleted from your account. It stays on this phone only.",
   "Aceito em {0}, vers\xE3o {1}": "Accepted on {0}, version {1}",
   "N\xE3o foi poss\xEDvel baixar agora.": "Couldn't download right now.",
-  "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking"
+  "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking",
+  "Assine e use tudo: contador de saltos pela c\xE2mera, metas, calorias e ranking mundial. Cancele quando quiser.": "Subscribe and get everything: camera jump counter, goals, calories and the global leaderboard. Cancel anytime.",
+  "Assinar agora": "Subscribe now",
+  "J\xE1 assinei, verificar de novo": "I already subscribed, check again",
+  "Use na assinatura o": "When subscribing, use the",
+  "da sua conta. A libera\xE7\xE3o leva at\xE9 2 minutos depois do pagamento aprovado. Assinou com outro e-mail? Fale com a gente pelo contato do produtor na Hotmart.": "as your account. Access is unlocked within 2 minutes after payment is approved. Subscribed with a different email? Contact us through the seller contact on Hotmart.",
+  "Sua assinatura": "Your subscription",
+  "Como cancelar ou trocar o cart\xE3o": "How to cancel or change your card",
+  "Sua assinatura terminou": "Your subscription has ended",
+  "Renove para voltar a treinar, salvar seus treinos e aparecer no ranking.": "Renew to keep training, save your workouts and stay on the leaderboard.",
+  "Renovar assinatura": "Renew subscription",
+  "Ativa. Renova sozinha em {0}.": "Active. Renews automatically on {0}.",
+  "Ativa.": "Active.",
+  "Cancelada. Voc\xEA pode usar at\xE9 {0}.": "Canceled. You can use it until {0}.",
+  "Pagamento da renova\xE7\xE3o recusado. Atualize o cart\xE3o na Hotmart at\xE9 {0} para n\xE3o perder o acesso.": "Renewal payment declined. Update your card on Hotmart by {0} to keep access.",
+  "Acesso vital\xEDcio.": "Lifetime access.",
+  "Acesso liberado como cortesia.": "Complimentary access.",
+  "Ainda n\xE3o encontramos sua assinatura. Confira se usou o mesmo e-mail.": "We haven't found your subscription yet. Check that you used the same email."
 };
 
 // src/i18n.js
@@ -4145,7 +4157,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 38;
+var VERSAO = 40;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -5871,6 +5883,7 @@ function aplicarUsuario(u) {
   renderProfile();
   carregarMinhaFoto();
   mostrarEmail();
+  mostrarPlano();
 }
 var emailAtivo = false;
 function mostrarEmail() {
@@ -5893,13 +5906,38 @@ $("pConfirmaBtn").addEventListener("click", async () => {
     toast(t("Link enviado. Confira sua caixa de entrada e o spam."));
   } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel enviar agora."));
 });
+function mostrarPlano() {
+  const p = user && user.plano, data = (ms) => new Date(ms).toLocaleDateString(LOCALE);
+  $("pPlano").hidden = !p;
+  if (!p) return;
+  let txt = "", alerta = false;
+  if (p.tipo === "cortesia") txt = t("Acesso liberado como cortesia.");
+  else if (p.tipo === "unico") txt = t("Acesso vital\xEDcio.");
+  else if (!p.ativo) {
+    txt = t("Sua assinatura terminou");
+    alerta = true;
+  } else if (p.atrasado) {
+    txt = tt`Pagamento da renova\xE7\xE3o recusado. Atualize o cart\xE3o na Hotmart at\xE9 ${data(p.ate)} para n\xE3o perder o acesso.`;
+    alerta = true;
+  } else if (p.cancelada) txt = tt`Cancelada. Voc\xEA pode usar at\xE9 ${data(p.ate)}.`;
+  else txt = p.renova ? tt`Ativa. Renova sozinha em ${data(p.renova)}.` : t("Ativa.");
+  $("pPlanoTxt").textContent = txt;
+  $("pPlano").classList.toggle("alerta", alerta);
+  $("pPlanoCancelar").hidden = p.tipo !== "assinatura";
+  if (p.ajudaCancelar) $("pPlanoCancelar").href = p.ajudaCancelar;
+}
 var cobranca = { ativa: false, url: "" };
 function precisaComprar() {
   return cobranca.ativa && !!user && user.acesso === false;
 }
 function mostrarPaywall() {
   $("pwEmail").textContent = user ? user.email : "";
-  $("pwComprar").href = cobranca.url || "/conheca.html";
+  const venceu = !!(user && user.plano && user.plano.tipo === "assinatura");
+  $("pwTit").textContent = venceu ? t("Sua assinatura terminou") : t("Libere seu Ronald Jump");
+  $("pwSub").hidden = venceu;
+  $("pwTexto").textContent = venceu ? t("Renove para voltar a treinar, salvar seus treinos e aparecer no ranking.") : t("Assine e use tudo: contador de saltos pela c\xE2mera, metas, calorias e ranking mundial. Cancele quando quiser.");
+  $("pwComprar").textContent = venceu ? t("Renovar assinatura") : t("Assinar agora");
+  $("pwComprar").href = (cobranca.planos || []).length > 1 || !cobranca.url ? "/conheca.html#preco" : cobranca.url;
   $("paywall").hidden = false;
 }
 $("pwJa").addEventListener("click", async () => {
@@ -5908,7 +5946,7 @@ $("pwJa").addEventListener("click", async () => {
   $("pwJa").disabled = false;
   if (!r || !r.ok) return toast(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
   aplicarUsuario(r.d.user);
-  if (precisaComprar()) return toast(t("Ainda n\xE3o encontramos sua compra. Confira se usou o mesmo e-mail."));
+  if (precisaComprar()) return toast(t("Ainda n\xE3o encontramos sua assinatura. Confira se usou o mesmo e-mail."));
   $("paywall").hidden = true;
   toast(t("Acesso liberado! Bom treino."));
   if (!profile.boas) abrirBoas();
@@ -5959,7 +5997,7 @@ async function iniciar() {
   }
   emailAtivo = !!r.d.emailAtivo;
   contratoVersao = r.d.contrato || "";
-  cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
+  cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "", planos: Array.isArray(r.d.planos) ? r.d.planos : [] };
   aplicarUsuario(r.d.user);
   if (precisaComprar()) mostrarPaywall();
   const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, profile.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, profile.kg, w.ex).toFixed(1) })));
