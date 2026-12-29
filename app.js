@@ -5372,20 +5372,21 @@ function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
   const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P2(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
   const feet = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.25).map((i) => P2(i)[1]);
   const nose = P2(L.nose)[1];
-  const feetY0 = feet.length ? Math.max(...feet) + swPx * 0.2 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 0.6, (ly0 + ry0) / 2 - swPx * 2);
+  const feetY0 = feet.length ? Math.max(...feet) + swPx * 0.2 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 1.05, (ly0 + ry0) / 2 - swPx * 2);
   const A = cordaAnc || (cordaAnc = {});
   A.lx = suave(A.lx, lx0, 0.45);
   A.ly = suave(A.ly, ly0, 0.45);
   A.rx = suave(A.rx, rx0, 0.45);
   A.ry = suave(A.ry, ry0, 0.45);
   A.fy = suave(A.fy, feetY0, feetY0 > A.fy ? 0.5 : 0.02);
-  A.hy = suave(A.hy, headY0, 0.3);
-  const hy = (A.ly + A.ry) / 2, topo = Math.max(30, A.hy), base = Math.min(ch - 12, A.fy);
+  A.hy = suave(A.hy, headY0, headY0 < A.hy ? 0.5 : 0.02);
+  const hy = (A.ly + A.ry) / 2, topo = Math.max(12, A.hy), base = Math.min(ch - 12, A.fy);
   const ativo = now - lastJumpAt < 1400;
   const nivel2 = ativo ? nivelCorda((now - counter.lastTake) / counter.period % 1) : -1;
   const alfa = ativo ? visivelCorda(nivel2) : 1;
   if (alfa > 0) {
-    const alvo = nivel2 >= 0 ? hy + (topo - hy) * nivel2 : hy + (base - hy) * (1 - (1 - Math.min(1, -nivel2 / 0.8)) ** 3);
+    const giro = 1 - (1 - Math.min(1, Math.abs(nivel2) / 0.8)) ** 3;
+    const alvo = nivel2 >= 0 ? hy + (topo - hy) * giro : hy + (base - hy) * giro;
     const dx = Math.abs(A.rx - A.lx), dir = A.lx < A.rx ? 1 : -1;
     const larg = Math.max(swPx * 1.8, dx + swPx * 0.9), e = (larg - dx) / 2 * 2.6, cy = hy + (alvo - hy) * 1.33;
     const g2 = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
