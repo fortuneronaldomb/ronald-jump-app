@@ -12,27 +12,23 @@ export const EXERCICIOS = {
   agachamento: {
     nome: "Agachamento", um: "agachamento", varios: "agachamentos", met: 5,
     onde: "Apoie o celular em pé, com a câmera frontal, e fique de frente para ele, longe o bastante para aparecer o corpo inteiro, da cabeça aos pés.",
-    dicas: ["Apoie o celular em pé, na altura do chão ou de uma cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Fique em pé e parado até aparecer START. Depois desça e suba: conta quando você volta a ficar em pé."],
-    ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD]]
+    dicas: ["Apoie o celular em pé, na altura do chão ou de uma cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Fique em pé e parado até aparecer START. Depois desça e suba: conta quando você volta a ficar em pé."]
   },
   rosca: {
     nome: "Rosca de bíceps", um: "rosca", varios: "roscas", met: 3.5,
     onde: "Apoie o celular em pé, com a câmera frontal, e fique de frente para ele, com a cabeça, os braços e as mãos na tela.",
-    dicas: ["Apoie o celular em pé numa mesa ou cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, com a cabeça, os cotovelos e as mãos na tela, mesmo com os braços esticados para baixo.", "Pode subir os dois braços juntos ou um de cada vez. Conta quando o braço volta a esticar."],
-    ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+    dicas: ["Apoie o celular em pé numa mesa ou cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, com a cabeça, os cotovelos e as mãos na tela, mesmo com os braços esticados para baixo.", "Pode subir os dois braços juntos ou um de cada vez. Conta quando o braço volta a esticar."]
   },
   flexao: {
     nome: "Flexão", um: "flexão", varios: "flexões", met: 3.8,
     onde: "Apoie o celular no chão, de frente para você, a cerca de 1 metro. Precisa aparecer a cabeça e os ombros.",
-    dicas: ["Apoie o celular no chão, encostado na parede, com a câmera da frente virada para você.", "Fique na posição de flexão a cerca de 1 metro, com a cabeça e os ombros na tela, mesmo quando descer.", "Comece com os braços esticados. Conta quando você desce e volta a esticar os braços."],
-    ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+    dicas: ["Apoie o celular no chão, encostado na parede, com a câmera da frente virada para você.", "Fique na posição de flexão a cerca de 1 metro, com a cabeça e os ombros na tela, mesmo quando descer.", "Comece com os braços esticados. Conta quando você desce e volta a esticar os braços."]
   },
   // reconhece sozinho pulo, agachamento e flexão no mesmo treino (salvo como treinos separados)
   misto: {
     nome: "Tudo junto", um: "repetição", varios: "repetições", met: 5,
     onde: "Pulo, agachamento e flexão no mesmo treino. Apoie o celular em pé no chão e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.",
-    dicas: ["Apoie o celular em pé no chão, encostado na parede, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Pule, agache ou faça flexão: o app reconhece quando você troca. Faça a flexão de frente para o celular, no mesmo lugar."],
-    ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+    dicas: ["Apoie o celular em pé no chão, encostado na parede, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Pule, agache ou faça flexão: o app reconhece quando você troca. Faça a flexão de frente para o celular, no mesmo lugar."]
   }
 };
 export const exercicioValido = (ex) => Object.prototype.hasOwnProperty.call(EXERCICIOS, ex);
@@ -193,6 +189,11 @@ export class ContadorMisto {
   get doAtual() { return this.feitos[this.atual] || 0; }
   get fundo() { return (this.postura === "pe" ? this.agacha : this.flex).fundo; }
   get nivel() { return (this.postura === "pe" ? this.agacha : this.flex).nivel; }
+  // a corda aparece em pé, no começo e enquanto pula; some no agachamento e na flexão
+  get mostraCorda() {
+    const c = this.agacha.ciclos[0];
+    return this.postura === "pe" && !this.outraT && this.atual === "" && !c.dentro && !(c.v > 0.16);
+  }
   posicao(lm, vw, vh, contando) {
     if (!contando || !lm) return this.agacha.posicao(lm, vw, vh, false);
     const ve = (i) => (lm[i].visibility ?? 1) > VIS_CONTANDO && lm[i].x > -0.02 && lm[i].x < 1.02;
@@ -237,23 +238,13 @@ export class ContadorMisto {
   }
 }
 
-// Ossos usados na contagem e uma barra que enche até o ponto que vale a repetição.
-export function desenharExercicio(ctx, pt, lm, cont, cores, cw, ch, mostrarBarra) {
-  const cor = cont.fundo ? "#2fd665" : cores.c1;
+// Barra ao lado da pessoa que enche até o ponto que vale a repetição (nada é desenhado sobre o corpo).
+export function desenharProfundidade(ctx, cont, cores, cw, ch) {
+  // o desenho é espelhado: x grande = lado esquerdo da tela (a contagem fica no direito)
+  const h = ch * 0.34, y0 = ch * 0.42, x = cw - 22;
   ctx.save();
-  ctx.lineCap = "round"; ctx.lineWidth = 6; ctx.strokeStyle = cor; ctx.fillStyle = cor;
-  const ve = (i) => lm[i] && (lm[i].visibility ?? 1) > VIS_CONTANDO;
-  for (const [a, b] of EXERCICIOS[cont.ex].ossos) {
-    if (!ve(a) || !ve(b)) continue;
-    const [x1, y1] = pt(a), [x2, y2] = pt(b);
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    for (const [x, y] of [[x1, y1], [x2, y2]]) { ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); }
-  }
-  if (mostrarBarra) { // o desenho é espelhado: x grande = lado esquerdo da tela (a contagem fica no direito)
-    const h = ch * 0.34, y0 = ch * 0.42, x = cw - 22;
-    ctx.lineWidth = 12; ctx.strokeStyle = "rgba(255,255,255,.22)";
-    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + h); ctx.stroke();
-    if (cont.nivel > 0.02) { ctx.strokeStyle = cor; ctx.beginPath(); ctx.moveTo(x, y0 + h); ctx.lineTo(x, y0 + h - h * cont.nivel); ctx.stroke(); }
-  }
+  ctx.lineCap = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "rgba(255,255,255,.22)";
+  ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + h); ctx.stroke();
+  if (cont.nivel > 0.02) { ctx.strokeStyle = cont.fundo ? cores.c2 : cores.c1; ctx.beginPath(); ctx.moveTo(x, y0 + h); ctx.lineTo(x, y0 + h - h * cont.nivel); ctx.stroke(); }
   ctx.restore();
 }
