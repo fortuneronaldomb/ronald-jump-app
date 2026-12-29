@@ -256,12 +256,7 @@
     "Libere seu Ronald Jump": "Unlock Ronald Jump",
     "Sua conta": "Your account",
     "ainda n\xE3o tem o acesso liberado.": "doesn't have access yet.",
-    "Compre uma vez e use para sempre: contador de saltos pela c\xE2mera, metas, calorias e ranking mundial.": "Buy once and use it forever: camera jump counter, goals, calories and the global leaderboard.",
-    "Comprar agora": "Buy now",
-    "J\xE1 comprei, verificar de novo": "I already bought it, check again",
-    "Use na compra o": "At checkout, use the",
     "mesmo e-mail": "same email",
-    "da sua conta. A libera\xE7\xE3o leva at\xE9 2 minutos depois do pagamento aprovado. Comprou com outro e-mail? Fale com a gente pelo contato do produtor na sua compra da Hotmart.": "as your account. Access is unlocked within 2 minutes after payment is approved. Bought with a different email? Contact us through the seller contact in your Hotmart purchase.",
     "Sair desta conta": "Sign out of this account",
     "Nome no ranking": "Leaderboard name",
     "Pol\xEDtica de Privacidade e os Termos de Uso": "Privacy Policy and Terms of Use",
@@ -526,7 +521,24 @@
     "Peso apagado da conta. Ele fica s\xF3 neste celular.": "Weight deleted from your account. It stays on this phone only.",
     "Aceito em {0}, vers\xE3o {1}": "Accepted on {0}, version {1}",
     "N\xE3o foi poss\xEDvel baixar agora.": "Couldn't download right now.",
-    "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking"
+    "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking",
+    "Assine e use tudo: contador de saltos pela c\xE2mera, metas, calorias e ranking mundial. Cancele quando quiser.": "Subscribe and get everything: camera jump counter, goals, calories and the global leaderboard. Cancel anytime.",
+    "Assinar agora": "Subscribe now",
+    "J\xE1 assinei, verificar de novo": "I already subscribed, check again",
+    "Use na assinatura o": "When subscribing, use the",
+    "da sua conta. A libera\xE7\xE3o leva at\xE9 2 minutos depois do pagamento aprovado. Assinou com outro e-mail? Fale com a gente pelo contato do produtor na Hotmart.": "as your account. Access is unlocked within 2 minutes after payment is approved. Subscribed with a different email? Contact us through the seller contact on Hotmart.",
+    "Sua assinatura": "Your subscription",
+    "Como cancelar ou trocar o cart\xE3o": "How to cancel or change your card",
+    "Sua assinatura terminou": "Your subscription has ended",
+    "Renove para voltar a treinar, salvar seus treinos e aparecer no ranking.": "Renew to keep training, save your workouts and stay on the leaderboard.",
+    "Renovar assinatura": "Renew subscription",
+    "Ativa. Renova sozinha em {0}.": "Active. Renews automatically on {0}.",
+    "Ativa.": "Active.",
+    "Cancelada. Voc\xEA pode usar at\xE9 {0}.": "Canceled. You can use it until {0}.",
+    "Pagamento da renova\xE7\xE3o recusado. Atualize o cart\xE3o na Hotmart at\xE9 {0} para n\xE3o perder o acesso.": "Renewal payment declined. Update your card on Hotmart by {0} to keep access.",
+    "Acesso vital\xEDcio.": "Lifetime access.",
+    "Acesso liberado como cortesia.": "Complimentary access.",
+    "Ainda n\xE3o encontramos sua assinatura. Confira se usou o mesmo e-mail.": "We haven't found your subscription yet. Check that you used the same email."
   };
 
   // src/i18n.js

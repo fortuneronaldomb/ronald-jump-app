@@ -51,9 +51,9 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 39;
+const VERSAO_APP = 40;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
+const NOVIDADES = ['No Perfil, veja a situação da sua assinatura e como cancelar', 'Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -260,11 +260,34 @@ const HOTMART_HOTTOK = process.env.HOTMART_HOTTOK || '';               // "Hotto
 const HOTMART_PRODUTOS = new Set((process.env.HOTMART_PRODUTO || '').split(',').map(x => x.trim()).filter(Boolean)); // id(s) do produto; vazio = aceita qualquer
 const COMPRAR_URL = /^https:\/\//.test(process.env.COMPRAR_URL || '') ? process.env.COMPRAR_URL : ''; // link do checkout da Hotmart
 const LIBERA = new Set(['PURCHASE_APPROVED', 'PURCHASE_COMPLETE']);
+// Assinatura: o acesso vai até a próxima cobrança + alguns dias de folga, para a Hotmart tentar cobrar de novo um cartão recusado.
+const FOLGA_DIAS = Math.min(Math.max(+(process.env.ASSINATURA_FOLGA_DIAS || 5) || 5, 0), 30);
+// Quem já usava antes da cobrança continua de graça: vale para as contas criadas antes do dia em que COBRANCA_ATIVA=1 foi ligado
+// pela primeira vez neste servidor (data guardada em cobranca-inicio.json). CONTAS_GRATIS_ANTES=AAAA-MM-DD troca a data; =nenhuma desliga.
+const GRATIS_ANTES = (() => {
+  const v = (process.env.CONTAS_GRATIS_ANTES || '').trim();
+  if (/^nenhuma$/i.test(v)) return 0;
+  if (Date.parse(v)) return Date.parse(v);
+  if (!COBRANCA_ATIVA) return 0;
+  const salvo = load('cobranca-inicio.json', null);
+  if (salvo && +salvo.em) return +salvo.em;
+  const em = Date.now(); persist('cobranca-inicio.json', () => ({ em, nota: 'Contas criadas antes desta data continuam de graça' })); return em;
+})();
+// Planos mostrados na página de venda e na tela de assinar. Preço e link vêm do Railway (Variables), fáceis de trocar sem mexer no código.
+const linkOk = v => /^https:\/\//.test(v || '') ? v : '';
+const PLANOS = [
+  { id: 'mensal', nome: 'Mensal', preco: clean(process.env.PLANO_MENSAL_PRECO, 40), url: linkOk(process.env.PLANO_MENSAL_URL) },
+  { id: 'anual', nome: 'Anual', preco: clean(process.env.PLANO_ANUAL_PRECO, 40), url: linkOk(process.env.PLANO_ANUAL_URL) },
+].filter(p => p.url);
+const AJUDA_CANCELAR = 'https://help.hotmart.com/pt-br/article/115002183968';
+const dataValida = (...xs) => { for (const x of xs) { const n = +x || Date.parse(x || ''); if (n > 1e12) return n; } return 0; }; // a Hotmart manda milissegundos
+const periodoDias = plano => /anual|annual|ano|year|12 ?m/i.test(String(plano || '')) ? 366 : 31; // só se a Hotmart não mandar a data da próxima cobrança
 const CORTA = new Set(['PURCHASE_CANCELED', 'PURCHASE_REFUNDED', 'PURCHASE_CHARGEBACK', 'PURCHASE_EXPIRED', 'PURCHASE_PROTEST']);
 function temAcesso(u) {
   if (!COBRANCA_ATIVA) return true;
   if (!u) return false;
   if (u.cortesia) return true;
+  if (GRATIS_ANTES && +u.created < GRATIS_ANTES) return true;
   const c = compras[u.email];
   return !!c && c.status === 'ativo' && (c.ate == null || c.ate > Date.now());
 }
@@ -279,30 +302,53 @@ function processarHotmart(ev) { // devolve o que foi feito (texto curto) ou null
   const email = clean(pessoa.email, 120).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return null;
   const compra = d.purchase || {}, transacao = clean(compra.transaction, 60), agora = Date.now();
-  const assinatura = !!(d.subscription && (d.subscription.subscriber || d.subscription.plan)) || +compra.recurrence_number > 0;
+  const sub = d.subscription || {}, plano = clean((sub.plan && sub.plan.name) || (compra.offer && compra.offer.code) || '', 60);
+  const assinatura = !!(sub.subscriber || sub.plan) || +compra.recurrence_number > 0;
   const atual = compras[email];
+  const proxCobranca = () => dataValida(compra.date_next_charge, sub.date_next_charge, d.date_next_charge);
   let feito = null;
   if (LIBERA.has(nome)) {
-    // pagamento único = vitalício (ate: null). Assinatura = até a próxima cobrança + 3 dias de folga.
-    const prox = +compra.date_next_charge || +(d.subscription && d.subscription.date_next_charge) || 0;
-    const ate = assinatura ? (prox > agora ? prox : agora + 32 * 864e5) + 3 * 864e5 : null;
-    compras[email] = { transacao, produto, status: 'ativo', tipo: assinatura ? 'assinatura' : 'unico', ate, evento: nome, atualizado: agora };
+    // pagamento único = vitalício (ate: null). Assinatura = até a próxima cobrança + dias de folga.
+    // Cada renovação chega como uma compra aprovada nova (recurrence_number 2, 3...), e empurra a data para frente.
+    let ate = null, proxima = null;
+    if (assinatura) {
+      const prox = proxCobranca();
+      proxima = prox > agora ? prox : agora + periodoDias(plano || (atual && atual.plano)) * 864e5;
+      ate = proxima + FOLGA_DIAS * 864e5;
+      if (atual && atual.status === 'ativo' && atual.tipo === 'assinatura' && atual.ate > ate) { ate = atual.ate; proxima = atual.proxima || proxima; } // aviso atrasado de uma renovação antiga não encurta o acesso
+    }
+    compras[email] = { transacao, produto, status: 'ativo', tipo: assinatura ? 'assinatura' : 'unico', ate, proxima, plano: plano || (atual && atual.plano) || '', assinante: clean(sub.subscriber && sub.subscriber.code, 40) || (atual && atual.assinante) || '', recorrencia: +compra.recurrence_number || 0, evento: nome, atualizado: agora };
     feito = 'liberado';
+  } else if (nome === 'PURCHASE_DELAYED') { // cobrança da renovação recusada: o acesso segue até acabar a folga; a Hotmart tenta de novo
+    if (!atual || atual.tipo !== 'assinatura') return null;
+    compras[email] = { ...atual, atrasado: true, evento: nome, atualizado: agora };
+    feito = 'atrasado';
+  } else if (nome === 'UPDATE_SUBSCRIPTION_CHARGE_DATE' || nome === 'SWITCH_PLAN') { // mudou o dia da cobrança ou o plano
+    if (!atual || atual.tipo !== 'assinatura' || atual.status !== 'ativo') return null;
+    const prox = proxCobranca();
+    compras[email] = { ...atual, ate: prox > agora ? Math.max(atual.ate || 0, prox + FOLGA_DIAS * 864e5) : atual.ate, proxima: prox > agora ? prox : atual.proxima, plano: plano || atual.plano, evento: nome, atualizado: agora };
+    feito = nome === 'SWITCH_PLAN' ? 'plano_trocado' : 'data_trocada';
   } else if (CORTA.has(nome)) {
     if (atual && atual.transacao && transacao && atual.transacao !== transacao) return 'outra_transacao'; // reembolso de uma compra antiga não corta a compra nova
     compras[email] = { ...(atual || {}), transacao: transacao || (atual && atual.transacao) || '', produto, status: 'cortado', ate: agora, evento: nome, atualizado: agora };
     feito = 'cortado';
   } else if (nome === 'SUBSCRIPTION_CANCELLATION') { // assinatura cancelada: usa até o fim do período já pago
-    if (!atual) return null;
-    const fim = +d.date_next_charge || +(d.subscription && d.subscription.date_next_charge) || agora;
-    compras[email] = { ...atual, ate: Math.min(atual.ate == null ? fim : atual.ate, fim), evento: nome, atualizado: agora };
+    if (!atual || atual.tipo !== 'assinatura') return null; // não mexe em quem comprou o acesso de uma vez
+    const fim = proxCobranca() || agora;
+    compras[email] = { ...atual, ate: Math.min(atual.ate == null ? fim : atual.ate, fim), proxima: null, cancelada: true, evento: nome, atualizado: agora };
     feito = 'assinatura_cancelada';
   } else return null;
   saveCompras();
   if (idEv) { eventosVistos.add(idEv); if (eventosVistos.size > 5000) eventosVistos.delete(eventosVistos.values().next().value); persist('hotmart-eventos.json', () => [...eventosVistos]); }
   return feito;
 }
-const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking, emailOk: !!u.emailOk, acesso: temAcesso(u), pesoOk: pesoOk(u), ranking: u.ranking, aceite: ultimoAceite(u) && { versao: ultimoAceite(u).versao, em: ultimoAceite(u).em } });
+function planoDe(u) { // o que o app mostra no Perfil sobre a assinatura da própria pessoa
+  if (!COBRANCA_ATIVA) return null;
+  if (u.cortesia || (GRATIS_ANTES && +u.created < GRATIS_ANTES)) return { tipo: 'cortesia' };
+  const c = compras[u.email]; if (!c) return null;
+  return { tipo: c.tipo, ativo: c.status === 'ativo' && (c.ate == null || c.ate > Date.now()), ate: c.ate, renova: c.cancelada ? null : (c.proxima || null), cancelada: !!c.cancelada, atrasado: !!c.atrasado, plano: c.plano || '', ajudaCancelar: AJUDA_CANCELAR };
+}
+const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking, emailOk: !!u.emailOk, acesso: temAcesso(u), plano: planoDe(u), pesoOk: pesoOk(u), ranking: u.ranking, aceite: ultimoAceite(u) && { versao: ultimoAceite(u).versao, em: ultimoAceite(u).em } });
 // ---- e-mails (esqueci a senha, confirmação de e-mail, aviso de senha trocada)
 // Usa o serviço Resend (resend.com). Configure no Railway (Variables): RESEND_API_KEY e EMAIL_FROM (ex.: "Ronald Jump <nao-responda@seudominio.com.br>").
 // Sem essas variáveis, o app funciona normalmente e apenas esconde "Esqueci minha senha".
@@ -591,7 +637,7 @@ async function api(req, res, url, ip) {
     const todos = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts);
     const workouts = todos.filter(s => !s.ex).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
     const exercicios = todos.filter(s => s.ex).slice(0, 300).map(s => ({ t: s.ts, ex: s.ex, reps: s.reps, carga: s.carga, secs: s.secs }));
-    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, contrato: CONTRATO.versao });
+    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL || (PLANOS[0] && PLANOS[0].url) || '', planos: PLANOS, contrato: CONTRATO.versao });
   }
   if (p === '/api/aceite' && m === 'POST') { // tela de aceite do app
     const b = await readBody(req), e = erroAceite(b); if (e) return json(res, 400, { erro: e });
@@ -680,7 +726,7 @@ async function api(req, res, url, ip) {
     return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, aceites: (u.aceites || []).map(x => ({ data: new Date(x.em).toISOString(), versao: x.versao, codigoDoTexto: x.codigo, maiorDe18: x.maior18, aceitouContrato: x.contrato, autorizaPeso: x.peso, autorizaRanking: x.ranking, onde: x.via })), compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
   }
   if (p === '/api/score' && m === 'POST') {
-    if (!temAcesso(u)) return json(res, 402, { erro: 'Seu acesso ainda não está liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.', semAcesso: true });
+    if (!temAcesso(u)) return json(res, 402, { erro: 'Seu acesso não está ativo. Assine o Ronald Jump para salvar treinos e entrar no ranking.', semAcesso: true });
     if (limited('score:' + u.id, 60, 36e5)) return json(res, 429, { erro: 'Muitos envios. Tente mais tarde.' });
     const b = await readBody(req), jumps = Math.floor(+b.jumps), secs = Math.floor(+b.secs), now = Date.now();
     if (b.ex !== undefined) {
@@ -725,7 +771,7 @@ const srv = http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, email: EMAIL_ATIVO, cobranca: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, contrato: CONTRATO.versao, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
+    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, email: EMAIL_ATIVO, cobranca: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL || (PLANOS[0] && PLANOS[0].url) || '', planos: PLANOS, contrato: CONTRATO.versao, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
     if (limited('api:' + ip, 600, 6e4)) return json(res, 429, { erro: 'Muitas requisições. Aguarde um instante.' });
     try { return await api(req, res, url, ip); }
     catch (e) { return json(res, e && e.message === 'grande' ? 413 : 400, { erro: 'Requisição inválida.' }); }
@@ -745,7 +791,7 @@ const srv = http.createServer(async (req, res) => {
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB)) return json(res, 403, { erro: 'Proibido' });
   const base = path.basename(p);
-  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json', 'kids-aceites.json']);
+  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json', 'cobranca-inicio.json', 'kids-aceites.json']);
   const candidates = [file];
   if (FLAT && !base.startsWith('.') && !PRIVADOS.has(base.toLowerCase())) { // modo plano: arquivos soltos na raiz; a versão estável usa o prefixo estavel-
     if (p.startsWith('/estavel/')) candidates.push(path.join(ROOT, 'estavel-' + p.slice(9)));

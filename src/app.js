@@ -19,7 +19,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 39;
+var VERSAO = 40;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -1752,6 +1752,7 @@ function aplicarUsuario(u) {
   renderProfile();
   carregarMinhaFoto();
   mostrarEmail();
+  mostrarPlano();
 }
 var emailAtivo = false;
 function mostrarEmail() {
@@ -1774,13 +1775,34 @@ $("pConfirmaBtn").addEventListener("click", async () => {
     toast(t("Link enviado. Confira sua caixa de entrada e o spam."));
   } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel enviar agora."));
 });
+function mostrarPlano() { // Perfil: situação da assinatura e como cancelar (cancelar tem de ser tão fácil quanto assinar)
+  const p = user && user.plano, data = (ms) => new Date(ms).toLocaleDateString(LOCALE);
+  $("pPlano").hidden = !p;
+  if (!p) return;
+  let txt = "", alerta = false;
+  if (p.tipo === "cortesia") txt = t("Acesso liberado como cortesia.");
+  else if (p.tipo === "unico") txt = t("Acesso vital\xEDcio.");
+  else if (!p.ativo) { txt = t("Sua assinatura terminou"); alerta = true; }
+  else if (p.atrasado) { txt = tt`Pagamento da renova\xE7\xE3o recusado. Atualize o cart\xE3o na Hotmart at\xE9 ${data(p.ate)} para n\xE3o perder o acesso.`; alerta = true; }
+  else if (p.cancelada) txt = tt`Cancelada. Voc\xEA pode usar at\xE9 ${data(p.ate)}.`;
+  else txt = p.renova ? tt`Ativa. Renova sozinha em ${data(p.renova)}.` : t("Ativa.");
+  $("pPlanoTxt").textContent = txt;
+  $("pPlano").classList.toggle("alerta", alerta);
+  $("pPlanoCancelar").hidden = p.tipo !== "assinatura";
+  if (p.ajudaCancelar) $("pPlanoCancelar").href = p.ajudaCancelar;
+}
 var cobranca = { ativa: false, url: "" };
 function precisaComprar() {
   return cobranca.ativa && !!user && user.acesso === false;
 }
 function mostrarPaywall() {
   $("pwEmail").textContent = user ? user.email : "";
-  $("pwComprar").href = cobranca.url || "/conheca.html";
+  const venceu = !!(user && user.plano && user.plano.tipo === "assinatura");
+  $("pwTit").textContent = venceu ? t("Sua assinatura terminou") : t("Libere seu Ronald Jump");
+  $("pwSub").hidden = venceu;
+  $("pwTexto").textContent = venceu ? t("Renove para voltar a treinar, salvar seus treinos e aparecer no ranking.") : t("Assine e use tudo: contador de saltos pela c\xE2mera, metas, calorias e ranking mundial. Cancele quando quiser.");
+  $("pwComprar").textContent = venceu ? t("Renovar assinatura") : t("Assinar agora");
+  $("pwComprar").href = (cobranca.planos || []).length > 1 || !cobranca.url ? "/conheca.html#preco" : cobranca.url;
   $("paywall").hidden = false;
 }
 $("pwJa").addEventListener("click", async () => {
@@ -1789,7 +1811,7 @@ $("pwJa").addEventListener("click", async () => {
   $("pwJa").disabled = false;
   if (!r || !r.ok) return toast(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
   aplicarUsuario(r.d.user);
-  if (precisaComprar()) return toast(t("Ainda n\xE3o encontramos sua compra. Confira se usou o mesmo e-mail."));
+  if (precisaComprar()) return toast(t("Ainda n\xE3o encontramos sua assinatura. Confira se usou o mesmo e-mail."));
   $("paywall").hidden = true;
   toast(t("Acesso liberado! Bom treino."));
   if (!profile.boas) abrirBoas();
@@ -1840,7 +1862,7 @@ async function iniciar() {
   }
   emailAtivo = !!r.d.emailAtivo;
   contratoVersao = r.d.contrato || "";
-  cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
+  cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "", planos: Array.isArray(r.d.planos) ? r.d.planos : [] };
   aplicarUsuario(r.d.user);
   if (precisaComprar()) mostrarPaywall();
   const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, profile.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, profile.kg, w.ex).toFixed(1) })));
