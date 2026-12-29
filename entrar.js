@@ -594,7 +594,8 @@
     "O servi\xE7o de v\xEDdeo n\xE3o respondeu. Tente de novo.": "The video service didn't respond. Try again.",
     "O Bunny recusou a chave. Confira BUNNY_API_KEY no Railway.": "Bunny rejected the key. Check BUNNY_API_KEY on Railway.",
     "Este e-mail est\xE1 reservado.": "This email is reserved.",
-    "Aulas em v\xEDdeo: a aba Aulas aparece quando houver aula publicada": "Video lessons: the Lessons tab shows up once a lesson is published"
+    "Aulas em v\xEDdeo: a aba Aulas aparece quando houver aula publicada": "Video lessons: the Lessons tab shows up once a lesson is published",
+    "Treino mais limpo: sem linhas em cima do corpo, com o n\xFAmero de pulos maior e a corda tamb\xE9m no Tudo junto": "Cleaner workout: no lines over your body, a bigger jump count, and the rope in All together too"
   };
 
   // src/i18n.js
