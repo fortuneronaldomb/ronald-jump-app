@@ -51,7 +51,7 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 38;
+const VERSAO_APP = 39;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
 const NOVIDADES = ['Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
@@ -146,7 +146,7 @@ function backupDiario() {
     if (!users.length && !scores.length) return;
     const dia = new Date().toISOString().slice(0, 10), pasta = path.join(BACKUPS, dia);
     fs.mkdirSync(pasta, { recursive: true });
-    for (const n of ['users.json', 'scores.json', 'compras.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
+    for (const n of ['users.json', 'scores.json', 'compras.json', 'kids-aceites.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
     for (const velho of fs.readdirSync(BACKUPS).sort().slice(0, -14)) fs.rmSync(path.join(BACKUPS, velho), { recursive: true, force: true });
   } catch (e) { console.error('Backup diário falhou:', e.message); }
 }
@@ -216,6 +216,30 @@ function registrarAceite(u, { versao, codigo, peso, ranking }, via) { // guarda 
   const l = u.aceites || (u.aceites = []); l.push({ versao, codigo, em: Date.now(), via, maior18: true, contrato: true, peso, ranking });
   if (l.length > 60) l.splice(1, l.length - 60); // mantém o primeiro e os mais recentes
 }
+// ---- autorizações dos responsáveis no Ronald Jump Kids. Registro sem nome: só um código sorteado no celular dos pais, a data e a
+// versão do termo. Nada da criança nem dos pais chega aqui, e o endereço IP não é escrito junto com o código.
+// KIDS_ORIGENS (opcional): endereços do Kids que podem registrar, separados por vírgula.
+const KIDS_ORIGENS = new Set((process.env.KIDS_ORIGENS || 'https://ronald-jump-kids-teste-production.up.railway.app,https://kids.ronaldjump.com.br').split(',').map(x => x.trim()).filter(Boolean));
+const KIDS_CODIGO = /^RJK(-[A-HJ-NP-Z2-9]{4}){3}$/, KIDS_GUARDA = 5 * 365.25 * 864e5; // guardado por 5 anos, como diz o termo do Kids
+let kids = load('kids-aceites.json', []); // {codigo, versao, texto, em, recebido, retirado?}
+const saveKids = () => persist('kids-aceites.json', () => kids);
+function limparKids() { const n = kids.length, corte = Date.now() - KIDS_GUARDA; kids = kids.filter(k => k.em > corte); if (kids.length !== n) saveKids(); }
+setTimeout(limparKids, 5000).unref(); setInterval(limparKids, 6 * 36e5).unref();
+const versaoDoTexto = t => (/name="contrato-versao" content="([^"]+)"/.exec(t) || [])[1] || '';
+const termos = new Map(); // origem -> {lido, versao, codigo, contrato}
+async function termoKids(origem, versao) { // o termo é lido do próprio site do Kids e arquivado, para sempre dar para mostrar o que o responsável leu
+  let t = termos.get(origem);
+  if (!t || Date.now() - t.lido > (t.versao === versao ? 6e5 : 3e4)) {
+    const r = await fetch(origem + '/termo.html', { signal: AbortSignal.timeout(15000), redirect: 'error' });
+    const contrato = r.ok ? await r.text() : '';
+    if (!versaoDoTexto(contrato).startsWith('kids-') || contrato.length > 3e5) throw new Error('termo');
+    t = { lido: Date.now(), versao: versaoDoTexto(contrato), codigo: sha(contrato).slice(0, 16), contrato }; termos.set(origem, t);
+  }
+  if (t.versao === versao) { arquivarTexto({ versao, codigo: t.codigo, desde: Date.now(), contrato: t.contrato, privacidade: '' }); return t.codigo; }
+  const antigo = listarTextos().filter(d => d.versao === versao).sort((a, b) => b.desde - a.desde)[0]; // celular que ficou sem internet e só enviou depois da troca do termo
+  return antigo ? antigo.codigo : null;
+}
+
 function comprovante(u) { // o contrato completo com os dados do aceite no topo, para a pessoa guardar
   const quando = t => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' (horário de Brasília)', a = ultimoAceite(u), sim = v => v ? 'Sim' : 'Não';
   const aceito = u.aceites.find(x => x.versao === a.versao), texto = lerTexto(aceito.codigo);
@@ -395,6 +419,27 @@ async function api(req, res, url, ip) {
     return json(res, 200, { ok: true });
   }
 
+  if ((p === '/api/kids/aceite' || p === '/api/kids/retirar') && m === 'POST') {
+    const origem = req.headers.origin || '';
+    if (!KIDS_ORIGENS.has(origem)) return json(res, 403, { erro: 'Origem não permitida.' });
+    if (!DURAVEL) return json(res, 503, { erro: 'Tente de novo mais tarde.' });
+    if (limited('kids:' + ip, 30, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
+    const b = await readBody(req, 2000), codigo = String(b.codigo || ''), agora = Date.now();
+    if (!KIDS_CODIGO.test(codigo)) return json(res, 400, { erro: 'Código inválido.' });
+    const atual = kids.find(k => k.codigo === codigo);
+    if (p === '/api/kids/retirar') {
+      if (!atual) return json(res, 404, { erro: 'Código não encontrado.' });
+      if (!atual.retirado) { atual.retirado = agora; saveKids(); }
+      return json(res, 200, { ok: true });
+    }
+    if (atual) return json(res, 200, { ok: true }); // reenvio do mesmo registro
+    let texto; try { texto = await termoKids(origem, String(b.versao || '')); } catch { return json(res, 503, { erro: 'Tente de novo mais tarde.' }); }
+    if (!texto) return json(res, 409, { erro: 'O termo foi atualizado. Abra o Kids de novo para ler a versão nova.' });
+    const em = Date.parse(b.em); // hora do celular, se fizer sentido: o envio pode acontecer dias depois
+    if (!kids.some(k => k.codigo === codigo)) { kids.push({ codigo, versao: String(b.versao), texto, em: em <= agora && em > agora - 30 * 864e5 ? em : agora, recebido: agora }); saveKids(); }
+    return json(res, 200, { ok: true });
+  }
+
   if (p === '/api/register' && m === 'POST') {
     if (!DURAVEL) return json(res, 503, { erro: 'Cadastros temporariamente pausados: o servidor está sendo configurado para guardar as contas com segurança. Tente de novo mais tarde.' });
     if (limited('reg:' + ip, 40, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
@@ -470,7 +515,7 @@ async function api(req, res, url, ip) {
     }
     if (p === '/api/admin/aceites' && m === 'GET') { // painel /aceites: quem aceitou, quando, qual versão e quais escolhas
       log('admin_aceites', ip);
-      return json(res, 200, { versao: CONTRATO.versao, contas: users.map(x => ({ id: x.id, nome: x.name, email: x.email, criada: x.created, aceites: x.aceites || [] })), textos: listarTextos().map(d => ({ versao: d.versao, codigo: d.codigo, desde: d.desde })) });
+      return json(res, 200, { versao: CONTRATO.versao, contas: users.map(x => ({ id: x.id, nome: x.name, email: x.email, criada: x.created, aceites: x.aceites || [] })), kids, textos: listarTextos().map(d => ({ versao: d.versao, codigo: d.codigo, desde: d.desde })) });
     }
     if (p === '/api/admin/comprovante' && m === 'GET') {
       const alvo = idxU().byId.get(url.searchParams.get('id') || ''), doc = alvo && ultimoAceite(alvo) && comprovante(alvo);
@@ -487,7 +532,7 @@ async function api(req, res, url, ip) {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="backup-ronald-jump-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
       const comFoto = users.filter(x => x.foto).map(x => x.id), us = users.slice(), sc = scores.slice(); // cópia do momento: o resto do servidor continua funcionando enquanto envia
       const escrever = t => new Promise(ok => { if (res.write(t)) ok(); else res.once('drain', ok); });
-      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"contratos":' + JSON.stringify(listarTextos()) + ',"fotos":{');
+      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"kids":' + JSON.stringify(kids) + ',"contratos":' + JSON.stringify(listarTextos()) + ',"fotos":{');
       let primeira = true;
       for (const id of comFoto) {
         let buf; try { buf = await fs.promises.readFile(path.join(FOTOS, id + '.jpg')); } catch { continue; }
@@ -516,6 +561,13 @@ async function api(req, res, url, ip) {
       for (const d of Array.isArray(b.contratos) ? b.contratos : []) { // só entra se o código bater com o texto
         if (d && typeof d.contrato === 'string' && typeof d.privacidade === 'string' && crypto.createHash('sha256').update(d.contrato + d.privacidade).digest('hex').slice(0, 16) === d.codigo) arquivarTexto({ versao: String(d.versao), codigo: d.codigo, desde: +d.desde || 0, contrato: d.contrato, privacidade: d.privacidade });
       }
+      for (const k of Array.isArray(b.kids) ? b.kids : []) {
+        if (!k || !KIDS_CODIGO.test(k.codigo) || !(+k.em > 0) || !/^[a-f0-9]{16}$/.test(k.texto)) continue;
+        const ja = kids.find(y => y.codigo === k.codigo);
+        if (ja) { if (+k.retirado && !ja.retirado) ja.retirado = +k.retirado; continue; }
+        kids.push({ codigo: k.codigo, versao: clean(k.versao, 20), texto: k.texto, em: +k.em, recebido: +k.recebido || +k.em, ...(+k.retirado ? { retirado: +k.retirado } : {}) });
+      }
+      saveKids();
       for (const [id, d] of Object.entries(b.fotos || {})) {
         const u2 = users.find(y => y.id === id), mm = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d));
         if (!u2 || u2.foto || !mm) continue; const buf = Buffer.from(mm[1], 'base64');
@@ -669,7 +721,7 @@ const srv = http.createServer(async (req, res) => {
   if (url.pathname.startsWith('/api/')) {
     // Token no cabeçalho (sem cookies). Só origens conhecidas podem chamar a API de outro domínio (o app das lojas).
     const o = req.headers.origin;
-    if (o && ORIGENS.has(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
+    if (o && (ORIGENS.has(o) || (url.pathname.startsWith('/api/kids/') && KIDS_ORIGENS.has(o)))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
@@ -693,7 +745,7 @@ const srv = http.createServer(async (req, res) => {
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB)) return json(res, 403, { erro: 'Proibido' });
   const base = path.basename(p);
-  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json']);
+  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json', 'kids-aceites.json']);
   const candidates = [file];
   if (FLAT && !base.startsWith('.') && !PRIVADOS.has(base.toLowerCase())) { // modo plano: arquivos soltos na raiz; a versão estável usa o prefixo estavel-
     if (p.startsWith('/estavel/')) candidates.push(path.join(ROOT, 'estavel-' + p.slice(9)));
