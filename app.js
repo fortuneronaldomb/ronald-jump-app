@@ -526,6 +526,7 @@ var en_default = {
   "Peso apagado da conta. Ele fica s\xF3 neste celular.": "Weight deleted from your account. It stays on this phone only.",
   "Aceito em {0}, vers\xE3o {1}": "Accepted on {0}, version {1}",
   "N\xE3o foi poss\xEDvel baixar agora.": "Couldn't download right now.",
+  "Treino mais limpo: sem linhas em cima do corpo, com o n\xFAmero de pulos maior e a corda tamb\xE9m no Tudo junto": "Cleaner workout: no lines over your body, a bigger jump count, and the rope in All together too",
   "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking"
 };
 
@@ -3227,23 +3228,27 @@ function desenhar(s, agora) {
   }
   const base = H - Math.max(110, H * 0.1), n = e.contagens.length, embaixo = e.moedaNoAr;
   const y0 = topo + (e.moedas != null ? 184 : 126);
-  const px = embaixo ? n > 1 ? 110 : 190 : Math.min(n > 1 ? 122 : 200, (base - 60 - y0) / (n * 1.3));
+  const fator = (q) => n > 1 ? q.maior ? 1.5 : 0.86 : 1, total = e.contagens.reduce((a, q) => a + fator(q), 0);
+  const px0 = embaixo ? n > 1 ? 110 : 190 : Math.min(n > 1 ? 122 : 200, (base - 60 - y0) / (total * 1.3));
+  let yAt = y0;
   const larg = embaixo ? (W2 - 2 * m) / n - 16 : Math.min(W2 * 0.36, 260);
   e.contagens.forEach((q, i) => {
+    const px = px0 * fator(q);
     if (q.n !== s.ult[i]) {
       s.popT[i] = s.ult[i] === void 0 ? -1e4 : agora;
       s.ult[i] = q.n;
     }
     const pop = 1 + 0.16 * Math.max(0, 1 - (agora - s.popT[i]) / 160), c1 = q.atual ? cor.c1 : "#fff";
     const lado = embaixo ? "center" : "right";
-    const bx = embaixo ? m + (W2 - 2 * m) * (i + 0.5) / n : W2 - m, by = embaixo ? base - 88 : y0 + px * 0.76 + i * px * 1.3;
+    const bx = embaixo ? m + (W2 - 2 * m) * (i + 0.5) / n : W2 - m, by = embaixo ? base - 88 : yAt + px * 0.76;
+    yAt += px * 0.92 + 48;
     x.save();
     x.translate(bx, by);
     x.scale(pop, pop);
     texto(x, String(q.n), 0, 0, F(caber(x, String(q.n), px, larg, F)), c1, lado);
     x.restore();
     const rot = q.rotulo.toUpperCase(), fr = (z) => F(z);
-    texto(x, rot, bx, by + px * 0.1 + 26, fr(caber(x, rot, n > 1 ? 32 : 40, larg, fr)), n > 1 ? c1 : "#fff", lado);
+    texto(x, rot, bx, by + (embaixo ? 37 : px * 0.1 + 26), fr(caber(x, rot, n > 1 ? 32 : 40, larg, fr)), n > 1 ? c1 : "#fff", lado);
   });
   texto(x, `${e.kcal.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KCAL`, cx, base, F(32, SANS), "#fff");
 }
@@ -3791,8 +3796,7 @@ var EXERCICIOS = {
     varios: "agachamentos",
     met: 5,
     onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, longe o bastante para aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.",
-    dicas: ["Apoie o celular em p\xE9, na altura do ch\xE3o ou de uma cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Fique em p\xE9 e parado at\xE9 aparecer START. Depois des\xE7a e suba: conta quando voc\xEA volta a ficar em p\xE9."],
-    ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD]]
+    dicas: ["Apoie o celular em p\xE9, na altura do ch\xE3o ou de uma cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Fique em p\xE9 e parado at\xE9 aparecer START. Depois des\xE7a e suba: conta quando voc\xEA volta a ficar em p\xE9."]
   },
   rosca: {
     nome: "Rosca de b\xEDceps",
@@ -3800,8 +3804,7 @@ var EXERCICIOS = {
     varios: "roscas",
     met: 3.5,
     onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, com a cabe\xE7a, os bra\xE7os e as m\xE3os na tela.",
-    dicas: ["Apoie o celular em p\xE9 numa mesa ou cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, com a cabe\xE7a, os cotovelos e as m\xE3os na tela, mesmo com os bra\xE7os esticados para baixo.", "Pode subir os dois bra\xE7os juntos ou um de cada vez. Conta quando o bra\xE7o volta a esticar."],
-    ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+    dicas: ["Apoie o celular em p\xE9 numa mesa ou cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, com a cabe\xE7a, os cotovelos e as m\xE3os na tela, mesmo com os bra\xE7os esticados para baixo.", "Pode subir os dois bra\xE7os juntos ou um de cada vez. Conta quando o bra\xE7o volta a esticar."]
   },
   flexao: {
     nome: "Flex\xE3o",
@@ -3809,8 +3812,7 @@ var EXERCICIOS = {
     varios: "flex\xF5es",
     met: 3.8,
     onde: "Apoie o celular no ch\xE3o, de frente para voc\xEA, a cerca de 1 metro. Precisa aparecer a cabe\xE7a e os ombros.",
-    dicas: ["Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.", "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os."],
-    ossos: [[P.oE, P.oD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+    dicas: ["Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.", "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os."]
   },
   // reconhece sozinho pulo, agachamento e flexão no mesmo treino (salvo como treinos separados)
   misto: {
@@ -3819,8 +3821,7 @@ var EXERCICIOS = {
     varios: "repeti\xE7\xF5es",
     met: 5,
     onde: "Pulo, agachamento e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.",
-    dicas: ["Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar."],
-    ossos: [[P.oE, P.oD], [P.qE, P.qD], [P.oE, P.qE], [P.oD, P.qD], [P.qE, P.jE], [P.qD, P.jD], [P.jE, P.tE], [P.jD, P.tD], [P.oE, P.cE], [P.cE, P.pE], [P.oD, P.cD], [P.cD, P.pD]]
+    dicas: ["Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar."]
   }
 };
 var exercicioValido = (ex) => Object.prototype.hasOwnProperty.call(EXERCICIOS, ex);
@@ -4033,6 +4034,11 @@ var ContadorMisto = class {
   get nivel() {
     return (this.postura === "pe" ? this.agacha : this.flex).nivel;
   }
+  // a corda aparece em pé, no começo e enquanto pula; some no agachamento e na flexão
+  get mostraCorda() {
+    const c = this.agacha.ciclos[0];
+    return this.postura === "pe" && !this.outraT && this.atual === "" && !c.dentro && !(c.v > 0.16);
+  }
   posicao(lm, vw, vh, contando) {
     if (!contando || !lm) return this.agacha.posicao(lm, vw, vh, false);
     const ve = (i) => (lm[i].visibility ?? 1) > VIS_CONTANDO && lm[i].x > -0.02 && lm[i].x < 1.02;
@@ -4090,42 +4096,22 @@ var ContadorMisto = class {
     return ["", "agachamento", "flexao"].filter((ex) => this.feitos[ex]).map((ex) => ({ ex, n: this.feitos[ex], secs: secs * this.peso[ex] / tot }));
   }
 };
-function desenharExercicio(ctx2, pt, lm, cont, cores, cw, ch, mostrarBarra) {
-  const cor = cont.fundo ? "#2fd665" : cores.c1;
+function desenharProfundidade(ctx2, cont, cores, cw, ch) {
+  const h = ch * 0.34, y0 = ch * 0.42, x = cw - 22;
   ctx2.save();
   ctx2.lineCap = "round";
-  ctx2.lineWidth = 6;
-  ctx2.strokeStyle = cor;
-  ctx2.fillStyle = cor;
-  const ve = (i) => lm[i] && (lm[i].visibility ?? 1) > VIS_CONTANDO;
-  for (const [a, b] of EXERCICIOS[cont.ex].ossos) {
-    if (!ve(a) || !ve(b)) continue;
-    const [x1, y1] = pt(a), [x2, y2] = pt(b);
+  ctx2.lineWidth = 12;
+  ctx2.strokeStyle = "rgba(255,255,255,.22)";
+  ctx2.beginPath();
+  ctx2.moveTo(x, y0);
+  ctx2.lineTo(x, y0 + h);
+  ctx2.stroke();
+  if (cont.nivel > 0.02) {
+    ctx2.strokeStyle = cont.fundo ? cores.c2 : cores.c1;
     ctx2.beginPath();
-    ctx2.moveTo(x1, y1);
-    ctx2.lineTo(x2, y2);
+    ctx2.moveTo(x, y0 + h);
+    ctx2.lineTo(x, y0 + h - h * cont.nivel);
     ctx2.stroke();
-    for (const [x, y] of [[x1, y1], [x2, y2]]) {
-      ctx2.beginPath();
-      ctx2.arc(x, y, 8, 0, 7);
-      ctx2.fill();
-    }
-  }
-  if (mostrarBarra) {
-    const h = ch * 0.34, y0 = ch * 0.42, x = cw - 22;
-    ctx2.lineWidth = 12;
-    ctx2.strokeStyle = "rgba(255,255,255,.22)";
-    ctx2.beginPath();
-    ctx2.moveTo(x, y0);
-    ctx2.lineTo(x, y0 + h);
-    ctx2.stroke();
-    if (cont.nivel > 0.02) {
-      ctx2.strokeStyle = cor;
-      ctx2.beginPath();
-      ctx2.moveTo(x, y0 + h);
-      ctx2.lineTo(x, y0 + h - h * cont.nivel);
-      ctx2.stroke();
-    }
   }
   ctx2.restore();
 }
@@ -4145,7 +4131,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 39;
+var VERSAO = 40;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4301,7 +4287,7 @@ function renderExercicio() {
   const ex = exAtual();
   document.querySelectorAll("#exs [data-ex]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.ex === (ex || "corda"))));
   $("dicaPos").textContent = t(ex ? EXERCICIOS[ex].onde : DICA_CORDA);
-  $("ropeLbl").hidden = !!ex;
+  $("ropeLbl").hidden = !!ex && ex !== "misto";
   $("halterLbl").hidden = ex !== "rosca";
   $("halter").value = profile.halter || "";
   $("metaJ").placeholder = t(ex ? "Outra meta de repeti\xE7\xF5es (ex.: 25)" : "Outra meta de saltos (ex.: 750)");
@@ -5060,6 +5046,8 @@ async function startWorkout() {
   W.gravou = false;
   estadoAtual = "";
   const ondas = [];
+  chaoY = null;
+  let cordaOp = 1;
   let ultimoH = 0;
   msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
@@ -5262,7 +5250,9 @@ async function startWorkout() {
         if (!torsoOk) counter.sumiu(now);
         else if (counter.update(lm, vw, vh, now)) {
           W.tempos.push(now);
+          ondas.push(novaOnda(now));
           if (counter.pulou) {
+            lastJumpAt = now;
             if (profile.ropeSound) somCorda(actx, counter.period);
             else beep(880, 45);
             premiarSaltos(counter.saltos);
@@ -5280,7 +5270,7 @@ async function startWorkout() {
         ultimoH = r.h;
         if (r.jumped) {
           W.tempos.push(now);
-          ondas.push({ t0: now, sp: Array.from({ length: 10 }, (_, i) => ({ a: Math.PI * (0.08 + 0.84 * i / 9) + (Math.random() - 0.5) * 0.2, v: 0.6 + Math.random() * 0.8 })) });
+          ondas.push(novaOnda(now));
           lastJumpAt = now;
           if (profile.ropeSound) somCorda(actx, counter.period);
           else beep(880, 45);
@@ -5305,38 +5295,43 @@ async function startWorkout() {
       }
       W.end = { jumps: counter.count, secs: Math.round(active) };
     }
-    if (lmD && ex) desenharExercicio(ctx, P2, lmD, counter, TEMA, cw, ch, phase === "run");
-    else if (lmD) {
-      ctx.fillStyle = "rgba(232,194,49,.85)";
-      for (const i of hipOk && torsoOk ? [L.ls, L.rs, L.lh, L.rh] : [L.ls, L.rs]) {
-        const [x, y] = P2(i);
-        ctx.beginPath();
-        ctx.arc(x, y, 5, 0, 7);
-        ctx.fill();
+    if (lmD && phase === "run") {
+      const swPx = swD * vh * sc, maos = ex === "flexao" || ex === "misto" && counter.postura === "chao";
+      if (ex) desenharProfundidade(ctx, counter, TEMA, cw, ch);
+      efeitoChao(P2, lmD, now, swPx, ondas, ultimoH, !ex, maos);
+      if (profile.rope && (!ex || ex === "misto")) {
+        cordaOp += ((!ex || counter.mostraCorda ? 1 : 0) - cordaOp) * 0.25;
+        if (cordaOp > 0.03) drawRope(P2, lmD, now, ex ? counter.pulo : counter, lastJumpAt, swPx, cw, ch, cordaOp);
+        else cordaAnc = null;
       }
-      if (phase === "run") efeitoChao(P2, lmD, now, swD * vh * sc, ondas, ultimoH);
-      if (profile.rope && phase !== "position") drawRope(P2, lmD, now, counter, lastJumpAt, swD * vh * sc, cw, ch);
     }
     ctx.restore();
   };
   loop();
 }
-function chaoDe(P2, lm, swPx) {
-  const pes = [L.la, L.ra].filter((i) => vis(lm, i) > 0.3).map((i) => P2(i));
-  if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.12 };
+var novaOnda = (t0) => ({ t0, sp: Array.from({ length: 10 }, (_, i) => ({ a: Math.PI * (0.08 + 0.84 * i / 9) + (Math.random() - 0.5) * 0.2, v: 0.6 + Math.random() * 0.8 })) });
+function chaoDe(P2, lm, swPx, maos) {
+  if (maos) {
+    const m = [L.lw, L.rw].filter((i) => vis(lm, i) > 0.3).map((i) => P2(i)), o = [P2(L.ls), P2(L.rs)];
+    return { x: (o[0][0] + o[1][0]) / 2, y: m.length ? Math.max(...m.map((p) => p[1])) + swPx * 0.08 : (o[0][1] + o[1][1]) / 2 + swPx * 1.2 };
+  }
+  const pes = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.3).map((i) => P2(i));
+  if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.04 };
   const a = P2(L.ls), b2 = P2(L.rs);
   return { x: (a[0] + b2[0]) / 2, y: (a[1] + b2[1]) / 2 + swPx * 3.6 };
 }
-function efeitoChao(P2, lm, now, swPx, ondas, h) {
-  const c = chaoDe(P2, lm, swPx), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
+function efeitoChao(P2, lm, now, swPx, ondas, h, sombra, maos) {
+  const c = chaoDe(P2, lm, swPx, maos);
+  if (maos) chaoY = null;
+  else c.y = chaoY = chaoY === null ? c.y : suave(chaoY, c.y, c.y > chaoY ? 0.5 : 0.02);
+  const alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
   ctx.save();
-  ctx.fillStyle = "rgba(0,0,0,.38)";
-  ctx.beginPath();
-  ctx.ellipse(c.x, c.y, rx, rx * 0.22, 0, 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = TEMA.c1a;
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  if (sombra) {
+    ctx.fillStyle = "rgba(0,0,0,.38)";
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, rx, rx * 0.22, 0, 0, 7);
+    ctx.fill();
+  }
   for (let i = ondas.length - 1; i >= 0; i--) {
     const o = ondas[i], a = (now - o.t0) / 700;
     if (a >= 1) {
@@ -5369,27 +5364,29 @@ function efeitoChao(P2, lm, now, swPx, ondas, h) {
   ctx.restore();
 }
 var cordaAnc = null;
+var chaoY = null;
 var suave = (ant, alvo, a) => ant === void 0 ? alvo : ant + (alvo - ant) * a;
-function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch) {
+function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
   const [lsx, lsy] = P2(L.ls), [rsx, rsy] = P2(L.rs);
   const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P2(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
   const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P2(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
-  const feet = [L.la, L.ra].filter((i) => vis(lm, i) > 0.25).map((i) => P2(i)[1]);
+  const feet = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.25).map((i) => P2(i)[1]);
   const nose = P2(L.nose)[1];
-  const feetY0 = feet.length ? Math.max(...feet) + 8 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 0.6, (ly0 + ry0) / 2 - swPx * 2);
+  const feetY0 = feet.length ? Math.max(...feet) + swPx * 0.2 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 1.05, (ly0 + ry0) / 2 - swPx * 2);
   const A = cordaAnc || (cordaAnc = {});
   A.lx = suave(A.lx, lx0, 0.45);
   A.ly = suave(A.ly, ly0, 0.45);
   A.rx = suave(A.rx, rx0, 0.45);
   A.ry = suave(A.ry, ry0, 0.45);
-  A.fy = suave(A.fy, feetY0, 0.3);
-  A.hy = suave(A.hy, headY0, 0.3);
-  const hy = (A.ly + A.ry) / 2, topo = Math.max(30, A.hy), base = Math.min(ch - 30, A.fy);
+  A.fy = suave(A.fy, feetY0, feetY0 > A.fy ? 0.5 : 0.02);
+  A.hy = suave(A.hy, headY0, headY0 < A.hy ? 0.5 : 0.02);
+  const hy = (A.ly + A.ry) / 2, topo = Math.max(12, A.hy), base = Math.min(ch - 12, A.fy);
   const ativo = now - lastJumpAt < 1400;
-  const nivel2 = ativo ? nivelCorda((now - counter.lastTake) / counter.period % 1) : -0.9;
+  const nivel2 = ativo ? nivelCorda((now - counter.lastTake) / counter.period % 1) : -1;
   const alfa = ativo ? visivelCorda(nivel2) : 1;
   if (alfa > 0) {
-    const alvo = nivel2 >= 0 ? hy + (topo - hy) * nivel2 : hy + (base - hy) * -nivel2;
+    const giro = 1 - (1 - Math.min(1, Math.abs(nivel2) / 0.8)) ** 3;
+    const alvo = nivel2 >= 0 ? hy + (topo - hy) * giro : hy + (base - hy) * giro;
     const dx = Math.abs(A.rx - A.lx), dir = A.lx < A.rx ? 1 : -1;
     const larg = Math.max(swPx * 1.8, dx + swPx * 0.9), e = (larg - dx) / 2 * 2.6, cy = hy + (alvo - hy) * 1.33;
     const g2 = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
@@ -5403,14 +5400,14 @@ function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     };
     ctx.save();
     ctx.lineCap = "round";
-    ctx.globalAlpha = alfa * 0.35;
+    ctx.globalAlpha = op * alfa * 0.35;
     ctx.strokeStyle = TEMA.c2;
     ctx.lineWidth = 17;
     ctx.shadowColor = TEMA.c1;
     ctx.shadowBlur = 26;
     caminho();
     ctx.stroke();
-    ctx.globalAlpha = alfa;
+    ctx.globalAlpha = op * alfa;
     ctx.strokeStyle = g2;
     ctx.lineWidth = 7;
     ctx.shadowBlur = 14;
@@ -5424,6 +5421,7 @@ function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     ctx.restore();
   }
   ctx.save();
+  ctx.globalAlpha = op;
   ctx.lineCap = "round";
   for (const [x, y] of [[A.lx, A.ly], [A.rx, A.ry]]) {
     ctx.strokeStyle = "#1c1c1c";
@@ -5492,7 +5490,7 @@ function comecarVideo(counter, goal) {
     lerEstado: () => {
       const segs = W.end ? W.end.secs : 0, k = W.partes ? kcalPartes(W.partes) : kcalDe(segs, profile.kg, W.ex), misto = W.ex === "misto";
       return {
-        contagens: exsDoPlacar(W.ex).map((e) => ({ n: misto ? counter.feitos[e] || 0 : counter.count, rotulo: nomeNoPlacar(e), atual: !misto || counter.count > 0 && counter.atual === e })),
+        contagens: exsDoPlacar(W.ex).map((e) => ({ n: misto ? counter.feitos[e] || 0 : counter.count, rotulo: nomeNoPlacar(e), atual: !misto || counter.count > 0 && counter.atual === e, maior: misto && !e })),
         moedaNoAr: $("workout").classList.contains("altura"),
         segs,
         kcal: k,
