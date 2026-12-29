@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { criarAulas, ehDonoEmail, ORIGEM_ENVIO, ORIGEM_PLAYER } from './servidor-aulas.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(ROOT, 'public');
@@ -51,9 +52,9 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 39;
+const VERSAO_APP = 41;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
+const NOVIDADES = ['Aulas em vídeo: a aba Aulas aparece quando houver aula publicada', 'Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -146,7 +147,7 @@ function backupDiario() {
     if (!users.length && !scores.length) return;
     const dia = new Date().toISOString().slice(0, 10), pasta = path.join(BACKUPS, dia);
     fs.mkdirSync(pasta, { recursive: true });
-    for (const n of ['users.json', 'scores.json', 'compras.json', 'kids-aceites.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
+    for (const n of ['users.json', 'scores.json', 'compras.json', 'kids-aceites.json', 'aulas.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
     for (const velho of fs.readdirSync(BACKUPS).sort().slice(0, -14)) fs.rmSync(path.join(BACKUPS, velho), { recursive: true, force: true });
   } catch (e) { console.error('Backup diário falhou:', e.message); }
 }
@@ -173,7 +174,7 @@ function senhaFraca(pw, email) {
   return null;
 }
 const ORIGENS = new Set(['capacitor://localhost', 'ionic://localhost', 'https://localhost', 'http://localhost', ...(process.env.ALLOWED_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean)]);
-const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://storage.googleapis.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://storage.googleapis.com " + ORIGEM_ENVIO + "; frame-src " + ORIGEM_PLAYER + "; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 function seguranca(res, https) {
   res.setHeader(process.env.CSP_MODE === 'report' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', CSP);
   res.setHeader('X-Frame-Options', 'DENY');
@@ -262,7 +263,7 @@ const COMPRAR_URL = /^https:\/\//.test(process.env.COMPRAR_URL || '') ? process.
 const LIBERA = new Set(['PURCHASE_APPROVED', 'PURCHASE_COMPLETE']);
 const CORTA = new Set(['PURCHASE_CANCELED', 'PURCHASE_REFUNDED', 'PURCHASE_CHARGEBACK', 'PURCHASE_EXPIRED', 'PURCHASE_PROTEST']);
 function temAcesso(u) {
-  if (!COBRANCA_ATIVA) return true;
+  if (!COBRANCA_ATIVA || (u && ehDonoEmail(u.email))) return true; // o dono do app nunca é cobrado
   if (!u) return false;
   if (u.cortesia) return true;
   const c = compras[u.email];
@@ -395,6 +396,7 @@ function readBody(req, max = 4096) {
   });
 }
 
+const aulas = criarAulas({ load, persist, json, readBody, limited, temAcesso, log, DATA_DIR });
 async function api(req, res, url, ip) {
   const p = url.pathname, m = req.method;
   if (p === '/api/ranking' && m === 'GET') return json(res, 200, ranking(url.searchParams.get('period') === 'all' ? 'all' : 'week'));
@@ -407,6 +409,8 @@ async function api(req, res, url, ip) {
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=3600' }); res.end(buf);
     });
   }
+
+  if (p === '/api/aulas' || p.startsWith('/api/aulas/')) return aulas.rota(req, res, p, m, authUser(req), ip);
 
   if (p === '/api/hotmart/webhook' && m === 'POST') { // a Hotmart avisa aqui cada compra, reembolso, cancelamento
     if (HOTMART_HOTTOK.length < 8) return json(res, 404, { erro: 'Não encontrado' });
@@ -453,6 +457,7 @@ async function api(req, res, url, ip) {
     else if (b.consent !== true) return json(res, 400, { erro: 'É preciso aceitar o contrato para criar a conta.' });
     else if (b.kg == null) return json(res, 400, { erro: 'Peso deve estar entre 30 e 250 kg.' });
     const bad = okProfile(b); if (bad) return json(res, 400, { erro: bad });
+    if (ehDonoEmail(email) && !idxU().byEmail.has(email)) return json(res, 403, { erro: 'Este e-mail está reservado.' }); // ninguém cria a conta do dono depois de a variável existir
     if (idxU().byEmail.has(email)) return json(res, 409, { erro: 'Este e-mail já está cadastrado. Entre com sua senha.' });
     const salt = crypto.randomBytes(16).toString('hex'), hash = (await scrypt(pw, salt)).toString('hex');
     const u = { id: crypto.randomUUID(), email, name: clean(b.name, 20), country: clean(b.country, 2).toUpperCase(), kg: b.kg === null ? null : +b.kg, salt, hash, created: Date.now() };
@@ -532,7 +537,7 @@ async function api(req, res, url, ip) {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="backup-ronald-jump-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
       const comFoto = users.filter(x => x.foto).map(x => x.id), us = users.slice(), sc = scores.slice(); // cópia do momento: o resto do servidor continua funcionando enquanto envia
       const escrever = t => new Promise(ok => { if (res.write(t)) ok(); else res.once('drain', ok); });
-      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"kids":' + JSON.stringify(kids) + ',"contratos":' + JSON.stringify(listarTextos()) + ',"fotos":{');
+      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"kids":' + JSON.stringify(kids) + ',"aulas":' + JSON.stringify(aulas.lista()) + ',"contratos":' + JSON.stringify(listarTextos()) + ',"fotos":{');
       let primeira = true;
       for (const id of comFoto) {
         let buf; try { buf = await fs.promises.readFile(path.join(FOTOS, id + '.jpg')); } catch { continue; }
@@ -575,6 +580,7 @@ async function api(req, res, url, ip) {
         fs.writeFileSync(arqFoto(u2), buf, { mode: 0o600 }); u2.foto = true; u2.fotoV = Date.now(); fotosOk++;
       }
       if (b.compras && typeof b.compras === 'object') { for (const [em, c] of Object.entries(b.compras)) if (!compras[em] && c && typeof c === 'object') compras[em] = c; saveCompras(); }
+      aulas.restaurar(b.aulas);
       saveUsers(); saveScores(); log('admin_restaurar', ip, novas + ' contas');
       return json(res, 200, { ok: true, contasRestauradas: novas, treinosRestaurados: treinos, fotosRestauradas: fotosOk });
     }
@@ -745,7 +751,7 @@ const srv = http.createServer(async (req, res) => {
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB)) return json(res, 403, { erro: 'Proibido' });
   const base = path.basename(p);
-  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json', 'kids-aceites.json']);
+  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json', 'kids-aceites.json', 'aulas.json', 'servidor-aulas.mjs']);
   const candidates = [file];
   if (FLAT && !base.startsWith('.') && !PRIVADOS.has(base.toLowerCase())) { // modo plano: arquivos soltos na raiz; a versão estável usa o prefixo estavel-
     if (p.startsWith('/estavel/')) candidates.push(path.join(ROOT, 'estavel-' + p.slice(9)));
