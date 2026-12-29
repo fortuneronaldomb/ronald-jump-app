@@ -936,6 +936,7 @@ async function startWorkout() {
   W.gravou = false;
   estadoAtual = "";
   const ondas = [];
+  chaoY = null;
   let cordaOp = 1;
   let ultimoH = 0;
   msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
@@ -1207,13 +1208,17 @@ function chaoDe(P, lm, swPx, maos) {
     const m = [L.lw, L.rw].filter((i) => vis(lm, i) > 0.3).map((i) => P(i)), o = [P(L.ls), P(L.rs)];
     return { x: (o[0][0] + o[1][0]) / 2, y: m.length ? Math.max(...m.map((p) => p[1])) + swPx * 0.08 : (o[0][1] + o[1][1]) / 2 + swPx * 1.2 };
   }
-  const pes = [L.la, L.ra].filter((i) => vis(lm, i) > 0.3).map((i) => P(i));
-  if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.12 };
+  const pes = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.3).map((i) => P(i));
+  if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.04 };
   const a = P(L.ls), b2 = P(L.rs);
   return { x: (a[0] + b2[0]) / 2, y: (a[1] + b2[1]) / 2 + swPx * 3.6 };
 }
 function efeitoChao(P, lm, now, swPx, ondas, h, sombra, maos) {
-  const c = chaoDe(P, lm, swPx, maos), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
+  const c = chaoDe(P, lm, swPx, maos);
+  // no ar os pés sobem, mas a sombra e a onda ficam no chão
+  if (maos) chaoY = null;
+  else c.y = chaoY = chaoY === null ? c.y : suave(chaoY, c.y, c.y > chaoY ? 0.5 : 0.02);
+  const alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
   ctx.save();
   if (sombra) {
     ctx.fillStyle = "rgba(0,0,0,.38)";
@@ -1252,28 +1257,29 @@ function efeitoChao(P, lm, now, swPx, ondas, h, sombra, maos) {
   }
   ctx.restore();
 }
-var cordaAnc = null;
+var cordaAnc = null, chaoY = null;
 var suave = (ant, alvo, a) => ant === void 0 ? alvo : ant + (alvo - ant) * a;
 function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
   const [lsx, lsy] = P(L.ls), [rsx, rsy] = P(L.rs);
   const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
   const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
-  const feet = [L.la, L.ra].filter((i) => vis(lm, i) > 0.25).map((i) => P(i)[1]);
+  // sola do pé: calcanhar e ponta (o tornozelo fica acima dela)
+  const feet = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.25).map((i) => P(i)[1]);
   const nose = P(L.nose)[1];
-  const feetY0 = feet.length ? Math.max(...feet) + 8 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 0.6, (ly0 + ry0) / 2 - swPx * 2);
+  const feetY0 = feet.length ? Math.max(...feet) + swPx * 0.2 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 0.6, (ly0 + ry0) / 2 - swPx * 2);
   const A = cordaAnc || (cordaAnc = {});
   A.lx = suave(A.lx, lx0, 0.45);
   A.ly = suave(A.ly, ly0, 0.45);
   A.rx = suave(A.rx, rx0, 0.45);
   A.ry = suave(A.ry, ry0, 0.45);
-  A.fy = suave(A.fy, feetY0, 0.3);
+  A.fy = suave(A.fy, feetY0, feetY0 > A.fy ? 0.5 : 0.02); // guarda a altura do chão: no ar os pés sobem e a corda passa por baixo
   A.hy = suave(A.hy, headY0, 0.3);
-  const hy = (A.ly + A.ry) / 2, topo = Math.max(30, A.hy), base = Math.min(ch - 30, A.fy);
+  const hy = (A.ly + A.ry) / 2, topo = Math.max(30, A.hy), base = Math.min(ch - 12, A.fy);
   const ativo = now - lastJumpAt < 1400;
-  const nivel2 = ativo ? nivelCorda((now - counter.lastTake) / counter.period % 1) : -0.9;
+  const nivel2 = ativo ? nivelCorda((now - counter.lastTake) / counter.period % 1) : -1;
   const alfa = ativo ? visivelCorda(nivel2) : 1;
   if (alfa > 0) {
-    const alvo = nivel2 >= 0 ? hy + (topo - hy) * nivel2 : hy + (base - hy) * -nivel2;
+    const alvo = nivel2 >= 0 ? hy + (topo - hy) * nivel2 : hy + (base - hy) * (1 - (1 - Math.min(1, -nivel2 / 0.8)) ** 3); // desce rápido: quando aparece embaixo, já está no chão
     const dx = Math.abs(A.rx - A.lx), dir = A.lx < A.rx ? 1 : -1;
     const larg = Math.max(swPx * 1.8, dx + swPx * 0.9), e = (larg - dx) / 2 * 2.6, cy = hy + (alvo - hy) * 1.33;
     const g = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
