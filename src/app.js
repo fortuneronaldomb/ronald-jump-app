@@ -10,7 +10,7 @@ import { ALTURAS, melhorAltura } from "./alturas.js";
 import { BONUS, moedasDe, pintarMoeda } from "./moedas.js";
 import { somCorda } from "./rope-sound.js";
 import { FUNDOS, fundoValido, carregarFundo, criarFundo } from "./fundo.js";
-import { EXERCICIOS, ContadorExercicio, ContadorMisto, desenharExercicio, exercicioValido, nomeReps } from "./exercicios.js";
+import { EXERCICIOS, ContadorExercicio, ContadorMisto, desenharProfundidade, exercicioValido, nomeReps } from "./exercicios.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
 
 var NADA = new Proxy(function() {
@@ -19,7 +19,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 39;
+var VERSAO = 40;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -171,7 +171,7 @@ function renderExercicio() {
   const ex = exAtual();
   document.querySelectorAll("#exs [data-ex]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.ex === (ex || "corda"))));
   $("dicaPos").textContent = t(ex ? EXERCICIOS[ex].onde : DICA_CORDA);
-  $("ropeLbl").hidden = !!ex;
+  $("ropeLbl").hidden = !!ex && ex !== "misto";
   $("halterLbl").hidden = ex !== "rosca";
   $("halter").value = profile.halter || "";
   $("metaJ").placeholder = t(ex ? "Outra meta de repetições (ex.: 25)" : "Outra meta de saltos (ex.: 750)");
@@ -936,6 +936,7 @@ async function startWorkout() {
   W.gravou = false;
   estadoAtual = "";
   const ondas = [];
+  let cordaOp = 1;
   let ultimoH = 0;
   msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
@@ -1140,7 +1141,9 @@ async function startWorkout() {
         if (!torsoOk) counter.sumiu(now);
         else if (counter.update(lm, vw, vh, now)) {
           W.tempos.push(now);
+          ondas.push(novaOnda(now));
           if (counter.pulou) {
+            lastJumpAt = now;
             if (profile.ropeSound) somCorda(actx, counter.period);
             else beep(880, 45);
             premiarSaltos(counter.saltos);
@@ -1158,7 +1161,7 @@ async function startWorkout() {
         ultimoH = r.h;
         if (r.jumped) {
           W.tempos.push(now);
-          ondas.push({ t0: now, sp: Array.from({ length: 10 }, (_, i) => ({ a: Math.PI * (0.08 + 0.84 * i / 9) + (Math.random() - 0.5) * 0.2, v: 0.6 + Math.random() * 0.8 })) });
+          ondas.push(novaOnda(now));
           lastJumpAt = now;
           if (profile.ropeSound) somCorda(actx, counter.period);
           else beep(880, 45);
@@ -1183,38 +1186,41 @@ async function startWorkout() {
       }
       W.end = { jumps: counter.count, secs: Math.round(active) };
     }
-    if (lmD && ex) desenharExercicio(ctx, P, lmD, counter, TEMA, cw, ch, phase === "run");
-    else if (lmD) {
-      ctx.fillStyle = "rgba(232,194,49,.85)";
-      for (const i of hipOk && torsoOk ? [L.ls, L.rs, L.lh, L.rh] : [L.ls, L.rs]) {
-        const [x, y] = P(i);
-        ctx.beginPath();
-        ctx.arc(x, y, 5, 0, 7);
-        ctx.fill();
+    // nada é desenhado em cima do corpo: só a onda no chão, a corda e, nos exercícios, a barra ao lado
+    if (lmD && phase === "run") {
+      const swPx = swD * vh * sc, maos = ex === "flexao" || ex === "misto" && counter.postura === "chao";
+      if (ex) desenharProfundidade(ctx, counter, TEMA, cw, ch);
+      efeitoChao(P, lmD, now, swPx, ondas, ultimoH, !ex, maos);
+      if (profile.rope && (!ex || ex === "misto")) {
+        cordaOp += ((!ex || counter.mostraCorda ? 1 : 0) - cordaOp) * 0.25;
+        if (cordaOp > 0.03) drawRope(P, lmD, now, ex ? counter.pulo : counter, lastJumpAt, swPx, cw, ch, cordaOp);
+        else cordaAnc = null;
       }
-      if (phase === "run") efeitoChao(P, lmD, now, swD * vh * sc, ondas, ultimoH);
-      if (profile.rope && phase !== "position") drawRope(P, lmD, now, counter, lastJumpAt, swD * vh * sc, cw, ch);
     }
     ctx.restore();
   };
   loop();
 }
-function chaoDe(P, lm, swPx) {
+var novaOnda = (t0) => ({ t0, sp: Array.from({ length: 10 }, (_, i) => ({ a: Math.PI * (0.08 + 0.84 * i / 9) + (Math.random() - 0.5) * 0.2, v: 0.6 + Math.random() * 0.8 })) });
+function chaoDe(P, lm, swPx, maos) {
+  if (maos) { // flexão: o chão fica na altura das mãos
+    const m = [L.lw, L.rw].filter((i) => vis(lm, i) > 0.3).map((i) => P(i)), o = [P(L.ls), P(L.rs)];
+    return { x: (o[0][0] + o[1][0]) / 2, y: m.length ? Math.max(...m.map((p) => p[1])) + swPx * 0.08 : (o[0][1] + o[1][1]) / 2 + swPx * 1.2 };
+  }
   const pes = [L.la, L.ra].filter((i) => vis(lm, i) > 0.3).map((i) => P(i));
   if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.12 };
   const a = P(L.ls), b2 = P(L.rs);
   return { x: (a[0] + b2[0]) / 2, y: (a[1] + b2[1]) / 2 + swPx * 3.6 };
 }
-function efeitoChao(P, lm, now, swPx, ondas, h) {
-  const c = chaoDe(P, lm, swPx), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
+function efeitoChao(P, lm, now, swPx, ondas, h, sombra, maos) {
+  const c = chaoDe(P, lm, swPx, maos), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
   ctx.save();
-  ctx.fillStyle = "rgba(0,0,0,.38)";
-  ctx.beginPath();
-  ctx.ellipse(c.x, c.y, rx, rx * 0.22, 0, 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = TEMA.c1a;
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  if (sombra) {
+    ctx.fillStyle = "rgba(0,0,0,.38)";
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, rx, rx * 0.22, 0, 0, 7);
+    ctx.fill();
+  }
   for (let i = ondas.length - 1; i >= 0; i--) {
     const o = ondas[i], a = (now - o.t0) / 700;
     if (a >= 1) {
@@ -1248,7 +1254,7 @@ function efeitoChao(P, lm, now, swPx, ondas, h) {
 }
 var cordaAnc = null;
 var suave = (ant, alvo, a) => ant === void 0 ? alvo : ant + (alvo - ant) * a;
-function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
+function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
   const [lsx, lsy] = P(L.ls), [rsx, rsy] = P(L.rs);
   const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
   const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
@@ -1281,14 +1287,14 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     };
     ctx.save();
     ctx.lineCap = "round";
-    ctx.globalAlpha = alfa * 0.35;
+    ctx.globalAlpha = op * alfa * 0.35;
     ctx.strokeStyle = TEMA.c2;
     ctx.lineWidth = 17;
     ctx.shadowColor = TEMA.c1;
     ctx.shadowBlur = 26;
     caminho();
     ctx.stroke();
-    ctx.globalAlpha = alfa;
+    ctx.globalAlpha = op * alfa;
     ctx.strokeStyle = g;
     ctx.lineWidth = 7;
     ctx.shadowBlur = 14;
@@ -1302,6 +1308,7 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     ctx.restore();
   }
   ctx.save();
+  ctx.globalAlpha = op;
   ctx.lineCap = "round";
   for (const [x, y] of [[A.lx, A.ly], [A.rx, A.ry]]) {
     ctx.strokeStyle = "#1c1c1c";
@@ -1371,7 +1378,7 @@ function comecarVideo(counter, goal) {
     lerEstado: () => {
       const segs = W.end ? W.end.secs : 0, k = W.partes ? kcalPartes(W.partes) : kcalDe(segs, profile.kg, W.ex), misto = W.ex === "misto";
       return {
-        contagens: exsDoPlacar(W.ex).map((e) => ({ n: misto ? counter.feitos[e] || 0 : counter.count, rotulo: nomeNoPlacar(e), atual: !misto || counter.count > 0 && counter.atual === e })),
+        contagens: exsDoPlacar(W.ex).map((e) => ({ n: misto ? counter.feitos[e] || 0 : counter.count, rotulo: nomeNoPlacar(e), atual: !misto || counter.count > 0 && counter.atual === e, maior: misto && !e })),
         moedaNoAr: $("workout").classList.contains("altura"),
         segs,
         kcal: k,
