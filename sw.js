@@ -1,5 +1,5 @@
 // Service worker: o app abre offline; o modelo de pose fica em cache depois do 1º uso.
-const V = 'rj-app-41'; // mesmo número da versão do app
+const V = 'rj-app-45'; // mesmo número da versão do app
 const PESADO = 'rj-detector-1'; // detector e modelo (~18 MB): cache separado, NÃO é apagado a cada versão nova. Só mude se trocar os arquivos do detector.
 const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/jump-counter.js', '/celebration.js', '/config.js', '/boot.js', '/tema.js', '/splash.js', '/privacidade.html', '/contrato.html', '/manifest.webmanifest',
   '/icons/logo.png', '/icons/icon-192.png', '/icons/apple-touch-icon.png',
@@ -21,4 +21,16 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request).then(r => { const k = r.clone(); caches.open(V).then(c => c.put(e.request, k)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('/index.html'))));
   }
+});
+// Lembretes para pular (servidor-lembretes.mjs). O iPhone exige mostrar uma notificação a cada aviso recebido.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Ronald Jump', { body: d.texto || '', icon: '/icons/icon-192.png', tag: 'lembrete', renotify: true }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => new URL(x.url).origin === location.origin); // já aberto: só traz para a frente, sem recarregar (pode haver treino em andamento)
+    return c ? c.focus() : self.clients.openWindow('/');
+  }));
 });

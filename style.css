@@ -401,3 +401,9 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 .auFila li{position:relative;overflow:hidden;background:var(--char);border-radius:14px;padding:12px 14px 16px;display:flex;justify-content:space-between;gap:12px;font-size:14px}
 .auFila b{min-width:0;overflow-wrap:anywhere}.auFila span{color:var(--muted);text-align:right}.auFila i{position:absolute;left:0;bottom:0;height:5px;background:var(--yellow);transition:width .2s}
 @media(prefers-reduced-motion:reduce){.auFila i{transition:none}}
+/* lembretes */
+.lembDias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.lembDias button{min-height:44px;min-width:0;padding:0;border:1.5px solid var(--mid);background:var(--ink);color:var(--muted);border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+.lembDias button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--onacc)}
+#lembCard{margin-bottom:18px}#lembCard .switch{margin:4px 0}#lembCard .muted{margin:8px 0}#lembCard .field input{background:var(--ink)}
+#lembCard .switch input:disabled{opacity:.45}#lembCard #lembOpc .switch{margin:16px 0}
