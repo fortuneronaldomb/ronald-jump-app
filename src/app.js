@@ -11,6 +11,7 @@ import { BONUS, moedasDe, pintarMoeda } from "./moedas.js";
 import { somCorda } from "./rope-sound.js";
 import { FUNDOS, fundoValido, carregarFundo, criarFundo } from "./fundo.js";
 import { EXERCICIOS, ContadorExercicio, ContadorMisto, desenharProfundidade, exercicioValido, nomeReps } from "./exercicios.js";
+import { criarLembretes } from "./lembretes.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
 
 var NADA = new Proxy(function() {
@@ -19,7 +20,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 40;
+var VERSAO = 44;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -268,6 +269,7 @@ function renderHome() {
     d.setDate(d.getDate() - 1);
   }
   $("sStreak").textContent = streak;
+  lembretes.convite(history.length);
   const feitos = Object.entries(exHoje);
   $("exHoje").hidden = !feitos.length;
   $("exHoje").textContent = feitos.length ? t("Hoje: ") + feitos.map(([ex, n]) => `${num(n)} ${nomeReps(ex, n)}`).join(" \xB7 ") : "";
@@ -1856,6 +1858,7 @@ async function iniciar() {
   contratoVersao = r.d.contrato || "";
   cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
+  lembretes.sincronizar(r.d.lembrete);
   if (precisaComprar()) mostrarPaywall();
   const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, profile.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, profile.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
@@ -1955,6 +1958,7 @@ $("boasPular").addEventListener("click", () => {
   profile.boas = 1;
   saveProfile();
 });
+var lembretes = criarLembretes({ $, api, store, toast, instalar: () => abrirInstalar(), usuario: () => token ? user : null, abrirPerfil: () => show("profile") });
 renderExercicio();
 renderProfile();
 renderHome();
@@ -1965,6 +1969,7 @@ function atualizarInstalacao() {
   $("instStatus").textContent = inst ? t("\u2705 App instalado neste aparelho") : inf.desktop ? t("No computador ou no celular (com c\xF3digo QR)") : t("\xCDcone na tela inicial, abre como app");
   $("instBtn").hidden = inst;
   $("ctaApp").hidden = inst || Date.now() - fechadoEm < 7 * 864e5;
+  lembretes.convite();
   $("ctaAppTxt").textContent = inf.desktop ? t("Instale no computador ou escaneie o QR para usar no celular.") : t("Abre como app, sem digitar o endere\xE7o.");
 }
 async function abrirInstalar() {
@@ -1985,6 +1990,7 @@ $("instFechar").addEventListener("click", () => {
 $("ctaAppX").addEventListener("click", () => {
   store.set("rj.ctaAppFechado", Date.now());
   $("ctaApp").hidden = true;
+  lembretes.convite();
 });
 window.addEventListener("rj-instalado", () => {
   $("instSheet").hidden = true;
