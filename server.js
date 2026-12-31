@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { criarLembretes } from './servidor-lembretes.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(ROOT, 'public');
@@ -51,9 +52,9 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 36;
+const VERSAO_APP = 45;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Novos fundos: Rio, Nova York, Roma, Dubai, Tóquio e quatro academias', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
+const NOVIDADES = ['Novos fundos: Rio, Nova York, Roma, Dubai, Tóquio e quatro academias', 'Lembretes para pular: ligue no Perfil e escolha o horário e os dias', 'Treino mais limpo: sem linhas em cima do corpo, com o número de pulos maior e a corda também no Tudo junto', 'Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -146,7 +147,7 @@ function backupDiario() {
     if (!users.length && !scores.length) return;
     const dia = new Date().toISOString().slice(0, 10), pasta = path.join(BACKUPS, dia);
     fs.mkdirSync(pasta, { recursive: true });
-    for (const n of ['users.json', 'scores.json', 'compras.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
+    for (const n of ['users.json', 'scores.json', 'compras.json', 'kids-aceites.json', 'lembretes.json', 'vapid.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
     for (const velho of fs.readdirSync(BACKUPS).sort().slice(0, -14)) fs.rmSync(path.join(BACKUPS, velho), { recursive: true, force: true });
   } catch (e) { console.error('Backup diário falhou:', e.message); }
 }
@@ -182,6 +183,72 @@ function seguranca(res, https) {
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
   if (https) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+}
+
+// ---- contrato e LGPD. A versão que vale é a escrita em contrato.html (meta contrato-versao): ao mudar o texto de forma
+// importante, aumente o número lá e o app pede um novo aceite a todos. O código identifica o texto exato que a pessoa viu.
+const lerDoc = nome => { try { return fs.readFileSync(achar(nome), 'utf8'); } catch { return ''; } };
+const DOC_CONTRATO = lerDoc('contrato.html'), DOC_PRIVACIDADE = lerDoc('privacidade.html');
+const CONTRATO = { versao: (/name="contrato-versao" content="([^"]+)"/.exec(DOC_CONTRATO) || [])[1] || '', codigo: crypto.createHash('sha256').update(DOC_CONTRATO + DOC_PRIVACIDADE).digest('hex').slice(0, 16) };
+const ultimoAceite = u => (u.aceites && u.aceites[u.aceites.length - 1]) || null;
+const pesoOk = u => { const a = ultimoAceite(u); return a ? a.peso : true; }; // contas antigas: vale o aceite antigo, que incluía o peso, até responderem de novo
+function erroAceite(a) {
+  if (!a || a.maior18 !== true || a.contrato !== true) return 'Para continuar, confirme que tem 18 anos ou mais e aceite o contrato.';
+  if (a.versao !== CONTRATO.versao) return 'O contrato foi atualizado. Feche e abra o app para ler a versão nova.';
+  if (typeof a.peso !== 'boolean' || typeof a.ranking !== 'boolean') return 'Responda às perguntas sobre o peso e o ranking.';
+  return null;
+}
+// Cópia do texto exato de cada versão aceita, guardada junto com os dados: sem ela não dá para mostrar depois o que a pessoa leu.
+const TEXTOS = path.join(DATA_DIR, 'contratos');
+const arqTexto = codigo => path.join(TEXTOS, codigo + '.json');
+function arquivarTexto(d) {
+  if (fs.existsSync(arqTexto(d.codigo))) return;
+  fs.mkdirSync(TEXTOS, { recursive: true });
+  fs.writeFileSync(arqTexto(d.codigo) + '.tmp', JSON.stringify(d), { mode: 0o600 }); fs.renameSync(arqTexto(d.codigo) + '.tmp', arqTexto(d.codigo));
+}
+function lerTexto(codigo) {
+  if (codigo === CONTRATO.codigo) return { ...CONTRATO, contrato: DOC_CONTRATO, privacidade: DOC_PRIVACIDADE };
+  try { return /^[a-f0-9]{16}$/.test(codigo) ? carregarArquivo(arqTexto(codigo)) : null; } catch { return null; }
+}
+const listarTextos = () => { try { return fs.readdirSync(TEXTOS).filter(f => /^[a-f0-9]{16}\.json$/.test(f)).map(f => carregarArquivo(path.join(TEXTOS, f))); } catch { return []; } };
+function registrarAceite(u, { versao, codigo, peso, ranking }, via) { // guarda cada escolha com data: é a prova do consentimento (LGPD, art. 8º, § 2º)
+  if (via !== 'perfil') arquivarTexto({ ...CONTRATO, desde: Date.now(), contrato: DOC_CONTRATO, privacidade: DOC_PRIVACIDADE });
+  u.ranking = ranking; if (!peso) u.kg = null;
+  const l = u.aceites || (u.aceites = []); l.push({ versao, codigo, em: Date.now(), via, maior18: true, contrato: true, peso, ranking });
+  if (l.length > 60) l.splice(1, l.length - 60); // mantém o primeiro e os mais recentes
+}
+// ---- autorizações dos responsáveis no Ronald Jump Kids. Registro sem nome: só um código sorteado no celular dos pais, a data e a
+// versão do termo. Nada da criança nem dos pais chega aqui, e o endereço IP não é escrito junto com o código.
+// KIDS_ORIGENS (opcional): endereços do Kids que podem registrar, separados por vírgula.
+const KIDS_ORIGENS = new Set((process.env.KIDS_ORIGENS || 'https://ronald-jump-kids-teste-production.up.railway.app,https://kids.ronaldjump.com.br').split(',').map(x => x.trim()).filter(Boolean));
+const KIDS_CODIGO = /^RJK(-[A-HJ-NP-Z2-9]{4}){3}$/, KIDS_GUARDA = 5 * 365.25 * 864e5; // guardado por 5 anos, como diz o termo do Kids
+let kids = load('kids-aceites.json', []); // {codigo, versao, texto, em, recebido, retirado?}
+const saveKids = () => persist('kids-aceites.json', () => kids);
+function limparKids() { const n = kids.length, corte = Date.now() - KIDS_GUARDA; kids = kids.filter(k => k.em > corte); if (kids.length !== n) saveKids(); }
+setTimeout(limparKids, 5000).unref(); setInterval(limparKids, 6 * 36e5).unref();
+const versaoDoTexto = t => (/name="contrato-versao" content="([^"]+)"/.exec(t) || [])[1] || '';
+const termos = new Map(); // origem -> {lido, versao, codigo, contrato}
+async function termoKids(origem, versao) { // o termo é lido do próprio site do Kids e arquivado, para sempre dar para mostrar o que o responsável leu
+  let t = termos.get(origem);
+  if (!t || Date.now() - t.lido > (t.versao === versao ? 6e5 : 3e4)) {
+    const r = await fetch(origem + '/termo.html', { signal: AbortSignal.timeout(15000), redirect: 'error' });
+    const contrato = r.ok ? await r.text() : '';
+    if (!versaoDoTexto(contrato).startsWith('kids-') || contrato.length > 3e5) throw new Error('termo');
+    t = { lido: Date.now(), versao: versaoDoTexto(contrato), codigo: sha(contrato).slice(0, 16), contrato }; termos.set(origem, t);
+  }
+  if (t.versao === versao) { arquivarTexto({ versao, codigo: t.codigo, desde: Date.now(), contrato: t.contrato, privacidade: '' }); return t.codigo; }
+  const antigo = listarTextos().filter(d => d.versao === versao).sort((a, b) => b.desde - a.desde)[0]; // celular que ficou sem internet e só enviou depois da troca do termo
+  return antigo ? antigo.codigo : null;
+}
+
+function comprovante(u) { // o contrato completo com os dados do aceite no topo, para a pessoa guardar
+  const quando = t => new Date(t).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' (horário de Brasília)', a = ultimoAceite(u), sim = v => v ? 'Sim' : 'Não';
+  const aceito = u.aceites.find(x => x.versao === a.versao), texto = lerTexto(aceito.codigo);
+  if (!texto) return null;
+  const linhas = [['Nome no app', u.name], ['E-mail da conta', u.email], ['Aceito em', quando(aceito.em)], ['Versão do contrato', a.versao], ['Código do texto', aceito.codigo], ['Declarou ter 18 anos ou mais', 'Sim'], ['Autoriza guardar o peso', sim(a.peso)], ['Autoriza aparecer no ranking', sim(a.ranking)], ['Escolhas atualizadas em', quando(a.em)]];
+  const caixa = '<h2>Comprovante de aceite</h2><table>' + linhas.map(([k, v]) => '<tr><th>' + k + '</th><td>' + escHtml(v) + '</td></tr>').join('') + '</table>';
+  const politica = (/<main>([\s\S]*)<\/main>/.exec(texto.privacidade) || [])[1] || '';
+  return texto.contrato.replace('<!--COMPROVANTE-->', () => caixa).replace('</main>', () => '<hr>' + politica + '</main>').replace(/href="\//g, 'href="' + APP_URL + '/');
 }
 
 const pidMemo = new Map();
@@ -236,7 +303,7 @@ function processarHotmart(ev) { // devolve o que foi feito (texto curto) ou null
   if (idEv) { eventosVistos.add(idEv); if (eventosVistos.size > 5000) eventosVistos.delete(eventosVistos.values().next().value); persist('hotmart-eventos.json', () => [...eventosVistos]); }
   return feito;
 }
-const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking, emailOk: !!u.emailOk, acesso: temAcesso(u) });
+const pub = u => ({ id: u.id, email: u.email, name: u.name, country: u.country, kg: u.kg, pid: pidDe(u), foto: !!u.foto, fotoV: u.fotoV || 0, fotoRanking: !!u.fotoRanking, emailOk: !!u.emailOk, acesso: temAcesso(u), pesoOk: pesoOk(u), ranking: u.ranking, aceite: ultimoAceite(u) && { versao: ultimoAceite(u).versao, em: ultimoAceite(u).em } });
 // ---- e-mails (esqueci a senha, confirmação de e-mail, aviso de senha trocada)
 // Usa o serviço Resend (resend.com). Configure no Railway (Variables): RESEND_API_KEY e EMAIL_FROM (ex.: "Ronald Jump <nao-responda@seudominio.com.br>").
 // Sem essas variáveis, o app funciona normalmente e apenas esconde "Esqueci minha senha".
@@ -289,7 +356,7 @@ const okProfile = b => {
   const name = clean(b.name, 20), country = clean(b.country, 2).toUpperCase(), kg = +b.kg;
   if (!name) return 'Informe um nome (até 20 letras).';
   if (!/^[A-Z]{2}$/.test(country)) return 'País inválido.';
-  if (!(kg >= 30 && kg <= 250)) return 'Peso deve estar entre 30 e 250 kg.';
+  if (b.kg !== null && !(kg >= 30 && kg <= 250)) return 'Peso deve estar entre 30 e 250 kg.';
   return null;
 };
 
@@ -307,7 +374,7 @@ function calcRanking(period) {
   const per = new Map(), countries = new Map();
   for (const s of scores) {
     const u = byId.get(s.id);
-    if (!u || s.ex || s.pub === false || s.ts < since) continue;
+    if (!u || u.ranking === false || s.ex || s.pub === false || s.ts < since) continue;
     const r = per.get(u.id) || { r: pidDe(u), name: u.name, country: u.country, jumps: 0, secs: 0, ...(u.foto && u.fotoRanking ? { pid: pidDe(u), fv: u.fotoV || 0 } : {}) };
     r.jumps += s.jumps; r.secs += s.secs; per.set(u.id, r);
     countries.set(u.country, (countries.get(u.country) || 0) + s.jumps);
@@ -329,13 +396,17 @@ function readBody(req, max = 4096) {
   });
 }
 
+const lembretes = criarLembretes({
+  load, persist, json, readBody, limited, log, DATA_DIR, contato: APP_URL, temAcesso, usuario: uid => idxU().byId.get(uid), temposDe: uid => treinosDe(uid).map(s => s.ts),
+  sessaoValida: (h, uid) => !!sessions[h] && sessions[h].uid === uid && sessions[h].exp > Date.now(),
+});
 async function api(req, res, url, ip) {
   const p = url.pathname, m = req.method;
   if (p === '/api/ranking' && m === 'GET') return json(res, 200, ranking(url.searchParams.get('period') === 'all' ? 'all' : 'week'));
 
   if (p.startsWith('/api/foto/') && m === 'GET') { // foto só aparece para outras pessoas se o dono ativou "mostrar no ranking"
     const dono = idxU().byPid.get(p.slice(10));
-    if (!dono || !dono.foto || !dono.fotoRanking) return json(res, 404, { erro: 'Não encontrado' });
+    if (!dono || !dono.foto || !dono.fotoRanking || dono.ranking === false) return json(res, 404, { erro: 'Não encontrado' });
     return fs.readFile(arqFoto(dono), (e, buf) => {
       if (e) return json(res, 404, { erro: 'Não encontrado' });
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=3600' }); res.end(buf);
@@ -353,6 +424,27 @@ async function api(req, res, url, ip) {
     return json(res, 200, { ok: true });
   }
 
+  if ((p === '/api/kids/aceite' || p === '/api/kids/retirar') && m === 'POST') {
+    const origem = req.headers.origin || '';
+    if (!KIDS_ORIGENS.has(origem)) return json(res, 403, { erro: 'Origem não permitida.' });
+    if (!DURAVEL) return json(res, 503, { erro: 'Tente de novo mais tarde.' });
+    if (limited('kids:' + ip, 30, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
+    const b = await readBody(req, 2000), codigo = String(b.codigo || ''), agora = Date.now();
+    if (!KIDS_CODIGO.test(codigo)) return json(res, 400, { erro: 'Código inválido.' });
+    const atual = kids.find(k => k.codigo === codigo);
+    if (p === '/api/kids/retirar') {
+      if (!atual) return json(res, 404, { erro: 'Código não encontrado.' });
+      if (!atual.retirado) { atual.retirado = agora; saveKids(); }
+      return json(res, 200, { ok: true });
+    }
+    if (atual) return json(res, 200, { ok: true }); // reenvio do mesmo registro
+    let texto; try { texto = await termoKids(origem, String(b.versao || '')); } catch { return json(res, 503, { erro: 'Tente de novo mais tarde.' }); }
+    if (!texto) return json(res, 409, { erro: 'O termo foi atualizado. Abra o Kids de novo para ler a versão nova.' });
+    const em = Date.parse(b.em); // hora do celular, se fizer sentido: o envio pode acontecer dias depois
+    if (!kids.some(k => k.codigo === codigo)) { kids.push({ codigo, versao: String(b.versao), texto, em: em <= agora && em > agora - 30 * 864e5 ? em : agora, recebido: agora }); saveKids(); }
+    return json(res, 200, { ok: true });
+  }
+
   if (p === '/api/register' && m === 'POST') {
     if (!DURAVEL) return json(res, 503, { erro: 'Cadastros temporariamente pausados: o servidor está sendo configurado para guardar as contas com segurança. Tente de novo mais tarde.' });
     if (limited('reg:' + ip, 40, 36e5)) return json(res, 429, { erro: 'Muitas tentativas. Tente mais tarde.' });
@@ -360,11 +452,16 @@ async function api(req, res, url, ip) {
     const email = clean(b.email, 120).toLowerCase(), pw = String(b.password ?? '');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(res, 400, { erro: 'E-mail inválido.' });
     const fraca = senhaFraca(pw, email); if (fraca) return json(res, 400, { erro: fraca });
+    // app novo manda b.aceite; app antigo ainda em cache manda só b.consent e recebe a tela de aceite quando atualizar
+    const ac = b.aceite || null;
+    if (ac) { const e = erroAceite(ac); if (e) return json(res, 400, { erro: e }); if (!ac.peso) b.kg = null; else if (b.kg == null) return json(res, 400, { erro: 'Peso deve estar entre 30 e 250 kg.' }); }
+    else if (b.consent !== true) return json(res, 400, { erro: 'É preciso aceitar o contrato para criar a conta.' });
+    else if (b.kg == null) return json(res, 400, { erro: 'Peso deve estar entre 30 e 250 kg.' });
     const bad = okProfile(b); if (bad) return json(res, 400, { erro: bad });
-    if (b.consent !== true) return json(res, 400, { erro: 'É preciso aceitar a Política de Privacidade para criar a conta.' });
     if (idxU().byEmail.has(email)) return json(res, 409, { erro: 'Este e-mail já está cadastrado. Entre com sua senha.' });
     const salt = crypto.randomBytes(16).toString('hex'), hash = (await scrypt(pw, salt)).toString('hex');
-    const u = { id: crypto.randomUUID(), email, name: clean(b.name, 20), country: clean(b.country, 2).toUpperCase(), kg: +b.kg, salt, hash, created: Date.now() };
+    const u = { id: crypto.randomUUID(), email, name: clean(b.name, 20), country: clean(b.country, 2).toUpperCase(), kg: b.kg === null ? null : +b.kg, salt, hash, created: Date.now() };
+    if (ac) registrarAceite(u, { ...CONTRATO, peso: ac.peso, ranking: ac.ranking }, 'cadastro');
     users.push(u); saveUsers(); log('register', ip); enviarConfirmacao(u);
     return json(res, 200, { token: newSession(u.id), user: pub(u) });
   }
@@ -412,21 +509,35 @@ async function api(req, res, url, ip) {
   if (p.startsWith('/api/admin/')) { // só com o ADMIN_TOKEN configurado no Railway (Variables)
     const tk = process.env.ADMIN_TOKEN || '', recebido = (req.headers.authorization || '').replace(/^Bearer /, '');
     if (tk.length < 24) return json(res, 404, { erro: 'Não encontrado' });
-    if (limited('admin:' + ip, 10, 9e5)) return json(res, 429, { erro: 'Muitas tentativas.' });
+    if ((hits.get('admin:' + ip) || []).filter(x => Date.now() - x < 9e5).length >= 10) return json(res, 429, { erro: 'Muitas tentativas. Aguarde 15 minutos.' }); // só conta senha errada
     const a = Buffer.from(recebido), b2 = Buffer.from(tk);
-    if (a.length !== b2.length || !crypto.timingSafeEqual(a, b2)) { log('admin_recusado', ip); return json(res, 401, { erro: 'Não autorizado.' }); }
+    if (a.length !== b2.length || !crypto.timingSafeEqual(a, b2)) { limited('admin:' + ip, 10, 9e5); log('admin_recusado', ip); return json(res, 401, { erro: 'Não autorizado.' }); }
     if (p === '/api/admin/acesso' && m === 'POST') { // dar ou tirar acesso de cortesia: {"email": "...", "liberar": true}
       const b = await readBody(req), alvo = idxU().byEmail.get(clean(b.email, 120).toLowerCase());
       if (!alvo) return json(res, 404, { erro: 'Conta não encontrada.' });
       alvo.cortesia = b.liberar === true; saveUsers(); log('admin_acesso', ip, b.liberar === true ? 'liberou' : 'tirou');
       return json(res, 200, { ok: true, email: alvo.email, acesso: temAcesso(alvo), cortesia: !!alvo.cortesia, compra: compras[alvo.email] || null });
     }
+    if (p === '/api/admin/aceites' && m === 'GET') { // painel /aceites: quem aceitou, quando, qual versão e quais escolhas
+      log('admin_aceites', ip);
+      return json(res, 200, { versao: CONTRATO.versao, contas: users.map(x => ({ id: x.id, nome: x.name, email: x.email, criada: x.created, aceites: x.aceites || [] })), kids, textos: listarTextos().map(d => ({ versao: d.versao, codigo: d.codigo, desde: d.desde })) });
+    }
+    if (p === '/api/admin/comprovante' && m === 'GET') {
+      const alvo = idxU().byId.get(url.searchParams.get('id') || ''), doc = alvo && ultimoAceite(alvo) && comprovante(alvo);
+      if (!doc) return json(res, 404, { erro: 'Comprovante não encontrado.' });
+      log('admin_comprovante', ip); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(doc);
+    }
+    if (p === '/api/admin/texto' && m === 'GET') {
+      const d = lerTexto(url.searchParams.get('codigo') || ''); if (!d) return json(res, 404, { erro: 'Texto não encontrado.' });
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(d.contrato.replace('</main>', () => '<hr>' + ((/<main>([\s\S]*)<\/main>/.exec(d.privacidade) || [])[1] || '') + '</main>'));
+    }
     if (p === '/api/admin/estado' && m === 'GET') return json(res, 200, { cobrancaAtiva: COBRANCA_ATIVA, compras: Object.values(compras).filter(c => c.status === 'ativo').length, contas: users.length, treinos: scores.length, fotos: users.filter(x => x.foto).length, disco: espacoDisco(), dados: ONDE, duravel: DURAVEL, pasta: DATA_DIR, versao: VERSAO_APP });
     if (p === '/api/admin/backup' && m === 'GET') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="backup-ronald-jump-' + new Date().toISOString().slice(0, 10) + '.json"', 'Cache-Control': 'no-store' });
       const comFoto = users.filter(x => x.foto).map(x => x.id), us = users.slice(), sc = scores.slice(); // cópia do momento: o resto do servidor continua funcionando enquanto envia
       const escrever = t => new Promise(ok => { if (res.write(t)) ok(); else res.once('drain', ok); });
-      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"fotos":{');
+      await escrever('{"tipo":"ronald-jump-backup","versao":' + VERSAO_APP + ',"geradoEm":' + JSON.stringify(new Date().toISOString()) + ',"users":' + JSON.stringify(us) + ',"scores":' + JSON.stringify(sc) + ',"compras":' + JSON.stringify(compras) + ',"kids":' + JSON.stringify(kids) + ',"contratos":' + JSON.stringify(listarTextos()) + ',"fotos":{');
       let primeira = true;
       for (const id of comFoto) {
         let buf; try { buf = await fs.promises.readFile(path.join(FOTOS, id + '.jpg')); } catch { continue; }
@@ -441,7 +552,7 @@ async function api(req, res, url, ip) {
       for (const x of b.users) {
         if (!x || typeof x.id !== 'string' || typeof x.email !== 'string' || typeof x.hash !== 'string' || typeof x.salt !== 'string') continue;
         if (users.some(y => y.id === x.id || y.email === x.email)) continue;
-        users.push({ id: x.id, email: clean(x.email, 120).toLowerCase(), name: clean(x.name, 20), country: clean(x.country, 2).toUpperCase(), kg: +x.kg || 70, salt: x.salt, hash: x.hash, created: +x.created || Date.now(), emailOk: !!x.emailOk, foto: false, fotoV: 0, fotoRanking: !!x.fotoRanking }); novas++;
+        users.push({ id: x.id, email: clean(x.email, 120).toLowerCase(), name: clean(x.name, 20), country: clean(x.country, 2).toUpperCase(), kg: x.kg === null ? null : +x.kg || 70, ...(Array.isArray(x.aceites) ? { aceites: x.aceites } : {}), ...(typeof x.ranking === 'boolean' ? { ranking: x.ranking } : {}), salt: x.salt, hash: x.hash, created: +x.created || Date.now(), emailOk: !!x.emailOk, foto: false, fotoV: 0, fotoRanking: !!x.fotoRanking }); novas++;
       }
       for (const x of b.scores) {
         if (x && EXERCICIOS.has(x.ex)) {
@@ -452,6 +563,16 @@ async function api(req, res, url, ip) {
         if (scores.some(y => y.id === x.id && y.ts === +x.ts && y.jumps === +x.jumps)) continue;
         scores.push({ id: x.id, jumps: Math.floor(+x.jumps), secs: Math.floor(+x.secs), ts: Math.floor(+x.ts), pub: x.pub !== false }); treinos++;
       }
+      for (const d of Array.isArray(b.contratos) ? b.contratos : []) { // só entra se o código bater com o texto
+        if (d && typeof d.contrato === 'string' && typeof d.privacidade === 'string' && crypto.createHash('sha256').update(d.contrato + d.privacidade).digest('hex').slice(0, 16) === d.codigo) arquivarTexto({ versao: String(d.versao), codigo: d.codigo, desde: +d.desde || 0, contrato: d.contrato, privacidade: d.privacidade });
+      }
+      for (const k of Array.isArray(b.kids) ? b.kids : []) {
+        if (!k || !KIDS_CODIGO.test(k.codigo) || !(+k.em > 0) || !/^[a-f0-9]{16}$/.test(k.texto)) continue;
+        const ja = kids.find(y => y.codigo === k.codigo);
+        if (ja) { if (+k.retirado && !ja.retirado) ja.retirado = +k.retirado; continue; }
+        kids.push({ codigo: k.codigo, versao: clean(k.versao, 20), texto: k.texto, em: +k.em, recebido: +k.recebido || +k.em, ...(+k.retirado ? { retirado: +k.retirado } : {}) });
+      }
+      saveKids();
       for (const [id, d] of Object.entries(b.fotos || {})) {
         const u2 = users.find(y => y.id === id), mm = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d));
         if (!u2 || u2.foto || !mm) continue; const buf = Buffer.from(mm[1], 'base64');
@@ -468,6 +589,7 @@ async function api(req, res, url, ip) {
   const u = authUser(req);
   if (!u) return json(res, 401, { erro: 'Faça login para continuar.' });
 
+  if (p === '/api/lembrete' || p === '/api/lembrete/teste') return lembretes.rota(req, res, p, m, u, sha((req.headers.authorization || '').slice(7)));
   if (p === '/api/logout' && m === 'POST') {
     const t = (req.headers.authorization || '').slice(7); delete sessions[sha(t)]; saveSessions(); return json(res, 200, { ok: true });
   }
@@ -475,12 +597,31 @@ async function api(req, res, url, ip) {
     const todos = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts);
     const workouts = todos.filter(s => !s.ex).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
     const exercicios = todos.filter(s => s.ex).slice(0, 300).map(s => ({ t: s.ts, ex: s.ex, reps: s.reps, carga: s.carga, secs: s.secs }));
-    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL });
+    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, contrato: CONTRATO.versao, lembrete: lembretes.doUsuario(u.id) });
+  }
+  if (p === '/api/aceite' && m === 'POST') { // tela de aceite do app
+    const b = await readBody(req), e = erroAceite(b); if (e) return json(res, 400, { erro: e });
+    if (limited('aceite:' + u.id, 30, 36e5)) return json(res, 429, { erro: 'Muitas tentativas.' });
+    if (b.peso && +b.kg >= 30 && +b.kg <= 250) u.kg = +b.kg;
+    registrarAceite(u, { ...CONTRATO, peso: b.peso, ranking: b.ranking }, 'app'); saveUsers(); log('aceite', ip, CONTRATO.versao);
+    return json(res, 200, { user: pub(u) });
+  }
+  if (p === '/api/contrato' && m === 'GET') { // o contrato que a pessoa aceitou, com o comprovante
+    const a = ultimoAceite(u), doc = a && a.versao === CONTRATO.versao && comprovante(u); if (!doc) return json(res, 409, { erro: 'Aceite a versão atual do contrato para baixar o comprovante.' });
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Disposition': 'attachment; filename="meu-contrato-ronald-jump.html"', 'Cache-Control': 'no-store' });
+    return res.end(doc);
   }
   if (p === '/api/me' && m === 'PATCH') {
     const b = await readBody(req), merged = { name: b.name ?? u.name, country: b.country ?? u.country, kg: b.kg ?? u.kg };
+    const a = ultimoAceite(u), mudaPeso = !!a && typeof b.peso === 'boolean' && b.peso !== a.peso, mudaRank = typeof b.ranking === 'boolean' && b.ranking !== u.ranking;
+    if ((mudaPeso || mudaRank) && limited('pref:' + u.id, 30, 36e5)) return json(res, 429, { erro: 'Muitas tentativas.' });
+    const autoriza = mudaPeso ? b.peso : pesoOk(u);
+    if (!autoriza) merged.kg = null; // sem autorização o peso não é guardado, mesmo que um app antigo mande
+    else if (merged.kg == null) return json(res, 400, { erro: 'Peso deve estar entre 30 e 250 kg.' });
     const bad = okProfile(merged); if (bad) return json(res, 400, { erro: bad });
-    u.name = clean(merged.name, 20); u.country = clean(merged.country, 2).toUpperCase(); u.kg = +merged.kg;
+    u.name = clean(merged.name, 20); u.country = clean(merged.country, 2).toUpperCase(); u.kg = merged.kg === null ? null : +merged.kg;
+    if (mudaRank) u.ranking = b.ranking;
+    if (a && (mudaPeso || mudaRank)) registrarAceite(u, { versao: a.versao, codigo: a.codigo, peso: autoriza, ranking: u.ranking }, 'perfil');
     if (typeof b.fotoRanking === 'boolean') u.fotoRanking = b.fotoRanking && !!u.foto;
     saveUsers();
     return json(res, 200, { user: pub(u) });
@@ -492,7 +633,7 @@ async function api(req, res, url, ip) {
     try { fs.unlinkSync(arqFoto(u)); } catch {}
     users = users.filter(x => x.id !== u.id); scores = scores.filter(s => s.id !== u.id);
     for (const k in sessions) if (sessions[k].uid === u.id) delete sessions[k];
-    saveUsers(); saveScores(); saveSessions(); log('delete_account', ip);
+    lembretes.apagar(u.id); saveUsers(); saveScores(); saveSessions(); log('delete_account', ip);
     return json(res, 200, { ok: true });
   }
   if (p === '/api/foto' && m === 'GET') { // a própria foto (precisa do token, por isso o app a baixa por aqui)
@@ -542,7 +683,7 @@ async function api(req, res, url, ip) {
     const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).map(s => ({ data: new Date(s.ts).toISOString(), ...(s.ex ? { exercicio: s.ex, repeticoes: s.reps, cargaKg: s.carga } : { saltos: s.jumps }), segundos: s.secs, noRanking: !s.ex && s.pub !== false }));
     let foto = null; try { if (u.foto) foto = 'data:image/jpeg;base64,' + fs.readFileSync(arqFoto(u)).toString('base64'); } catch {}
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="meus-dados-ronald-jump.json"', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
+    return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, lembretes: lembretes.exportar(u.id), aceites: (u.aceites || []).map(x => ({ data: new Date(x.em).toISOString(), versao: x.versao, codigoDoTexto: x.codigo, maiorDe18: x.maior18, aceitouContrato: x.contrato, autorizaPeso: x.peso, autorizaRanking: x.ranking, onde: x.via })), compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
   }
   if (p === '/api/score' && m === 'POST') {
     if (!temAcesso(u)) return json(res, 402, { erro: 'Seu acesso ainda não está liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.', semAcesso: true });
@@ -561,10 +702,10 @@ async function api(req, res, url, ip) {
     if (meus.some(s => s.ts === t && s.jumps === jumps)) return json(res, 200, { ok: true, ts: t, posicao: null });
     const day = meus.filter(s => s.ts > now - 864e5).reduce((a, s) => a + s.jumps, 0);
     if (day + jumps > 60000) return json(res, 400, { erro: 'Limite diário atingido.' });
-    addScore({ id: u.id, jumps, secs, ts: t, pub: b.pub !== false });
+    addScore({ id: u.id, jumps, secs, ts: t, pub: b.pub !== false && u.ranking !== false });
     // posição na semana: soma os saltos da própria pessoa agora e compara com o ranking pronto (sem refazer a conta de todo mundo)
     let pos = 0;
-    if (b.pub !== false) {
+    if (b.pub !== false && u.ranking !== false) {
       const desde = now - 7 * 864e5, minha = treinosDe(u.id).reduce((a, s) => a + (s.pub !== false && s.ts >= desde ? s.jumps : 0), 0), eu = pidDe(u);
       const outros = ranking('week').users.filter(x => x.r !== eu);
       const acima = outros.filter(x => x.jumps > minha).length;
@@ -586,11 +727,11 @@ const srv = http.createServer(async (req, res) => {
   if (url.pathname.startsWith('/api/')) {
     // Token no cabeçalho (sem cookies). Só origens conhecidas podem chamar a API de outro domínio (o app das lojas).
     const o = req.headers.origin;
-    if (o && ORIGENS.has(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
+    if (o && (ORIGENS.has(o) || (url.pathname.startsWith('/api/kids/') && KIDS_ORIGENS.has(o)))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, email: EMAIL_ATIVO, cobranca: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
+    if (url.pathname === '/api/health') return json(res, 200, { ok: true, versao: infoBuild().versao || VERSAO_APP, build: infoBuild().id, versaoServidor: VERSAO_APP, arquivosDesatualizados: !!infoBuild().versao && infoBuild().versao !== VERSAO_APP, novidades: NOVIDADES, email: EMAIL_ATIVO, cobranca: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, contrato: CONTRATO.versao, hora: new Date().toISOString(), dados: ONDE, duravel: DURAVEL, volumeEncontrado: !!VOLUME, discoCriadoEm, disco: espacoDisco(), noArDesde: NO_AR_DESDE, release: RELEASE });
     if (limited('api:' + ip, 600, 6e4)) return json(res, 429, { erro: 'Muitas requisições. Aguarde um instante.' });
     try { return await api(req, res, url, ip); }
     catch (e) { return json(res, e && e.message === 'grande' ? 413 : 400, { erro: 'Requisição inválida.' }); }
@@ -601,14 +742,16 @@ const srv = http.createServer(async (req, res) => {
   if (p === '/conheca' || p === '/comprar') p = '/conheca.html';
   if (p === '/bem-vindo') p = '/bem-vindo.html';
   if (p === '/excluir-conta') p = '/excluir-conta.html';
-  if (p === '/privacidade' || p === '/termos') p = '/privacidade.html';
+  if (p === '/privacidade') p = '/privacidade.html';
+  if (p === '/contrato' || p === '/termos') p = '/contrato.html';
   if (p === '/status') p = '/status.html';
+  if (p === '/aceites') p = '/aceites.html';
   if (p === '/estavel') p = '/estavel/';
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB)) return json(res, 403, { erro: 'Proibido' });
   const base = path.basename(p);
-  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json']);
+  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json', 'kids-aceites.json', 'lembretes.json', 'vapid.json', 'servidor-lembretes.mjs']);
   const candidates = [file];
   if (FLAT && !base.startsWith('.') && !PRIVADOS.has(base.toLowerCase())) { // modo plano: arquivos soltos na raiz; a versão estável usa o prefixo estavel-
     if (p.startsWith('/estavel/')) candidates.push(path.join(ROOT, 'estavel-' + p.slice(9)));

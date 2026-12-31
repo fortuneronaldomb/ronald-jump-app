@@ -10,7 +10,8 @@ import { ALTURAS, melhorAltura } from "./alturas.js";
 import { BONUS, moedasDe, pintarMoeda } from "./moedas.js";
 import { somCorda } from "./rope-sound.js";
 import { FUNDOS, fundoValido, carregarFundo, criarFundo } from "./fundo.js";
-import { EXERCICIOS, ContadorExercicio, ContadorMisto, desenharExercicio, exercicioValido, nomeReps } from "./exercicios.js";
+import { EXERCICIOS, ContadorExercicio, ContadorMisto, desenharProfundidade, exercicioValido, nomeReps } from "./exercicios.js";
+import { criarLembretes } from "./lembretes.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
 
 var NADA = new Proxy(function() {
@@ -19,7 +20,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 36;
+var VERSAO = 45;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -118,6 +119,9 @@ async function api(path, opts = {}) {
 function sairLocal() {
   token = "";
   user = null;
+  profile.name = "";
+  profile.kg = 70;
+  saveProfile();
   history = [];
   pending = [];
   ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas"].forEach((k) => {
@@ -168,7 +172,7 @@ function renderExercicio() {
   const ex = exAtual();
   document.querySelectorAll("#exs [data-ex]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.ex === (ex || "corda"))));
   $("dicaPos").textContent = t(ex ? EXERCICIOS[ex].onde : DICA_CORDA);
-  $("ropeLbl").hidden = !!ex;
+  $("ropeLbl").hidden = !!ex && ex !== "misto";
   $("halterLbl").hidden = ex !== "rosca";
   $("halter").value = profile.halter || "";
   $("metaJ").placeholder = t(ex ? "Outra meta de repetições (ex.: 25)" : "Outra meta de saltos (ex.: 750)");
@@ -265,6 +269,7 @@ function renderHome() {
     d.setDate(d.getDate() - 1);
   }
   $("sStreak").textContent = streak;
+  lembretes.convite(history.length);
   const feitos = Object.entries(exHoje);
   $("exHoje").hidden = !feitos.length;
   $("exHoje").textContent = feitos.length ? t("Hoje: ") + feitos.map(([ex, n]) => `${num(n)} ${nomeReps(ex, n)}`).join(" \xB7 ") : "";
@@ -355,7 +360,7 @@ document.querySelectorAll(".moedaIc").forEach((c) => pintarMoeda(c));
 async function salvarConta() {
   saveProfile();
   if (!token) return;
-  const r = await api("/api/me", { method: "PATCH", body: { name: profile.name, country: profile.country, kg: profile.kg } }).catch(() => null);
+  const r = await api("/api/me", { method: "PATCH", body: { name: profile.name, country: profile.country, ...user && user.pesoOk === false ? {} : { kg: profile.kg } } }).catch(() => null);
   if (r && r.ok) {
     user = r.d.user;
     store.set("rj.user", user);
@@ -391,9 +396,21 @@ $("pSound").addEventListener("change", (e) => {
   profile.sound = e.target.checked;
   saveProfile();
 });
+// Escolhas da LGPD (peso e ranking): o servidor registra a data; se não der para salvar, a chave volta.
+async function mudarPreferencia(local, campo, chave) {
+  const quer = chave.checked;
+  const r = await api("/api/me", { method: "PATCH", body: { [campo]: quer, ...campo === "peso" && quer ? { kg: profile.kg } : {} } }).catch(() => null);
+  if (!r || !r.ok) {
+    chave.checked = !quer;
+    return toast(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+  }
+  aplicarUsuario(r.d.user);
+  if (local === "rank") toast(quer ? t("Voc\xEA aparece no ranking mundial.") : t("Pronto. Voc\xEA saiu do ranking."));
+  else toast(quer ? t("Peso guardado na sua conta.") : t("Peso apagado da conta. Ele fica s\xF3 neste celular."));
+}
+$("pPeso").addEventListener("change", (e) => mudarPreferencia("peso", "peso", e.target));
 $("pRank").addEventListener("change", (e) => {
-  profile.rank = e.target.checked;
-  saveProfile();
+  mudarPreferencia("rank", "ranking", e.target);
 });
 $("ropeToggle").addEventListener("change", (e) => {
   profile.rope = e.target.checked;
@@ -928,6 +945,8 @@ async function startWorkout() {
   W.gravou = false;
   estadoAtual = "";
   const ondas = [];
+  chaoY = null;
+  let cordaOp = 1;
   let ultimoH = 0;
   msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
@@ -1132,7 +1151,9 @@ async function startWorkout() {
         if (!torsoOk) counter.sumiu(now);
         else if (counter.update(lm, vw, vh, now)) {
           W.tempos.push(now);
+          ondas.push(novaOnda(now));
           if (counter.pulou) {
+            lastJumpAt = now;
             if (profile.ropeSound) somCorda(actx, counter.period);
             else beep(880, 45);
             premiarSaltos(counter.saltos);
@@ -1150,7 +1171,7 @@ async function startWorkout() {
         ultimoH = r.h;
         if (r.jumped) {
           W.tempos.push(now);
-          ondas.push({ t0: now, sp: Array.from({ length: 10 }, (_, i) => ({ a: Math.PI * (0.08 + 0.84 * i / 9) + (Math.random() - 0.5) * 0.2, v: 0.6 + Math.random() * 0.8 })) });
+          ondas.push(novaOnda(now));
           lastJumpAt = now;
           if (profile.ropeSound) somCorda(actx, counter.period);
           else beep(880, 45);
@@ -1175,38 +1196,45 @@ async function startWorkout() {
       }
       W.end = { jumps: counter.count, secs: Math.round(active) };
     }
-    if (lmD && ex) desenharExercicio(ctx, P, lmD, counter, TEMA, cw, ch, phase === "run");
-    else if (lmD) {
-      ctx.fillStyle = "rgba(232,194,49,.85)";
-      for (const i of hipOk && torsoOk ? [L.ls, L.rs, L.lh, L.rh] : [L.ls, L.rs]) {
-        const [x, y] = P(i);
-        ctx.beginPath();
-        ctx.arc(x, y, 5, 0, 7);
-        ctx.fill();
+    // nada é desenhado em cima do corpo: só a onda no chão, a corda e, nos exercícios, a barra ao lado
+    if (lmD && phase === "run") {
+      const swPx = swD * vh * sc, maos = ex === "flexao" || ex === "misto" && counter.postura === "chao";
+      if (ex) desenharProfundidade(ctx, counter, TEMA, cw, ch);
+      efeitoChao(P, lmD, now, swPx, ondas, ultimoH, !ex, maos);
+      if (profile.rope && (!ex || ex === "misto")) {
+        cordaOp += ((!ex || counter.mostraCorda ? 1 : 0) - cordaOp) * 0.25;
+        if (cordaOp > 0.03) drawRope(P, lmD, now, ex ? counter.pulo : counter, lastJumpAt, swPx, cw, ch, cordaOp);
+        else cordaAnc = null;
       }
-      if (phase === "run") efeitoChao(P, lmD, now, swD * vh * sc, ondas, ultimoH);
-      if (profile.rope && phase !== "position") drawRope(P, lmD, now, counter, lastJumpAt, swD * vh * sc, cw, ch);
     }
     ctx.restore();
   };
   loop();
 }
-function chaoDe(P, lm, swPx) {
-  const pes = [L.la, L.ra].filter((i) => vis(lm, i) > 0.3).map((i) => P(i));
-  if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.12 };
+var novaOnda = (t0) => ({ t0, sp: Array.from({ length: 10 }, (_, i) => ({ a: Math.PI * (0.08 + 0.84 * i / 9) + (Math.random() - 0.5) * 0.2, v: 0.6 + Math.random() * 0.8 })) });
+function chaoDe(P, lm, swPx, maos) {
+  if (maos) { // flexão: o chão fica na altura das mãos
+    const m = [L.lw, L.rw].filter((i) => vis(lm, i) > 0.3).map((i) => P(i)), o = [P(L.ls), P(L.rs)];
+    return { x: (o[0][0] + o[1][0]) / 2, y: m.length ? Math.max(...m.map((p) => p[1])) + swPx * 0.08 : (o[0][1] + o[1][1]) / 2 + swPx * 1.2 };
+  }
+  const pes = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.3).map((i) => P(i));
+  if (pes.length) return { x: pes.reduce((a2, p) => a2 + p[0], 0) / pes.length, y: Math.max(...pes.map((p) => p[1])) + swPx * 0.04 };
   const a = P(L.ls), b2 = P(L.rs);
   return { x: (a[0] + b2[0]) / 2, y: (a[1] + b2[1]) / 2 + swPx * 3.6 };
 }
-function efeitoChao(P, lm, now, swPx, ondas, h) {
-  const c = chaoDe(P, lm, swPx), alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
+function efeitoChao(P, lm, now, swPx, ondas, h, sombra, maos) {
+  const c = chaoDe(P, lm, swPx, maos);
+  // no ar os pés sobem, mas a sombra e a onda ficam no chão
+  if (maos) chaoY = null;
+  else c.y = chaoY = chaoY === null ? c.y : suave(chaoY, c.y, c.y > chaoY ? 0.5 : 0.02);
+  const alt = Math.min(0.6, Math.max(0, h) * 2.5), rx = swPx * 0.95 * (1 - alt * 0.5);
   ctx.save();
-  ctx.fillStyle = "rgba(0,0,0,.38)";
-  ctx.beginPath();
-  ctx.ellipse(c.x, c.y, rx, rx * 0.22, 0, 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = TEMA.c1a;
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  if (sombra) {
+    ctx.fillStyle = "rgba(0,0,0,.38)";
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, rx, rx * 0.22, 0, 0, 7);
+    ctx.fill();
+  }
   for (let i = ondas.length - 1; i >= 0; i--) {
     const o = ondas[i], a = (now - o.t0) / 700;
     if (a >= 1) {
@@ -1238,28 +1266,30 @@ function efeitoChao(P, lm, now, swPx, ondas, h) {
   }
   ctx.restore();
 }
-var cordaAnc = null;
+var cordaAnc = null, chaoY = null;
 var suave = (ant, alvo, a) => ant === void 0 ? alvo : ant + (alvo - ant) * a;
-function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
+function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
   const [lsx, lsy] = P(L.ls), [rsx, rsy] = P(L.rs);
   const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
   const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
-  const feet = [L.la, L.ra].filter((i) => vis(lm, i) > 0.25).map((i) => P(i)[1]);
+  // sola do pé: calcanhar e ponta (o tornozelo fica acima dela)
+  const feet = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.25).map((i) => P(i)[1]);
   const nose = P(L.nose)[1];
-  const feetY0 = feet.length ? Math.max(...feet) + 8 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 0.6, (ly0 + ry0) / 2 - swPx * 2);
+  const feetY0 = feet.length ? Math.max(...feet) + swPx * 0.2 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 1.05, (ly0 + ry0) / 2 - swPx * 2);
   const A = cordaAnc || (cordaAnc = {});
   A.lx = suave(A.lx, lx0, 0.45);
   A.ly = suave(A.ly, ly0, 0.45);
   A.rx = suave(A.rx, rx0, 0.45);
   A.ry = suave(A.ry, ry0, 0.45);
-  A.fy = suave(A.fy, feetY0, 0.3);
-  A.hy = suave(A.hy, headY0, 0.3);
-  const hy = (A.ly + A.ry) / 2, topo = Math.max(30, A.hy), base = Math.min(ch - 30, A.fy);
+  A.fy = suave(A.fy, feetY0, feetY0 > A.fy ? 0.5 : 0.02); // guarda a altura do chão: no ar os pés sobem e a corda passa por baixo
+  A.hy = suave(A.hy, headY0, headY0 < A.hy ? 0.5 : 0.02); // guarda o ponto mais alto da cabeça no pulo
+  const hy = (A.ly + A.ry) / 2, topo = Math.max(12, A.hy), base = Math.min(ch - 12, A.fy);
   const ativo = now - lastJumpAt < 1400;
-  const nivel2 = ativo ? nivelCorda((now - counter.lastTake) / counter.period % 1) : -0.9;
+  const nivel2 = ativo ? nivelCorda((now - counter.lastTake) / counter.period % 1) : -1;
   const alfa = ativo ? visivelCorda(nivel2) : 1;
   if (alfa > 0) {
-    const alvo = nivel2 >= 0 ? hy + (topo - hy) * nivel2 : hy + (base - hy) * -nivel2;
+    const giro = 1 - (1 - Math.min(1, Math.abs(nivel2) / 0.8)) ** 3; // passa rápido pelo corpo: quando aparece, já está acima da cabeça ou no chão
+    const alvo = nivel2 >= 0 ? hy + (topo - hy) * giro : hy + (base - hy) * giro;
     const dx = Math.abs(A.rx - A.lx), dir = A.lx < A.rx ? 1 : -1;
     const larg = Math.max(swPx * 1.8, dx + swPx * 0.9), e = (larg - dx) / 2 * 2.6, cy = hy + (alvo - hy) * 1.33;
     const g = ctx.createLinearGradient(A.lx, 0, A.rx, 0);
@@ -1273,14 +1303,14 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     };
     ctx.save();
     ctx.lineCap = "round";
-    ctx.globalAlpha = alfa * 0.35;
+    ctx.globalAlpha = op * alfa * 0.35;
     ctx.strokeStyle = TEMA.c2;
     ctx.lineWidth = 17;
     ctx.shadowColor = TEMA.c1;
     ctx.shadowBlur = 26;
     caminho();
     ctx.stroke();
-    ctx.globalAlpha = alfa;
+    ctx.globalAlpha = op * alfa;
     ctx.strokeStyle = g;
     ctx.lineWidth = 7;
     ctx.shadowBlur = 14;
@@ -1294,6 +1324,7 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch) {
     ctx.restore();
   }
   ctx.save();
+  ctx.globalAlpha = op;
   ctx.lineCap = "round";
   for (const [x, y] of [[A.lx, A.ly], [A.rx, A.ry]]) {
     ctx.strokeStyle = "#1c1c1c";
@@ -1363,7 +1394,7 @@ function comecarVideo(counter, goal) {
     lerEstado: () => {
       const segs = W.end ? W.end.secs : 0, k = W.partes ? kcalPartes(W.partes) : kcalDe(segs, profile.kg, W.ex), misto = W.ex === "misto";
       return {
-        contagens: exsDoPlacar(W.ex).map((e) => ({ n: misto ? counter.feitos[e] || 0 : counter.count, rotulo: nomeNoPlacar(e), atual: !misto || counter.count > 0 && counter.atual === e })),
+        contagens: exsDoPlacar(W.ex).map((e) => ({ n: misto ? counter.feitos[e] || 0 : counter.count, rotulo: nomeNoPlacar(e), atual: !misto || counter.count > 0 && counter.atual === e, maior: misto && !e })),
         moedaNoAr: $("workout").classList.contains("altura"),
         segs,
         kcal: k,
@@ -1638,7 +1669,6 @@ document.addEventListener("visibilitychange", () => {
   else if (!$("workout").hidden) endWorkout(true);
   pararCamera();
 });
-var modo = "login";
 function irParaEntrar() {
   try {
     location.replace("/entrar.html");
@@ -1648,19 +1678,8 @@ function irParaEntrar() {
 }
 function abrirAuth() {
   $("auth").hidden = false;
-  $("auth").className = modo === "login" ? "login" : "";
   $("aErr").textContent = "";
 }
-function modoAuth(m) {
-  modo = m;
-  $("auth").className = m === "login" ? "login" : "";
-  document.querySelectorAll(".atab").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
-  $("aSubmit").textContent = m === "login" ? t("Entrar") : t("Criar conta");
-  $("aPass").autocomplete = m === "login" ? "current-password" : "new-password";
-  $("aErr").textContent = "";
-}
-document.querySelectorAll(".atab").forEach((b) => b.addEventListener("click", () => modoAuth(b.dataset.m)));
-$("aCountry").innerHTML = Object.entries(PAISES).map(([c, n]) => `<option value="${c}">${flag(c)} ${n}</option>`).join("");
 $("authForm").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const err = (t) => {
@@ -1669,16 +1688,9 @@ $("authForm").addEventListener("submit", async (ev) => {
   err("");
   const email = $("aEmail").value.trim(), password = $("aPass").value;
   if (!email || !password) return err(t("Preencha e-mail e senha."));
-  const body = { email, password };
-  if (modo === "reg") {
-    Object.assign(body, { name: $("aName").value.trim(), country: $("aCountry").value, kg: +String($("aKg").value).replace(",", "."), consent: $("aConsent").checked });
-    if (!body.name) return err(t("Escolha um nome para o ranking."));
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return err(t("A senha precisa ter 8 caracteres ou mais, com letras e n\xFAmeros."));
-    if (!body.consent) return err(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
-  }
-  $("aSubmit").disabled = true;
+    $("aSubmit").disabled = true;
   try {
-    const r = await api(modo === "reg" ? "/api/register" : "/api/login", { method: "POST", body });
+    const r = await api("/api/login", { method: "POST", body: { email, password } });
     if (!r.ok) return err(r.d.erro || t("N\xE3o foi poss\xEDvel continuar."));
     token = r.d.token;
     store.set("rj.token", token);
@@ -1706,21 +1718,24 @@ $("sAll").addEventListener("click", async () => {
   sairLocal();
   toast(t("Voc\xEA saiu de todos os aparelhos."));
 });
-$("sExport").addEventListener("click", async () => {
+async function baixar(rota, nome) {
   try {
-    const r = await fetch(API + "/api/export", { headers: { Authorization: "Bearer " + token } });
+    const r = await fetch(API + rota, { headers: { Authorization: "Bearer " + token } });
     if (!r.ok) throw 0;
     const blob = await r.blob(), a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "meus-dados-ronald-jump.json";
+    a.download = nome;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4e3);
   } catch {
-    toast(t("N\xE3o foi poss\xEDvel baixar seus dados agora."));
+    toast(t("N\xE3o foi poss\xEDvel baixar agora."));
   }
-});
+}
+var baixarDados = () => baixar("/api/export", "meus-dados-ronald-jump.json");
+$("sExport").addEventListener("click", baixarDados);
+$("contratoBtn").addEventListener("click", () => baixar("/api/contrato", "meu-contrato-ronald-jump.html"));
 async function sair() {
   if (!confirm(t("Sair da conta neste celular?"))) return;
   try {
@@ -1731,25 +1746,31 @@ async function sair() {
 }
 $("logout").addEventListener("click", sair);
 $("logout2").addEventListener("click", sair);
-$("delAcc").addEventListener("click", async () => {
-  const pw = $("dPass").value;
+async function excluirConta(campo) {
+  const pw = $(campo).value;
   if (!pw) return toast(t("Digite sua senha para confirmar."));
   const r = await api("/api/account", { method: "DELETE", body: { password: pw } }).catch(() => null);
   if (r && r.ok) {
-    $("dPass").value = "";
+    $(campo).value = "";
     sairLocal();
     toast(t("Conta exclu\xEDda."));
   } else toast(r && r.d.erro || t("N\xE3o foi poss\xEDvel excluir agora."));
-});
+}
+$("delAcc").addEventListener("click", () => excluirConta("dPass"));
+$("acDel").addEventListener("click", () => excluirConta("acPass"));
 function aplicarUsuario(u) {
   user = u;
   store.set("rj.user", u);
   profile.name = u.name;
   profile.country = u.country;
-  profile.kg = u.kg;
+  if (u.kg) profile.kg = u.kg;
+  if (typeof u.ranking === "boolean") profile.rank = u.ranking;
   saveProfile();
   $("pEmail").textContent = u.email;
   $("pNomeTopo").textContent = u.name;
+  $("pPeso").checked = u.pesoOk !== false;
+  $("contratoInfo").textContent = u.aceite ? tt`Aceito em ${new Date(u.aceite.em).toLocaleDateString(LOCALE)}, vers\xE3o ${u.aceite.versao}` : "";
+  $("contratoCard").hidden = !u.aceite;
   $("pEmailTopo").textContent = u.email;
   renderProfile();
   carregarMinhaFoto();
@@ -1807,6 +1828,7 @@ async function iniciar() {
     if (store.get("rj.guest", false)) {
       try {
         const h = await (await fetch(API + "/api/health", { cache: "no-store" })).json();
+        contratoVersao = h && h.contrato || "";
         if (h && h.cobranca) {
           store.set("rj.guest", false);
           return irParaEntrar();
@@ -1840,10 +1862,12 @@ async function iniciar() {
     return;
   }
   emailAtivo = !!r.d.emailAtivo;
+  contratoVersao = r.d.contrato || "";
   cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
+  lembretes.sincronizar(r.d.lembrete);
   if (precisaComprar()) mostrarPaywall();
-  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, r.d.user.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, r.d.user.kg, w.ex).toFixed(1) })));
+  const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, profile.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, profile.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
   if (Number.isFinite(r.d.moedas)) store.set("rj.moedas", r.d.moedas + pending.filter((p) => !ts.has(p.t)).reduce((a, p) => a + moedasDe(p.jumps), 0));
   history = [...pending.filter((p) => !ts.has(p.t)).map((p) => ({ ...p, kcal: +kcalDe(p.secs, profile.kg, p.ex).toFixed(1) })), ...srv].sort((a, b) => b.t - a.t);
@@ -1857,8 +1881,62 @@ function entrar() {
   renderExercicio();
   renderProfile();
   show("home");
+  if (precisaAceitar()) return abrirAceite();
   if (!profile.boas && $("paywall").hidden) abrirBoas();
 }
+// ---- contrato e LGPD: aparece uma vez por versão do contrato, para quem tem conta e para quem usa sem conta.
+// Sem internet não aparece (não dá para registrar): fica para a próxima abertura.
+var contratoVersao = "";
+function precisaAceitar() {
+  if (!contratoVersao) return false;
+  const a = token ? user && user.aceite : store.get("rj.aceite", null);
+  return !(a && a.versao === contratoVersao);
+}
+function abrirAceite() {
+  $("aceite").hidden = false;
+  $("acErr").textContent = "";
+  $("screens").inert = $("nav").inert = true;
+  $("acTit").focus();
+}
+function fecharAceite() {
+  $("aceite").hidden = true;
+  $("screens").inert = $("nav").inert = false;
+  if (!profile.boas && $("paywall").hidden) abrirBoas();
+}
+$("acForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const err = (m) => {
+    $("acErr").textContent = m;
+  };
+  const resp = (n) => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+  err("");
+  if (!$("ac18").checked || !$("acOk").checked) return err(t("Para continuar, confirme que tem 18 anos ou mais e aceite o contrato."));
+  if (!token) {
+    store.set("rj.aceite", { versao: contratoVersao, em: Date.now() });
+    return fecharAceite();
+  }
+  const peso = resp("acPeso"), rank = resp("acRank");
+  if (!peso || !rank) return err(t("Responda \xE0s perguntas sobre o peso e o ranking."));
+  $("acGo").disabled = true;
+  const r = await api("/api/aceite", { method: "POST", body: { versao: contratoVersao, maior18: true, contrato: true, peso: peso === "1", ranking: rank === "1", ...peso === "1" ? { kg: profile.kg } : {} } }).catch(() => null);
+  $("acGo").disabled = false;
+  if (!r || !r.ok) return err(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+  aplicarUsuario(r.d.user);
+  fecharAceite();
+});
+$("acNao").addEventListener("click", () => {
+  $("acSaida").hidden = false;
+  $("acSaida").scrollIntoView({ block: "nearest" });
+});
+$("acBaixar").addEventListener("click", baixarDados);
+$("acSair").addEventListener("click", async () => {
+  if (!token) { // sem conta: volta para a entrada sem apagar os treinos deste celular
+    store.set("rj.guest", false);
+    return irParaEntrar();
+  }
+  await api("/api/logout", { method: "POST" }).catch(() => null);
+  sairLocal();
+});
 var boasI = 0;
 function abrirBoas() {
   boasI = 0;
@@ -1887,10 +1965,10 @@ $("boasPular").addEventListener("click", () => {
   profile.boas = 1;
   saveProfile();
 });
+var lembretes = criarLembretes({ $, api, store, toast, instalar: () => abrirInstalar(), usuario: () => token ? user : null, abrirPerfil: () => show("profile") });
 renderExercicio();
 renderProfile();
 renderHome();
-modoAuth("login");
 iniciar();
 var LINK_APP = location.origin + "/";
 function atualizarInstalacao() {
@@ -1898,6 +1976,7 @@ function atualizarInstalacao() {
   $("instStatus").textContent = inst ? t("\u2705 App instalado neste aparelho") : inf.desktop ? t("No computador ou no celular (com c\xF3digo QR)") : t("\xCDcone na tela inicial, abre como app");
   $("instBtn").hidden = inst;
   $("ctaApp").hidden = inst || Date.now() - fechadoEm < 7 * 864e5;
+  lembretes.convite();
   $("ctaAppTxt").textContent = inf.desktop ? t("Instale no computador ou escaneie o QR para usar no celular.") : t("Abre como app, sem digitar o endere\xE7o.");
 }
 async function abrirInstalar() {
@@ -1918,6 +1997,7 @@ $("instFechar").addEventListener("click", () => {
 $("ctaAppX").addEventListener("click", () => {
   store.set("rj.ctaAppFechado", Date.now());
   $("ctaApp").hidden = true;
+  lembretes.convite();
 });
 window.addEventListener("rj-instalado", () => {
   $("instSheet").hidden = true;

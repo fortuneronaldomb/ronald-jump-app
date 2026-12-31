@@ -8,6 +8,7 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
   };
   var API = window.RJ_API_BASE || "";
   var modo = "login";
+  var contratoVersao = ""; // vem do servidor (/api/health): é a versão do texto que o link abre
   var PAISES = { BR: "Brasil", PT: "Portugal", US: t("Estados Unidos"), AR: "Argentina", UY: "Uruguai", PY: "Paraguai", CL: "Chile", CO: t("Col\xF4mbia"), MX: t("M\xE9xico"), ES: "Espanha", IT: t("It\xE1lia"), FR: t("Fran\xE7a"), DE: "Alemanha", GB: t("Reino Unido"), JP: t("Jap\xE3o"), AO: "Angola", MZ: t("Mo\xE7ambique") };
   function flag(c) {
     try {
@@ -78,6 +79,9 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     });
   }
   $("senha").addEventListener("input", regras);
+  $("okPeso").addEventListener("change", function() {
+    $("kgLbl").hidden = !$("okPeso").checked;
+  });
   $("f").addEventListener("submit", function(ev) {
     ev.preventDefault();
     erro("");
@@ -87,13 +91,13 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     if (modo === "reg") {
       body.name = $("nome").value.trim();
       body.country = $("pais").value;
-      body.kg = Number(String($("kg").value).replace(",", "."));
-      body.consent = $("ok").checked;
+      body.aceite = { versao: contratoVersao, maior18: $("ok18").checked, contrato: $("ok").checked, peso: $("okPeso").checked, ranking: $("okRank").checked };
+      body.kg = body.aceite.peso ? Number(String($("kg").value).replace(",", ".")) : null;
       if (!body.name) return erro(t("Escolha um nome para o ranking."));
       var c = checaSenha(senha);
       if (!(c.r1 && c.r2 && c.r3)) return erro(t("A senha precisa seguir as tr\xEAs regras da lista."));
-      if (!(body.kg >= 30 && body.kg <= 250)) return erro(t("O peso deve estar entre 30 e 250 kg."));
-      if (!body.consent) return erro(t("Confirme que tem 18 anos ou mais e aceite a Pol\xEDtica de Privacidade."));
+      if (body.aceite.peso && !(body.kg >= 30 && body.kg <= 250)) return erro(t("O peso deve estar entre 30 e 250 kg."));
+      if (!body.aceite.maior18 || !body.aceite.contrato) return erro(t("Para continuar, confirme que tem 18 anos ou mais e aceite o contrato."));
     }
     $("go").disabled = true;
     $("go").textContent = t("Aguarde\u2026");
@@ -182,6 +186,7 @@ import { infoAtual, jaInstalado, instalarAgora, renderGuia } from "./instalar.js
     return r.json();
   }).then(function(h) {
     if (h && h.duravel === false) $("avisoDados").hidden = false;
+    if (h && h.contrato) contratoVersao = h.contrato;
     if (h && h.email) $("esqueciLink").hidden = false;
     if (h && h.cobranca) {
       semContaOff = true;
