@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Ronald Jump</title>
 <meta name="theme-color" content="#000000">
-<meta name="rj-versao" content="40">
+<meta name="rj-versao" content="44">
 <meta name="description" content="Conte seus saltos pela câmera, veja as calorias e entre no ranking.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,6 +26,7 @@
   <section id="home" class="screen on">
     <div class="avisoAtu" id="avisoAtu" hidden><span>🔄 Nova versão disponível. Você continua logado.</span><button class="btn small" id="avisoAtuBtn" type="button">Atualizar</button></div>
     <div class="ctaApp" id="ctaApp" hidden><div class="t"><b>Adicione à tela inicial</b><span id="ctaAppTxt">Abre como app, sem digitar o endereço.</span></div><button class="btn small" id="ctaAppBtn" type="button">Adicionar</button><button class="x2" id="ctaAppX" type="button" aria-label="Agora não">×</button></div>
+    <div class="ctaApp" id="lembConv" hidden><div class="t"><b>Quer um lembrete para pular?</b><span>Uma notificação por dia, no horário que você escolher.</span></div><button class="btn small" id="lembConvBtn" type="button">Ligar</button><button class="x2" id="lembConvX" type="button" aria-label="Agora não">×</button></div>
     <header class="top ola"><img src="/icons/logo.png" alt="Ronald Jump" width="40" height="40"><div class="olaTxt"><b class="wordmark" id="hOla">Ronald Jump</b><small id="hData"></small></div><span class="saldo"><canvas class="moedaIc" width="72" height="72" aria-hidden="true"></canvas><b id="hMoedas">0</b><span class="so-leitor">moedas</span></span><i class="avatar" id="hAvatar" aria-hidden="true"></i></header>
     <div class="painel">
       <span class="rot">Meta de hoje</span>
@@ -109,6 +110,19 @@
     <div class="cartao-email alerta so-conta" id="pConfirma" hidden><b>Confirme seu e-mail</b><span>Enviamos um link para <i id="pConfirmaEmail"></i>. Ele protege sua conta e permite recuperar a senha.</span><button class="btn small" id="pConfirmaBtn" type="button">Reenviar link</button></div>
     <div class="so-convidado aviso-conta"><b>Você está usando sem conta.</b> Seus treinos ficam só neste celular. Crie uma conta para entrar no ranking e guardar tudo na nuvem.<a class="btn small" href="/entrar.html">Entrar ou criar conta</a></div>
     <div class="atu-card" id="convCard"><div><b>Compartilhar o app</b><small>Mande o link para seus amigos pularem com você</small><a class="conv-link" href="https://app.ronaldjump.com.br" target="_blank" rel="noopener">app.ronaldjump.com.br</a></div><button class="btn small" id="convBtn" type="button">Compartilhar</button></div>
+    <h2 class="sub so-conta" id="lembTit">Lembretes para pular</h2>
+    <div class="cartao so-conta" id="lembCard">
+      <label class="switch"><input type="checkbox" id="lembOn"><span>Me lembrar de pular</span></label>
+      <p class="muted" id="lembTxt"></p>
+      <button class="btn small" id="lembInst" type="button" hidden>Adicionar à tela inicial</button>
+      <div id="lembOpc" hidden>
+        <label class="field">Horário<input id="lembHora" type="time" required></label>
+        <div class="lembDias" id="lembDias" role="group" aria-label="Dias da semana"></div>
+        <label class="switch"><input type="checkbox" id="lembNoite"><span>Avisar de novo se eu ainda não tiver pulado</span></label>
+        <label class="field" id="lembNoiteLbl" hidden>Horário do segundo aviso<input id="lembNoiteHora" type="time" required></label>
+        <button class="btn small ghost" id="lembTeste" type="button">Mandar um aviso de teste</button>
+      </div>
+    </div>
     <h2 class="sub">Aparência</h2>
     <div class="temas" id="temas" role="radiogroup" aria-label="Tema do app">
       <button type="button" role="radio" aria-checked="true" data-tema="noite"><i style="background:#000;--a:#2bd4e0;--b:#ff7a2f"></i><b>Noite</b><small>Preto e ciano</small></button>

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { criarLembretes } from './servidor-lembretes.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(ROOT, 'public');
@@ -51,9 +52,9 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 40;
+const VERSAO_APP = 44;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Treino mais limpo: sem linhas em cima do corpo, com o número de pulos maior e a corda também no Tudo junto', 'Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
+const NOVIDADES = ['Lembretes para pular: ligue no Perfil e escolha o horário e os dias', 'Treino mais limpo: sem linhas em cima do corpo, com o número de pulos maior e a corda também no Tudo junto', 'Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Troque o fundo do treino: pule em Paris, em Paris à noite ou em Londres', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -146,7 +147,7 @@ function backupDiario() {
     if (!users.length && !scores.length) return;
     const dia = new Date().toISOString().slice(0, 10), pasta = path.join(BACKUPS, dia);
     fs.mkdirSync(pasta, { recursive: true });
-    for (const n of ['users.json', 'scores.json', 'compras.json', 'kids-aceites.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
+    for (const n of ['users.json', 'scores.json', 'compras.json', 'kids-aceites.json', 'lembretes.json', 'vapid.json']) if (fs.existsSync(path.join(DATA_DIR, n))) fs.copyFileSync(path.join(DATA_DIR, n), path.join(pasta, n));
     for (const velho of fs.readdirSync(BACKUPS).sort().slice(0, -14)) fs.rmSync(path.join(BACKUPS, velho), { recursive: true, force: true });
   } catch (e) { console.error('Backup diário falhou:', e.message); }
 }
@@ -395,6 +396,10 @@ function readBody(req, max = 4096) {
   });
 }
 
+const lembretes = criarLembretes({
+  load, persist, json, readBody, limited, log, DATA_DIR, contato: APP_URL, temAcesso, usuario: uid => idxU().byId.get(uid), temposDe: uid => treinosDe(uid).map(s => s.ts),
+  sessaoValida: (h, uid) => !!sessions[h] && sessions[h].uid === uid && sessions[h].exp > Date.now(),
+});
 async function api(req, res, url, ip) {
   const p = url.pathname, m = req.method;
   if (p === '/api/ranking' && m === 'GET') return json(res, 200, ranking(url.searchParams.get('period') === 'all' ? 'all' : 'week'));
@@ -584,6 +589,7 @@ async function api(req, res, url, ip) {
   const u = authUser(req);
   if (!u) return json(res, 401, { erro: 'Faça login para continuar.' });
 
+  if (p === '/api/lembrete' || p === '/api/lembrete/teste') return lembretes.rota(req, res, p, m, u, sha((req.headers.authorization || '').slice(7)));
   if (p === '/api/logout' && m === 'POST') {
     const t = (req.headers.authorization || '').slice(7); delete sessions[sha(t)]; saveSessions(); return json(res, 200, { ok: true });
   }
@@ -591,7 +597,7 @@ async function api(req, res, url, ip) {
     const todos = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts);
     const workouts = todos.filter(s => !s.ex).slice(0, 300).map(s => ({ t: s.ts, jumps: s.jumps, secs: s.secs }));
     const exercicios = todos.filter(s => s.ex).slice(0, 300).map(s => ({ t: s.ts, ex: s.ex, reps: s.reps, carga: s.carga, secs: s.secs }));
-    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, contrato: CONTRATO.versao });
+    return json(res, 200, { user: pub(u), workouts, exercicios, moedas: todos.reduce((s, x) => s + (x.ex ? 0 : moedasDe(x.jumps)), 0), emailAtivo: EMAIL_ATIVO, cobrancaAtiva: COBRANCA_ATIVA, comprarUrl: COMPRAR_URL, contrato: CONTRATO.versao, lembrete: lembretes.doUsuario(u.id) });
   }
   if (p === '/api/aceite' && m === 'POST') { // tela de aceite do app
     const b = await readBody(req), e = erroAceite(b); if (e) return json(res, 400, { erro: e });
@@ -627,7 +633,7 @@ async function api(req, res, url, ip) {
     try { fs.unlinkSync(arqFoto(u)); } catch {}
     users = users.filter(x => x.id !== u.id); scores = scores.filter(s => s.id !== u.id);
     for (const k in sessions) if (sessions[k].uid === u.id) delete sessions[k];
-    saveUsers(); saveScores(); saveSessions(); log('delete_account', ip);
+    lembretes.apagar(u.id); saveUsers(); saveScores(); saveSessions(); log('delete_account', ip);
     return json(res, 200, { ok: true });
   }
   if (p === '/api/foto' && m === 'GET') { // a própria foto (precisa do token, por isso o app a baixa por aqui)
@@ -677,7 +683,7 @@ async function api(req, res, url, ip) {
     const workouts = treinosDe(u.id).slice().sort((a, b) => b.ts - a.ts).map(s => ({ data: new Date(s.ts).toISOString(), ...(s.ex ? { exercicio: s.ex, repeticoes: s.reps, cargaKg: s.carga } : { saltos: s.jumps }), segundos: s.secs, noRanking: !s.ex && s.pub !== false }));
     let foto = null; try { if (u.foto) foto = 'data:image/jpeg;base64,' + fs.readFileSync(arqFoto(u)).toString('base64'); } catch {}
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': 'attachment; filename="meus-dados-ronald-jump.json"', 'Cache-Control': 'no-store' });
-    return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, aceites: (u.aceites || []).map(x => ({ data: new Date(x.em).toISOString(), versao: x.versao, codigoDoTexto: x.codigo, maiorDe18: x.maior18, aceitouContrato: x.contrato, autorizaPeso: x.peso, autorizaRanking: x.ranking, onde: x.via })), compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
+    return res.end(JSON.stringify({ geradoEm: new Date().toISOString(), conta: { email: u.email, nome: u.name, pais: u.country, pesoKg: u.kg, criadaEm: new Date(u.created).toISOString(), emailConfirmado: !!u.emailOk, fotoVisivelNoRanking: !!u.fotoRanking }, lembretes: lembretes.exportar(u.id), aceites: (u.aceites || []).map(x => ({ data: new Date(x.em).toISOString(), versao: x.versao, codigoDoTexto: x.codigo, maiorDe18: x.maior18, aceitouContrato: x.contrato, autorizaPeso: x.peso, autorizaRanking: x.ranking, onde: x.via })), compra: compras[u.email] ? { situacao: compras[u.email].status, tipo: compras[u.email].tipo, transacao: compras[u.email].transacao } : null, foto, treinos: workouts }, null, 2));
   }
   if (p === '/api/score' && m === 'POST') {
     if (!temAcesso(u)) return json(res, 402, { erro: 'Seu acesso ainda não está liberado. Compre o Ronald Jump para salvar treinos e entrar no ranking.', semAcesso: true });
@@ -745,7 +751,7 @@ const srv = http.createServer(async (req, res) => {
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB)) return json(res, 403, { erro: 'Proibido' });
   const base = path.basename(p);
-  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json', 'kids-aceites.json']);
+  const PRIVADOS = new Set(['server.js', 'package.json', 'package-lock.json', 'readme.md', 'scores.json', 'users.json', 'sessions.json', 'compras.json', 'hotmart-eventos.json', 'kids-aceites.json', 'lembretes.json', 'vapid.json', 'servidor-lembretes.mjs']);
   const candidates = [file];
   if (FLAT && !base.startsWith('.') && !PRIVADOS.has(base.toLowerCase())) { // modo plano: arquivos soltos na raiz; a versão estável usa o prefixo estavel-
     if (p.startsWith('/estavel/')) candidates.push(path.join(ROOT, 'estavel-' + p.slice(9)));
