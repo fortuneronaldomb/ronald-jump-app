@@ -526,8 +526,76 @@ var en_default = {
   "Peso apagado da conta. Ele fica s\xF3 neste celular.": "Weight deleted from your account. It stays on this phone only.",
   "Aceito em {0}, vers\xE3o {1}": "Accepted on {0}, version {1}",
   "N\xE3o foi poss\xEDvel baixar agora.": "Couldn't download right now.",
-  "Treino mais limpo: sem linhas em cima do corpo, com o n\xFAmero de pulos maior e a corda tamb\xE9m no Tudo junto": "Cleaner workout: no lines over your body, a bigger jump count, and the rope in All together too",
   "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking",
+  Aulas: "Lessons",
+  Iniciante: "Beginner",
+  Intermedi\u00E1rio: "Intermediate",
+  Avan\u00E7ado: "Advanced",
+  Nova: "New",
+  Gr\u00E1tis: "Free",
+  "S\xF3 para assinantes": "Subscribers only",
+  "Aula vista": "Watched",
+  "Colocar e organizar aulas": "Add and organize lessons",
+  "As aulas aparecem aqui assim que forem publicadas.": "Lessons show up here as soon as they are published.",
+  "{0} de {1} vistas": "{0} of {1} watched",
+  "Aula nova": "New lesson",
+  "Ver de novo": "Watch again",
+  "Sua pr\xF3xima aula": "Your next lesson",
+  Todas: "All",
+  "Voltar para as aulas": "Back to lessons",
+  "Abrindo o v\xEDdeo\u2026": "Opening the video\u2026",
+  "Treinar agora com a c\xE2mera": "Train now with the camera",
+  "Marcar como vista": "Mark as watched",
+  "Pr\xF3xima aula": "Next lesson",
+  "Entre na sua conta para ver esta aula.": "Sign in to watch this lesson.",
+  "Esta aula \xE9 para assinantes.": "This lesson is for subscribers.",
+  "Aula n\xE3o encontrada.": "Lesson not found.",
+  "Ver as aulas gr\xE1tis": "Watch the free lessons",
+  "Envio n\xE3o terminou": "Upload didn't finish",
+  "O v\xEDdeo est\xE1 sendo preparado": "The video is being prepared",
+  "O v\xEDdeo falhou. Exclua e envie de novo": "The video failed. Delete it and upload again",
+  Enviado: "Uploaded",
+  "Na fila": "Queued",
+  "Ver como o aluno v\xEA": "See what students see",
+  "Falta ligar o servi\xE7o de v\xEDdeo no Railway.": "The video service still needs to be set up on Railway.",
+  "Mudar esta aula": "Edit this lesson",
+  "Colocar aula": "Add a lesson",
+  "{0} v\xEDdeos escolhidos": "{0} videos selected",
+  "Escolher o v\xEDdeo": "Choose the video",
+  "Toque para trocar": "Tap to change",
+  "Pode escolher v\xE1rios de uma vez": "You can choose several at once",
+  "O t\xEDtulo de cada aula ser\xE1 o nome do arquivo. Depois voc\xEA muda na lista abaixo.": "Each lesson's title will be its file name. You can change it in the list below.",
+  "T\xEDtulo da aula": "Lesson title",
+  "Explica\xE7\xE3o curta (opcional)": "Short description (optional)",
+  N\u00EDvel: "Level",
+  "Quem pode ver": "Who can watch",
+  "S\xF3 assinantes": "Subscribers only",
+  "Todos, gr\xE1tis": "Everyone, free",
+  "Avisar os alunos dentro do app": "Notify students inside the app",
+  Salvar: "Save",
+  "Publicar aulas": "Publish lessons",
+  "Publicar aula": "Publish lesson",
+  Cancelar: "Cancel",
+  "Fora do ar": "Offline",
+  "Gr\xE1tis para todos": "Free for everyone",
+  Mudar: "Edit",
+  "Tirar do ar": "Take offline",
+  "P\xF4r no ar": "Put online",
+  Subir: "Move up",
+  Excluir: "Delete",
+  Aula: "Lesson",
+  "Aula salva.": "Lesson saved.",
+  "Escolha o v\xEDdeo primeiro.": "Choose the video first.",
+  "Escreva o t\xEDtulo da aula.": "Write the lesson title.",
+  "O envio falhou. Tente de novo.": "The upload failed. Try again.",
+  "Algum v\xEDdeo n\xE3o foi enviado. Veja a lista.": "Some videos weren't uploaded. Check the list.",
+  "V\xEDdeos enviados. Eles aparecem para os alunos quando ficarem prontos.": "Videos uploaded. Students will see them once they're ready.",
+  "Espere o envio terminar.": "Wait for the upload to finish.",
+  "O servi\xE7o de v\xEDdeo n\xE3o respondeu. Tente de novo.": "The video service didn't respond. Try again.",
+  "O Bunny recusou a chave. Confira BUNNY_API_KEY no Railway.": "Bunny rejected the key. Check BUNNY_API_KEY on Railway.",
+  "Este e-mail est\xE1 reservado.": "This email is reserved.",
+  "Aulas em v\xEDdeo: a aba Aulas aparece quando houver aula publicada": "Video lessons: the Lessons tab shows up once a lesson is published",
+  "Treino mais limpo: sem linhas em cima do corpo, com o n\xFAmero de pulos maior e a corda tamb\xE9m no Tudo junto": "Cleaner workout: no lines over your body, a bigger jump count, and the rope in All together too",
   "Lembretes para pular": "Jump reminders",
   "Me lembrar de pular": "Remind me to jump",
   Hor\u00E1rio: "Time",
@@ -628,6 +696,383 @@ function traduzirPagina(raiz = document) {
   }
   const desc = document.querySelector('meta[name="description"]');
   if (desc && DIC[desc.content]) desc.content = DIC[desc.content];
+}
+
+// src/aulas.js
+var NIVEIS = ["Iniciante", "Intermedi\xE1rio", "Avan\xE7ado"];
+var PEDACO = 32 * 1024 * 1024;
+var svg = (d, extra = "") => `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}>${d}</svg>`;
+var PLAY = svg('<path d="M7 4v16l13-8z"/>', 'class="cheio"');
+var CADEADO = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>');
+var VISTA = svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>');
+var SETA = svg('<path d="m9 5 7 7-7 7"/>');
+var VOLTAR = svg('<path d="m15 5-7 7 7 7"/>');
+var espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+var min = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+var b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+async function enviarVideo(arquivo, envio, titulo, progresso) {
+  const base = { ...envio.cabecalhos, "Tus-Resumable": "1.0.0" };
+  const pedir = (metodo, url2, cab, corpo, aoSubir) => new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open(metodo, url2);
+    for (const [k, v] of Object.entries({ ...base, ...cab })) x.setRequestHeader(k, v);
+    if (aoSubir) x.upload.onprogress = (e) => aoSubir(e.loaded);
+    x.onload = () => x.status >= 200 && x.status < 300 ? ok(x) : no(Object.assign(new Error("envio " + x.status), { status: x.status }));
+    x.onerror = x.ontimeout = () => no(new Error("rede"));
+    x.send(corpo || null);
+  });
+  const insistir = async (f) => {
+    for (let n = 0; ; n++) {
+      try {
+        return await f(n);
+      } catch (e) {
+        if (n >= 9 || e.status >= 400 && e.status < 500 && ![408, 409, 423, 429].includes(e.status)) throw e;
+        await espera(Math.min(1e3 * 2 ** n, 2e4));
+      }
+    }
+  };
+  const criado = await insistir(() => pedir("POST", envio.url, { "Upload-Length": String(arquivo.size), "Upload-Metadata": `filetype ${b64(arquivo.type || "video/mp4")},title ${b64(titulo)}` }));
+  const url = new URL(criado.getResponseHeader("Location"), envio.url).href;
+  let feito = 0;
+  while (feito < arquivo.size) {
+    feito = await insistir(async (n) => {
+      if (n) {
+        const r2 = await pedir("HEAD", url, {});
+        feito = +r2.getResponseHeader("Upload-Offset") || 0;
+        if (feito >= arquivo.size) return feito;
+      }
+      const r = await pedir("PATCH", url, { "Upload-Offset": String(feito), "Content-Type": "application/offset+octet-stream" }, arquivo.slice(feito, feito + PEDACO), (k) => progresso(Math.min(1, (feito + k) / arquivo.size)));
+      return +r.getResponseHeader("Upload-Offset") || Math.min(feito + PEDACO, arquivo.size);
+    });
+    progresso(feito / arquivo.size);
+  }
+}
+function criarAulas({ $: $2, api: api2, apiBase, store: store2, esc: esc2, toast: toast2, show: show2, temConta, precisaComprar: precisaComprar2, comprar }) {
+  let dados = store2.get("rj.aulas", null) || { aulas: [], dono: false, ligado: true };
+  let filtro = -1, modo = "aluno", form = null, fila = [], enviando = false, relogio = 0, aberta = null, confirmar = "";
+  const vistas = () => new Set(store2.get("rj.aulasVistas", []));
+  const marcar = (id, sim) => {
+    const v = vistas();
+    sim ? v.add(id) : v.delete(id);
+    store2.set("rj.aulasVistas", [...v]);
+  };
+  const novas = () => dados.aulas.filter((a) => a.nova && a.em > store2.get("rj.aulasAviso", 0) && a.ativa !== false && !vistas().has(a.id));
+  const nivel = (n) => t(NIVEIS[n] || NIVEIS[0]);
+  const capa = (a) => a.capa ? `<img src="${esc2(apiBase)}/api/aulas/${a.id}/capa" alt="" loading="lazy">` : '<img class="semCapa" src="/icons/logo.png" alt="">';
+  function menu() {
+    $2("navAulas").hidden = !(dados.aulas.length || dados.dono);
+    $2("navAulas").classList.toggle("ponto", !dados.dono && novas().length > 0);
+  }
+  async function carregar2() {
+    const r = await api2("/api/aulas").catch(() => null);
+    if (r && r.ok && Array.isArray(r.d.aulas)) {
+      dados = r.d;
+      store2.set("rj.aulas", { ...dados, dono: false, aulas: dados.aulas.filter((a) => a.ativa !== false && (!a.estado || a.estado === "pronta")) });
+    }
+    menu();
+    return !!(r && r.ok);
+  }
+  function linha(a, v) {
+    const etiqueta = a.nova && !v.has(a.id) ? `<span class="auTag nova">${esc2(t("Nova"))}</span>` : a.gratis && (precisaComprar2() || !temConta()) ? `<span class="auTag gratis">${esc2(t("Gr\xE1tis"))}</span>` : `<span class="auTag">${esc2(nivel(a.n))}</span>`;
+    const dica = !a.livre ? t("S\xF3 para assinantes") : v.has(a.id) ? t("Aula vista") : "";
+    return `<button class="auLinha" type="button" data-aula="${a.id}"><span class="auMini">${capa(a)}<i>${min(a.s)}</i></span><span class="auTx"><b>${esc2(a.t)}</b>${etiqueta}</span><span class="auIc${a.livre && v.has(a.id) ? " ok" : ""}">${!a.livre ? CADEADO : v.has(a.id) ? VISTA : SETA}${dica ? `<span class="so-leitor">${esc2(dica)}</span>` : ""}</span></button>`;
+  }
+  function desenharAluno() {
+    const l = dados.aulas.filter((a) => a.ativa !== false && (!a.estado || a.estado === "pronta")), v = vistas(), nv = novas();
+    let h = "";
+    if (dados.dono) h += `<button class="btn ghost" type="button" data-au="dono">${esc2(t("Colocar e organizar aulas"))}</button>`;
+    if (!l.length) {
+      $2("auCorpo").innerHTML = h + `<p class="muted auVazio">${esc2(t("As aulas aparecem aqui assim que forem publicadas."))}</p>`;
+      $2("auConta").textContent = "";
+      return;
+    }
+    $2("auConta").textContent = tt`${l.filter((a) => v.has(a.id)).length} de ${l.length} vistas`;
+    const nova = nv.sort((a, b) => b.em - a.em)[0], d = nova || l.find((a) => a.livre && !v.has(a.id)) || l[0];
+    h += `<button class="auHero" type="button" data-aula="${d.id}">${capa(d)}<span class="auSombra"></span><span class="auHeroTx"><span class="auTag nova">${esc2(nova ? t("Aula nova") : v.has(d.id) ? t("Ver de novo") : t("Sua pr\xF3xima aula"))}</span><b>${esc2(d.t)}</b><small>${esc2(nivel(d.n))}, ${min(d.s)} min</small></span><span class="auPlay">${d.livre ? PLAY : CADEADO}</span></button>`;
+    const usados = NIVEIS.map((_, i) => i).filter((i) => l.some((a) => a.n === i));
+    if (!usados.includes(filtro)) filtro = -1;
+    if (usados.length > 1) h += `<div class="chips auFiltros">${[-1, ...usados].map((i) => `<button class="chip" type="button" data-nivel="${i}" aria-checked="${filtro === i}" role="radio">${esc2(i < 0 ? t("Todas") : nivel(i))}</button>`).join("")}</div>`;
+    for (const i of usados) if (filtro < 0 || filtro === i) h += `<h2 class="auNivel">${esc2(nivel(i))}</h2>` + l.filter((a) => a.n === i).map((a) => linha(a, v)).join("");
+    $2("auCorpo").innerHTML = h;
+  }
+  function fechar() {
+    if (!aberta) return;
+    aberta = null;
+    $2("aulaTela").hidden = true;
+    $2("aulaTela").innerHTML = "";
+    $2("screens").inert = $2("nav").inert = false;
+    desenhar2();
+  }
+  async function abrir(id) {
+    const a = dados.aulas.find((x) => x.id === id);
+    if (!a) return;
+    if (!a.livre) return bloqueada(a);
+    aberta = id;
+    if (a.nova) store2.set("rj.aulasAviso", Math.max(a.em, store2.get("rj.aulasAviso", 0)));
+    const visivel = dados.aulas.filter((x) => x.livre && x.id !== id && x.ativa !== false && (!x.estado || x.estado === "pronta")), v = vistas();
+    const depois = dados.aulas.indexOf(a), prox = visivel.find((x) => dados.aulas.indexOf(x) > depois && !v.has(x.id)) || visivel.find((x) => !v.has(x.id));
+    $2("aulaTela").innerHTML = `<div class="auVideo"><button class="auVolta" type="button" data-au="fechar" aria-label="${esc2(t("Voltar para as aulas"))}">${VOLTAR}</button><div class="auMoldura" id="auMoldura"><p>${esc2(t("Abrindo o v\xEDdeo\u2026"))}</p></div></div><div class="auDet"><span class="auTag">${esc2(nivel(a.n))}</span><h2 id="aulaTit">${esc2(a.t)}</h2>${a.d ? `<p>${esc2(a.d)}</p>` : ""}<button class="btn" type="button" data-au="treinar">${esc2(t("Treinar agora com a c\xE2mera"))}</button><button class="btn ghost" type="button" id="auVista">${esc2(v.has(id) ? t("Aula vista") : t("Marcar como vista"))}</button>${prox ? `<h2 class="auNivel">${esc2(t("Pr\xF3xima aula"))}</h2>${linha(prox, v)}` : ""}</div>`;
+    $2("aulaTela").hidden = false;
+    $2("aulaTela").scrollTop = 0;
+    $2("screens").inert = $2("nav").inert = true;
+    $2("aulaTela").querySelector(".auVolta").focus();
+    $2("auVista").onclick = () => {
+      const sim = !vistas().has(id);
+      marcar(id, sim);
+      $2("auVista").textContent = sim ? t("Aula vista") : t("Marcar como vista");
+    };
+    menu();
+    const r = await api2(`/api/aulas/${id}/ver`, { method: "POST" }).catch(() => null);
+    if (aberta !== id) return;
+    if (!r || !r.ok || !/^https?:\/\//.test(r.d.url || "")) {
+      $2("auMoldura").innerHTML = `<p>${esc2(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."))}</p>`;
+      return;
+    }
+    const f = document.createElement("iframe");
+    f.src = r.d.url;
+    f.title = a.t;
+    f.allow = "fullscreen; picture-in-picture; encrypted-media; autoplay";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    $2("auMoldura").replaceChildren(f);
+    f.dataset.aula = id;
+  }
+  addEventListener("message", (e) => {
+    const f = $2("aulaTela").querySelector && $2("aulaTela").querySelector("iframe");
+    if (!f || e.source !== f.contentWindow || e.origin !== new URL(f.src).origin) return;
+    let m = e.data;
+    try {
+      if (typeof m === "string") m = JSON.parse(m);
+    } catch {
+      return;
+    }
+    if (!m || m.context !== "player.js") return;
+    if (m.event === "ready") f.contentWindow.postMessage(JSON.stringify({ context: "player.js", version: "0.0.11", method: "addEventListener", value: "ended", listener: "rj" }), e.origin);
+    if (m.event === "ended" && f.dataset.aula === aberta) {
+      marcar(aberta, true);
+      $2("auVista").textContent = t("Aula vista");
+    }
+  });
+  function bloqueada(a) {
+    if (!temConta()) {
+      toast2(t("Entre na sua conta para ver esta aula."));
+      return setTimeout(() => {
+        location.href = "/entrar.html";
+      }, 1200);
+    }
+    toast2(t("Esta aula \xE9 para assinantes."));
+    comprar();
+  }
+  const vazio = () => ({ id: "", t: "", d: "", n: 0, gratis: false, avisar: true });
+  const ESTADOS = { enviando: "Envio n\xE3o terminou", preparando: "O v\xEDdeo est\xE1 sendo preparado", erro: "O v\xEDdeo falhou. Exclua e envie de novo" };
+  function filaHtml() {
+    return fila.map((f) => `<li><b>${esc2(f.t)}</b><span>${esc2(f.erro || (f.ok ? t("Enviado") : f.p ? Math.floor(f.p * 100) + "%" : t("Na fila")))}</span><i style="width:${f.ok ? 100 : Math.floor((f.p || 0) * 100)}%"></i></li>`).join("");
+  }
+  function desenharDono() {
+    const f = form || (form = vazio()), n = f.arquivos ? f.arquivos.length : 0;
+    $2("auConta").textContent = "";
+    const escolha = (campo, op) => `<div class="auDois">${op.map(([val, tx]) => `<button type="button" data-campo="${campo}" data-val="${val}" aria-pressed="${String(f[campo]) === String(val)}">${esc2(tx)}</button>`).join("")}</div>`;
+    $2("auCorpo").innerHTML = `<button class="btn ghost" type="button" data-au="aluno">${esc2(t("Ver como o aluno v\xEA"))}</button>
+${dados.ligado ? "" : `<p class="aviso-conta">${esc2(t("Falta ligar o servi\xE7o de v\xEDdeo no Railway."))}</p>`}
+<ul class="auFila" id="auFila" ${fila.length ? "" : "hidden"}>${filaHtml()}</ul>
+<div class="cartao"><h2 class="sub">${esc2(f.id ? t("Mudar esta aula") : t("Colocar aula"))}</h2>
+${f.id ? "" : `<label class="auArq"><input type="file" id="auArq" accept="video/*" multiple><b>${esc2(n ? n > 1 ? tt`${n} vídeos escolhidos` : f.arquivos[0].name : t("Escolher o v\xEDdeo"))}</b><small>${esc2(n ? t("Toque para trocar") : t("Pode escolher v\xE1rios de uma vez"))}</small></label>`}
+${n > 1 ? `<p class="muted">${esc2(t("O t\xEDtulo de cada aula ser\xE1 o nome do arquivo. Depois voc\xEA muda na lista abaixo."))}</p>` : `<label class="field">${esc2(t("T\xEDtulo da aula"))}<input id="auT" maxlength="80" value="${esc2(f.t)}"></label><label class="field">${esc2(t("Explica\xE7\xE3o curta (opcional)"))}<textarea id="auD" maxlength="600" rows="3">${esc2(f.d)}</textarea></label>`}
+<div class="auRot">${esc2(t("N\xEDvel"))}</div>${escolha("n", NIVEIS.map((x, i) => [i, t(x)]))}
+<div class="auRot">${esc2(t("Quem pode ver"))}</div>${escolha("gratis", [[false, t("S\xF3 assinantes")], [true, t("Todos, gr\xE1tis")]])}
+<label class="switch"><input type="checkbox" id="auAv" ${f.avisar ? "checked" : ""}><span>${esc2(t("Avisar os alunos dentro do app"))}</span></label>
+<button class="btn" type="button" data-au="salvar" ${dados.ligado || f.id ? "" : "disabled"}>${esc2(f.id ? t("Salvar") : n > 1 ? t("Publicar aulas") : t("Publicar aula"))}</button>${f.id ? `<button class="btn ghost" type="button" data-au="cancelar">${esc2(t("Cancelar"))}</button>` : ""}</div>
+${NIVEIS.map((x, i) => {
+      const l = dados.aulas.filter((a) => a.n === i);
+      return l.length ? `<h2 class="auNivel">${esc2(t(x))}</h2>` + l.map((a, k) => `<div class="auItem${a.ativa ? "" : " fora"}"><span class="auMini">${capa(a)}</span><span class="auTx"><b>${esc2(a.t)}</b><small>${esc2(enviandoId(a.id) ? t("Enviando\u2026") : ESTADOS[a.estado] ? t(ESTADOS[a.estado]) : !a.ativa ? t("Fora do ar") : a.gratis ? t("Gr\xE1tis para todos") : t("S\xF3 assinantes"))}</small></span><span class="auAcoes">${confirmar === a.id ? `<button type="button" class="perigo" data-ac="excluir" data-id="${a.id}">${esc2(t("Excluir para sempre"))}</button><button type="button" data-ac="nao">${esc2(t("Cancelar"))}</button>` : `<button type="button" data-ac="mudar" data-id="${a.id}">${esc2(t("Mudar"))}</button><button type="button" data-ac="ativa" data-id="${a.id}">${esc2(a.ativa ? t("Tirar do ar") : t("P\xF4r no ar"))}</button>${k ? `<button type="button" data-ac="subir" data-id="${a.id}">${esc2(t("Subir"))}</button>` : ""}<button type="button" data-ac="pedir" data-id="${a.id}">${esc2(t("Excluir"))}</button>`}</span></div>`).join("") : "";
+    }).join("")}`;
+    clearTimeout(relogio);
+    if (dados.aulas.some((a) => a.estado === "preparando" || a.estado === "enviando" && !enviandoId(a.id))) relogio = setTimeout(async () => {
+      if (modo === "dono" && $2("aulas").classList.contains("on")) {
+        await carregar2();
+        if (!digitando()) desenhar2();
+      }
+    }, 12e3);
+  }
+  const enviandoId = (id) => fila.some((f) => f.id === id && !f.ok && !f.erro);
+  const digitando = () => /^au[TD]$/.test((document.activeElement || {}).id || "") || !!confirmar;
+  const lerForm = () => {
+    if (!form) return;
+    if ($2("auT").value !== void 0) {
+      form.t = $2("auT").value;
+      form.d = $2("auD").value;
+    }
+    form.avisar = !!$2("auAv").checked;
+  };
+  const nomeDe = (arq) => arq.name.replace(/\.[^.]+$/, "").replace(/[_\s]+/g, " ").trim().slice(0, 80) || t("Aula");
+  async function salvarForm() {
+    lerForm();
+    if (form.id) {
+      const r = await api2("/api/aulas/" + form.id, { method: "PATCH", body: { t: form.t, d: form.d, n: form.n, gratis: form.gratis, avisar: form.avisar } }).catch(() => null);
+      if (!r || !r.ok) return toast2(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+      form = null;
+      await carregar2();
+      desenhar2();
+      return toast2(t("Aula salva."));
+    }
+    const arqs = form.arquivos || [];
+    if (!arqs.length) return toast2(t("Escolha o v\xEDdeo primeiro."));
+    if (arqs.length === 1 && !form.t.trim()) {
+      toast2(t("Escreva o t\xEDtulo da aula."));
+      return $2("auT").focus();
+    }
+    fila = fila.filter((f) => !f.ok && !f.erro);
+    for (const arq of arqs) fila.push({ arq, t: arqs.length > 1 ? nomeDe(arq) : form.t.trim(), d: arqs.length > 1 ? "" : form.d, n: form.n, gratis: form.gratis, avisar: form.avisar, p: 0 });
+    form = null;
+    desenhar2();
+    $2("screens").scrollTop = 0;
+    rodarFila();
+  }
+  async function rodarFila() {
+    if (enviando) return;
+    enviando = true;
+    let trava = null;
+    try {
+      trava = await navigator.wakeLock.request("screen");
+    } catch {
+    }
+    const pintar = () => {
+      $2("auFila").hidden = false;
+      $2("auFila").innerHTML = filaHtml();
+    };
+    for (let f; f = fila.find((x) => !x.ok && !x.erro); ) {
+      try {
+        const r = await api2("/api/aulas", { method: "POST", body: { t: f.t, d: f.d, n: f.n, gratis: f.gratis, avisar: f.avisar } });
+        if (!r.ok) throw new Error(r.d.erro || "");
+        f.id = r.d.aula.id;
+        pintar();
+        await enviarVideo(f.arq, r.d.envio, f.t, (p) => {
+          f.p = p;
+          pintar();
+        });
+        f.ok = true;
+      } catch (e) {
+        f.erro = /^(envio|rede)/.test(e.message) || !e.message || e instanceof TypeError ? t("O envio falhou. Tente de novo.") : e.message;
+        if (f.id) await api2("/api/aulas/" + f.id, { method: "DELETE" }).catch(() => null);
+      }
+      f.arq = null;
+      pintar();
+      await carregar2();
+      if (modo === "dono" && !digitando() && !(form && form.arquivos)) {
+        if (form) lerForm();
+        desenhar2();
+      }
+    }
+    enviando = false;
+    try {
+      trava && trava.release();
+    } catch {
+    }
+    toast2(fila.some((f) => f.erro) ? t("Algum v\xEDdeo n\xE3o foi enviado. Veja a lista.") : t("V\xEDdeos enviados. Eles aparecem para os alunos quando ficarem prontos."));
+  }
+  addEventListener("beforeunload", (e) => {
+    if (enviando) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  function desenhar2() {
+    if (modo === "dono" && dados.dono) desenharDono();
+    else {
+      modo = "aluno";
+      desenharAluno();
+    }
+    menu();
+  }
+  $2("auCorpo").addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.aula) return abrir(d.aula);
+    if (d.nivel) {
+      const x = $2("auCorpo").querySelector(".auFiltros").scrollLeft;
+      filtro = +d.nivel;
+      desenhar2();
+      $2("auCorpo").querySelector(".auFiltros").scrollLeft = x;
+      return;
+    }
+    if (d.campo) {
+      lerForm();
+      form[d.campo] = d.campo === "n" ? +d.val : d.val === "true";
+      b.parentNode.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      return;
+    }
+    if (d.au === "dono" || d.au === "aluno") {
+      if (d.au === "aluno") lerForm();
+      modo = d.au;
+      desenhar2();
+      $2("screens").scrollTop = 0;
+      return;
+    }
+    if (d.au === "cancelar") {
+      form = null;
+      return desenhar2();
+    }
+    if (d.au === "salvar") {
+      b.disabled = true;
+      await salvarForm();
+      b.disabled = false;
+      return;
+    }
+    if (d.ac) {
+      if (form && !form.id) lerForm();
+      const a = dados.aulas.find((x) => x.id === d.id);
+      if (d.ac === "nao") {
+        confirmar = "";
+        return desenhar2();
+      }
+      if (d.ac === "pedir") {
+        if (enviandoId(d.id)) return toast2(t("Espere o envio terminar."));
+        confirmar = d.id;
+        return desenhar2();
+      }
+      if (d.ac === "mudar") {
+        form = { id: a.id, t: a.t, d: a.d, n: a.n, gratis: a.gratis, avisar: a.avisar };
+        desenhar2();
+        $2("screens").scrollTop = 0;
+        return;
+      }
+      b.disabled = true;
+      const r = await (d.ac === "excluir" ? api2("/api/aulas/" + d.id, { method: "DELETE" }) : d.ac === "subir" ? api2(`/api/aulas/${d.id}/mover`, { method: "POST", body: { passo: -1 } }) : api2("/api/aulas/" + d.id, { method: "PATCH", body: { ativa: !a.ativa } })).catch(() => null);
+      confirmar = "";
+      if (!r || !r.ok) toast2(r && r.d.erro || t("Sem conex\xE3o. Tente de novo."));
+      await carregar2();
+      desenhar2();
+    }
+  });
+  $2("auCorpo").addEventListener("change", (e) => {
+    if (e.target.id !== "auArq") return;
+    lerForm();
+    form.arquivos = [...e.target.files].sort((a, b) => nomeDe(a).localeCompare(nomeDe(b), "pt", { numeric: true }));
+    if (form.arquivos.length === 1 && !form.t.trim()) form.t = nomeDe(form.arquivos[0]);
+    desenhar2();
+  });
+  $2("aulaTela").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.au === "fechar") fechar();
+    else if (b.dataset.aula) abrir(b.dataset.aula);
+    else if (b.dataset.au === "treinar") {
+      fechar();
+      show2("home");
+      if (!precisaComprar2()) $2("start").click();
+    }
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") fechar();
+  });
+  menu();
+  return { carregar: carregar2, fechar, temGratis: () => dados.aulas.some((a) => a.gratis), async mostrar() {
+    desenhar2();
+    if (await carregar2()) {
+      if (!digitando() && !(form && (form.id || form.arquivos))) desenhar2();
+    } else if (!dados.aulas.length) toast2(t("Sem conex\xE3o. Tente de novo."));
+  } };
 }
 
 // src/jump-counter.js
@@ -1662,12 +2107,12 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     cellSize = cellSize || 2;
     margin = typeof margin == "undefined" ? cellSize * 4 : margin;
     const size = _this.getModuleCount() * cellSize + margin * 2;
-    const min = margin;
+    const min2 = margin;
     const max = size - margin;
     return createDataURL(size, size, function(x, y) {
-      if (min <= x && x < max && min <= y && y < max) {
-        const c = Math.floor((x - min) / cellSize);
-        const r = Math.floor((y - min) / cellSize);
+      if (min2 <= x && x < max && min2 <= y && y < max) {
+        const c = Math.floor((x - min2) / cellSize);
+        const r = Math.floor((y - min2) / cellSize);
         return _this.isDark(r, c) ? 0 : 1;
       } else {
         return 1;
@@ -1725,7 +2170,7 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     const cellSize = 1;
     margin = typeof margin == "undefined" ? cellSize * 2 : margin;
     const size = _this.getModuleCount() * cellSize + margin * 2;
-    const min = margin;
+    const min2 = margin;
     const max = size - margin;
     let y, x, r1, r2, p;
     const blocks = {
@@ -1742,14 +2187,14 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     };
     let ascii = "";
     for (y = 0; y < size; y += 2) {
-      r1 = Math.floor((y - min) / cellSize);
-      r2 = Math.floor((y + 1 - min) / cellSize);
+      r1 = Math.floor((y - min2) / cellSize);
+      r2 = Math.floor((y + 1 - min2) / cellSize);
       for (x = 0; x < size; x += 1) {
         p = "\u2588";
-        if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+        if (min2 <= x && x < max && min2 <= y && y < max && _this.isDark(r1, Math.floor((x - min2) / cellSize))) {
           p = " ";
         }
-        if (min <= x && x < max && min <= y + 1 && y + 1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+        if (min2 <= x && x < max && min2 <= y + 1 && y + 1 < max && _this.isDark(r2, Math.floor((x - min2) / cellSize))) {
           p += " ";
         } else {
           p += "\u2588";
@@ -1771,7 +2216,7 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     cellSize -= 1;
     margin = typeof margin == "undefined" ? cellSize * 2 : margin;
     const size = _this.getModuleCount() * cellSize + margin * 2;
-    const min = margin;
+    const min2 = margin;
     const max = size - margin;
     let y, x, r, p;
     const white = Array(cellSize + 1).join("\u2588\u2588");
@@ -1779,11 +2224,11 @@ var qrcode = function(typeNumber, errorCorrectionLevel) {
     let ascii = "";
     let line = "";
     for (y = 0; y < size; y += 1) {
-      r = Math.floor((y - min) / cellSize);
+      r = Math.floor((y - min2) / cellSize);
       line = "";
       for (x = 0; x < size; x += 1) {
         p = 1;
-        if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+        if (min2 <= x && x < max && min2 <= y && y < max && _this.isDark(r, Math.floor((x - min2) / cellSize))) {
           p = 0;
         }
         line += p ? white : black;
@@ -3923,8 +4368,8 @@ var ContadorExercicio = class {
   // Dá para contar com o que a câmera está vendo? (antes: mais exigente; contando: tolera falhas)
   posicao(lm, vw, vh, contando) {
     if (!lm) return { ok: false, msg: t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") };
-    const min = contando ? VIS_CONTANDO : VIS, folga = contando ? 0.06 : 0;
-    const ve = (i) => !!lm[i] && (lm[i].visibility ?? 1) > min && lm[i].x > -folga && lm[i].x < 1 + folga && lm[i].y > -folga && lm[i].y < 1 + folga;
+    const min2 = contando ? VIS_CONTANDO : VIS, folga = contando ? 0.06 : 0;
+    const ve = (i) => !!lm[i] && (lm[i].visibility ?? 1) > min2 && lm[i].x > -folga && lm[i].x < 1 + folga && lm[i].y > -folga && lm[i].y < 1 + folga;
     if (this.ex === "agachamento") {
       const perna = (q, j, p) => ve(q) && ve(j) && ve(p);
       return { ok: (ve(P.oE) || ve(P.oD)) && (perna(P.qE, P.jE, P.tE) || perna(P.qD, P.jD, P.tD)), msg: t("Afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s") };
@@ -4337,7 +4782,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 44;
+var VERSAO = 45;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4447,7 +4892,7 @@ function sairLocal() {
   saveProfile();
   history = [];
   pending = [];
-  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas"].forEach((k) => {
+  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas", "rj.aulas", "rj.aulasVistas", "rj.aulasAviso"].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {
@@ -4471,6 +4916,8 @@ function show(id) {
   if (id === "home") renderHome();
   if (id === "history") renderHistory();
   if (id === "rank") loadRank();
+  if (id === "aulas") aulas.mostrar();
+  else if (precisaComprar()) mostrarPaywall();
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
 var exAtual = () => exercicioValido(profile.ex) ? profile.ex : "";
@@ -6105,8 +6552,14 @@ function precisaComprar() {
 function mostrarPaywall() {
   $("pwEmail").textContent = user ? user.email : "";
   $("pwComprar").href = cobranca.url || "/conheca.html";
+  $("pwAulas").hidden = !aulas.temGratis();
   $("paywall").hidden = false;
 }
+$("pwAulas").addEventListener("click", () => {
+  $("paywall").hidden = true;
+  show("aulas");
+});
+var aulas = criarAulas({ $, api, apiBase: API, store, esc, toast, show, temConta: () => !!token, precisaComprar, comprar: mostrarPaywall });
 $("pwJa").addEventListener("click", async () => {
   $("pwJa").disabled = true;
   const r = await api("/api/me").catch(() => null);
@@ -6182,6 +6635,9 @@ function entrar() {
   renderExercicio();
   renderProfile();
   show("home");
+  aulas.carregar().then(() => {
+    if (!$("paywall").hidden) $("pwAulas").hidden = !aulas.temGratis();
+  });
   if (precisaAceitar()) return abrirAceite();
   if (!profile.boas && $("paywall").hidden) abrirBoas();
 }

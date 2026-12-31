@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Ronald Jump</title>
 <meta name="theme-color" content="#000000">
-<meta name="rj-versao" content="44">
+<meta name="rj-versao" content="45">
 <meta name="description" content="Conte seus saltos pela câmera, veja as calorias e entre no ranking.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -73,6 +73,11 @@
       <div class="cabRot"><h2 class="sub">Últimos 7 dias</h2><small id="barsTot"></small></div>
       <div class="bars" id="bars" aria-label="Saltos por dia nos últimos 7 dias"></div>
     </div>
+  </section>
+
+  <section id="aulas" class="screen">
+    <header class="top"><b class="wordmark">Aulas</b><span class="auConta" id="auConta"></span></header>
+    <div id="auCorpo"></div>
   </section>
 
   <section id="history" class="screen">
@@ -174,10 +179,13 @@
 
 <nav id="nav" aria-label="Navegação">
   <button class="on" data-s="home" type="button"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Treinar</button>
+  <button data-s="aulas" id="navAulas" type="button" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Aulas</button>
   <button data-s="history" type="button"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>Histórico</button>
   <button data-s="rank" type="button"><svg viewBox="0 0 24 24"><path d="M5 21V11h4v10M10 21V4h4v17M15 21v-7h4v7"/></svg>Ranking</button>
   <button data-s="profile" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Perfil</button>
 </nav>
+
+<div id="aulaTela" hidden role="dialog" aria-modal="true" aria-labelledby="aulaTit"></div>
 
 <div id="workout" hidden>
   <canvas id="cv"></canvas>
@@ -270,6 +278,7 @@
     <p class="muted">Compre uma vez e use para sempre: contador de saltos pela câmera, metas, calorias e ranking mundial.</p>
     <a class="btn" id="pwComprar" href="/conheca.html" target="_blank" rel="noopener">Comprar agora</a>
     <button class="btn ghost" id="pwJa" type="button">Já comprei, verificar de novo</button>
+    <button class="btn ghost" id="pwAulas" type="button" hidden>Ver as aulas grátis</button>
     <p class="muted pw-dica">Use na compra o <b>mesmo e-mail</b> da sua conta. A liberação leva até 2 minutos depois do pagamento aprovado. Comprou com outro e-mail? Fale com a gente pelo contato do produtor na sua compra da Hotmart.</p>
     <button class="link-sair" id="pwSair" type="button">Sair desta conta</button>
   </div>

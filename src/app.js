@@ -1,4 +1,5 @@
 import { t, tt, LANG, LOCALE, mudarIdioma, traduzirPagina } from "./i18n.js";
+import { criarAulas } from "./aulas.js";
 traduzirPagina();
 { const sel = document.getElementById("pLang"); if (sel) { sel.value = LANG; sel.onchange = () => mudarIdioma(sel.value); } }
 import { JumpCounter, MET_PULO, kcal, comida, ritmoDe } from "./jump-counter.js";
@@ -20,7 +21,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 44;
+var VERSAO = 45;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -124,7 +125,7 @@ function sairLocal() {
   saveProfile();
   history = [];
   pending = [];
-  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas"].forEach((k) => {
+  ["rj.token", "rj.user", "rj.hist", "rj.pending", "rj.guest", "rj.altura", "rj.moedas", "rj.aulas", "rj.aulasVistas", "rj.aulasAviso"].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {
@@ -148,6 +149,8 @@ function show(id) {
   if (id === "home") renderHome();
   if (id === "history") renderHistory();
   if (id === "rank") loadRank();
+  if (id === "aulas") aulas.mostrar();
+  else if (precisaComprar()) mostrarPaywall(); // sem assinatura, só as aulas grátis ficam abertas
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
 // ---- exercício escolhido: "corda" (saltos) ou um de EXERCICIOS
@@ -1797,8 +1800,14 @@ function precisaComprar() {
 function mostrarPaywall() {
   $("pwEmail").textContent = user ? user.email : "";
   $("pwComprar").href = cobranca.url || "/conheca.html";
+  $("pwAulas").hidden = !aulas.temGratis();
   $("paywall").hidden = false;
 }
+$("pwAulas").addEventListener("click", () => {
+  $("paywall").hidden = true;
+  show("aulas");
+});
+var aulas = criarAulas({ $, api, apiBase: API, store, esc, toast, show, temConta: () => !!token, precisaComprar, comprar: mostrarPaywall });
 $("pwJa").addEventListener("click", async () => {
   $("pwJa").disabled = true;
   const r = await api("/api/me").catch(() => null);
@@ -1874,6 +1883,9 @@ function entrar() {
   renderExercicio();
   renderProfile();
   show("home");
+  aulas.carregar().then(() => {
+    if (!$("paywall").hidden) $("pwAulas").hidden = !aulas.temGratis();
+  });
   if (precisaAceitar()) return abrirAceite();
   if (!profile.boas && $("paywall").hidden) abrirBoas();
 }
