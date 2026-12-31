@@ -11,7 +11,7 @@ import { BONUS, moedasDe, pintarMoeda } from "./moedas.js";
 import { somCorda } from "./rope-sound.js";
 import { FUNDOS, fundoValido, carregarFundo, criarFundo } from "./fundo.js";
 import { EXERCICIOS, ContadorExercicio, ContadorMisto, desenharProfundidade, exercicioValido, nomeReps } from "./exercicios.js";
-import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
+import { podeGravar, saida, prepararGravacao, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
 
 var NADA = new Proxy(function() {
 }, { get: (t, k) => k === "style" || k === "dataset" ? {} : k === "classList" ? { add() {
@@ -19,7 +19,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 40;
+var VERSAO = 43;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -581,6 +581,24 @@ async function ligarRecorte(lmk, sim) {
   comRecorte = sim;
 }
 var loading = null;
+// Arquivos do detector (~9 MB na 1ª vez; depois ficam guardados no celular). Baixam assim que o app abre.
+var MODELO = "/model/pose_landmarker_lite.task";
+var MODELO_GOOGLE = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task";
+var arquivos = null;
+function baixarDetector() {
+  if (arquivos) return arquivos;
+  const pegar = async (url) => {
+    const r = await fetch(url), b = r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+    if (!b || b.length < 1e6) throw new Error("modelo");
+    return b;
+  };
+  const p = arquivos = Promise.all([
+    import("/vendor/mediapipe/vision_bundle.mjs").then(async (m) => ({ PoseLandmarker: m.PoseLandmarker, fileset: await m.FilesetResolver.forVisionTasks("/vendor/mediapipe/wasm") })),
+    pegar(MODELO).catch(() => pegar(MODELO_GOOGLE))
+  ]).then(([m, modelo]) => ({ ...m, modelo }));
+  p.catch(() => { arquivos = null; });
+  return p;
+}
 var delegateAtual = "";
 var soCPU = (() => {
   try {
@@ -594,16 +612,9 @@ async function loadModel(onStatus) {
   if (loading) return loading;
   loading = (async () => {
     onStatus(t("Carregando o detector de movimento\u2026"));
-    const { FilesetResolver, PoseLandmarker } = await import("/vendor/mediapipe/vision_bundle.mjs");
-    const fileset = await FilesetResolver.forVisionTasks("/vendor/mediapipe/wasm");
-    let url = "/model/pose_landmarker_lite.task";
-    try {
-      const h = await fetch(url, { method: "HEAD" });
-      if (!h.ok || +h.headers.get("content-length") < 1e6) throw 0;
-    } catch {
-      url = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task";
-    }
-    const opts = (d) => ({ baseOptions: { modelAssetPath: url, delegate: d }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.5 });
+    const { PoseLandmarker, fileset, modelo } = await baixarDetector();
+    const recorte = fundoValido(profile.fundo);
+    const opts = (d) => ({ baseOptions: { modelAssetBuffer: modelo.slice(), delegate: d }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.5, outputSegmentationMasks: recorte });
     if (!soCPU) {
       try {
         landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU"));
@@ -615,6 +626,9 @@ async function loadModel(onStatus) {
       landmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU"));
       delegateAtual = "CPU";
     }
+    comRecorte = recorte;
+    arquivos = null; // libera a memória do modelo; se precisar de novo, vem do cache
+    aquecer(landmarker);
     return landmarker;
   })();
   try {
@@ -623,9 +637,23 @@ async function loadModel(onStatus) {
     loading = null;
   }
 }
+// A 1ª detecção é a mais lenta (o celular prepara a placa de vídeo): faz uma em branco antes de o treino precisar.
+function aquecer(lmk) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 640;
+    c.height = 480;
+    c.getContext("2d").fillRect(0, 0, 640, 480);
+    const r = lmk.detectForVideo(c, performance.now());
+    (r.segmentationMasks || []).forEach((m) => m.close());
+  } catch {
+  }
+}
+setTimeout(() => baixarDetector().catch(() => {
+}), 0);
 setTimeout(() => loadModel(() => {
 }).catch(() => {
-}), 1500);
+}), 800);
 function trocarParaCPU() {
   soCPU = true;
   try {
@@ -648,7 +676,9 @@ var FOLGA_MS = 3e3;
 var MANTER_POSE_MS = 800;
 var POSICAO_MS = 600;
 var TOLERA_FALHA_MS = 400;
-var REINICIAR_MS = 700;
+// Reiniciar o rastreio refaz o detector inteiro e para a imagem por um instante: só quando a pessoa some de verdade,
+// e cada vez mais espaçado enquanto ela não volta.
+var REINICIAR_MS = 2500;
 var dicaAberta = false;
 var estadoAtual = "";
 function estado(tipo) {
@@ -705,7 +735,7 @@ async function temImagem(ms) {
   const fim = performance.now() + ms;
   while (performance.now() < fim) {
     if (video.readyState >= 2 && video.videoWidth > 0) return true;
-    await esperar(100);
+    await esperar(30);
   }
   return false;
 }
@@ -774,6 +804,25 @@ function mostrarContagem(n, ex) {
   void el.offsetWidth;
   el.classList.add("pop");
 }
+// Mostra a câmera assim que ela abre, enquanto o detector ainda carrega. Para sozinha quando o treino assume a tela.
+function mostrarCamera(sess) {
+  const passo = () => {
+    if (sess !== W.sess || W.running) return;
+    requestAnimationFrame(passo);
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw) return;
+    const cw = innerWidth, ch = innerHeight, sc = Math.max(cw / vw, ch / vh);
+    if (cv.width !== Math.round(cw * DPR_CAM()) || cv.height !== Math.round(ch * DPR_CAM())) fit();
+    ctx.save();
+    ctx.translate(cw, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, (cw - vw * sc) / 2, (ch - vh * sc) / 2, vw * sc, vh * sc);
+    ctx.fillStyle = "rgba(0,0,0,.28)";
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.restore();
+  };
+  passo();
+}
 async function startWorkout() {
   if (precisaComprar()) return mostrarPaywall();
   if (!$("workout").hidden) return;
@@ -782,6 +831,8 @@ async function startWorkout() {
     actx.resume && actx.resume();
   } catch {
   }
+  if (profile.gravar) prepararGravacao(actx);
+  fit(); // apaga a imagem do treino anterior
   $("workout").hidden = false;
   $("stop").hidden = true;
   $("hFood").textContent = t("Continue pulando\u2026");
@@ -805,6 +856,7 @@ async function startWorkout() {
   try {
     msg(t("Abrindo a c\xE2mera\u2026"));
     if (!await abrirCamera(sess)) return;
+    mostrarCamera(sess);
     if (ex) {
       if (!(profile.dicasEx || {})[ex]) {
         profile.dicasEx = { ...profile.dicasEx, [ex]: 1 };
@@ -844,18 +896,12 @@ async function startWorkout() {
     fundo = null;
   }
   if (sess !== W.sess) return;
-  try {
-    W.lock = await navigator.wakeLock?.request("screen");
-  } catch {
-  }
-  if (sess !== W.sess) {
-    try {
-      W.lock && W.lock.release();
-    } catch {
-    }
-    W.lock = null;
-    return;
-  }
+  // tela sempre acesa: pede sem esperar a resposta, para não atrasar a câmera
+  navigator.wakeLock?.request("screen").then((l) => {
+    if (sess !== W.sess) l.release().catch(() => {});
+    else W.lock = l;
+  }).catch(() => {
+  });
   const upPulo = { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05;
   const counter = ex === "misto" ? new ContadorMisto(profile.sens, upPulo) : ex ? new ContadorExercicio(ex, profile.sens) : new JumpCounter({ up: upPulo });
   const kcalAgora = () => ex === "misto" ? kcalPartes(counter.partes(active)) : kcalDe(active, profile.kg, ex);
@@ -877,7 +923,7 @@ async function startWorkout() {
   let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
   let t0 = 0, active = 0, lastTick = 0, lastSeen = 0, lastJumpAt = 0, lastVT = -1, paused = false;
-  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reiniciando = false, lmUlt = null, lmUltT = 0;
+  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reinicios = 0, reiniciando = false, lmUlt = null, lmUltT = 0;
   let quadroNovo = true, ultimoQuadroT = performance.now(), reconectando = false, reconexoes = 0, errosSeguidos = 0, trocandoCPU = false, proxDet = 0, msDet = 30;
   const vigiarQuadros = () => {
     if (!video.requestVideoFrameCallback) return;
@@ -916,8 +962,9 @@ async function startWorkout() {
   };
   if (W.stream) W.stream.getVideoTracks().forEach((t) => t.addEventListener("ended", aoTerminarTrilha));
   const reiniciarRastreio = (now) => {
-    if (reiniciando || now - ultimoReinicio < 1500) return;
+    if (reiniciando || now - ultimoReinicio < REINICIAR_MS * 2 ** Math.min(reinicios, 4)) return;
     reiniciando = true;
+    reinicios++;
     ultimoReinicio = now;
     lmUlt = null;
     const fim = () => {
@@ -1057,7 +1104,7 @@ async function startWorkout() {
     const lmD = torsoOk ? lm : run && boa && now - boaT < MANTER_POSE_MS ? boa : null, swD = torsoOk ? sw : swBoa;
     const P = (i) => [ox + lmD[i].x * vw * sc, oy + lmD[i].y * vh * sc];
     if (novo) {
-      if (torsoOk) semCorpoDesde = 0;
+      if (torsoOk) semCorpoDesde = reinicios = 0;
       else {
         if (!semCorpoDesde) semCorpoDesde = now;
         if (now - semCorpoDesde > REINICIAR_MS) reiniciarRastreio(now);
