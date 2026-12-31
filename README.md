@@ -1,5 +1,10 @@
 # Ronald Jump — app de saltos pela câmera (PWA)
 
+> **Onde editar (desde a v23):** o código do app fica em `src/`. Os arquivos `app.js` e `entrar.js` da raiz são
+> gerados a partir dele: edite `src/` e rode `npm install` (uma vez) e `npm run montar`. Envie `src/` e os arquivos
+> gerados juntos no mesmo commit, porque o Railway entrega os arquivos da raiz como estão. As pastas antigas do iCloud
+> (`RONALD JUMP/v24`, `atualizacao-*`) estão desatualizadas (v21) e não devem mais ser usadas.
+
 App para celular (iPhone e Android) que usa a câmera frontal para detectar o corpo, contar os saltos,
 estimar calorias, guardar o histórico e mostrar o ranking mundial. Tudo roda no navegador, instalável
 na tela inicial como um app. A identidade visual (logo, preto, amarelo e laranja) vem da sua marca.

@@ -1,0 +1,2 @@
+// Tema escolhido no Perfil (Noite, Azul Ronald ou Brasa), aplicado antes de pintar a página.
+(function () { var t = 'noite'; try { t = localStorage.getItem('rj.tema') || 'noite'; } catch (e) {} if (!/^(noite|azul|brasa)$/.test(t)) t = 'noite'; document.documentElement.dataset.tema = t; var c = { noite: '#000000', azul: '#0a1424', brasa: '#0d0d0d' }[t]; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = c; })();
