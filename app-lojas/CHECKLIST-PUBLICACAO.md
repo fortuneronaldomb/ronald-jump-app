@@ -1,51 +1,50 @@
 # Checklist para publicar o Ronald Jump nas lojas
 
-Situação em 10/12/2026: o app está **montado e pronto para compilar**, mas
-**nada foi enviado** à App Store nem à Google Play.
+Situação em 31/12/2026: o app das lojas foi **atualizado para a versão 40**, a
+mesma que está no ar em app.ronaldjump.com.br (exercícios, contagem ao lado da
+pessoa, treino sem linhas no corpo, fundos de cidade, gravar o treino, temas e
+abertura animada). Ele está **pronto para compilar**, mas **nada foi enviado**
+à App Store nem à Google Play.
 
-Atualização em 15/12/2026: entrou a **fase 1 de saúde e relógios** (Apple Saúde,
-Health Connect, app do Apple Watch e app do Wear OS). Isso traz itens novos,
-marcados com 🆕 e reunidos no item 9. Abaixo, o que ainda falta,
-separado por quem faz.
+Histórico: 10/12 primeira versão (v22) · 15/12 saúde e relógios (item 9) ·
+16/12 compilou no Mac do Ronaldo · 31/12 atualizado para a v40 (item 10).
 
 Legenda: ✅ pronto · ⬜ falta fazer · ⚠️ precisa de decisão
 
 ---
 
-## 1. Decisão principal: como cobrar dentro das lojas ⚠️
+## 1. Decisão principal: como cobrar a assinatura dentro das lojas ⚠️
 
-Hoje o Ronald Jump é vendido pela Hotmart (pagamento único, acesso vitalício).
-As lojas têm regras próprias para venda de acesso a conteúdo digital:
+O Ronald Jump passou a ser **assinatura** (mensal e anual) pela Hotmart, e quem
+já usa continua de graça. As lojas têm regras próprias para vender acesso digital:
 
-- **Apple (App Store):** o desbloqueio de recursos digitais precisa ser pela
-  compra dentro do app da Apple. No Brasil, desde a mudança anunciada pela Apple
-  em junho de 2026 (iOS 26.5 em diante), também é possível ter um link para
-  comprar fora do app, mas a Apple cobra 15% sobre vendas feitas até 7 dias
-  depois do toque no link (10% no Small Business Program), exige que a compra
-  pela Apple também seja oferecida, proíbe o link para menores de 18 anos e
-  exige relatório mensal. Fonte: [Alterações no iOS no Brasil](https://developer.apple.com/br/support/app-distribution-in-brazil/).
-- **Google Play:** venda de acesso digital tem que usar o Google Play Billing.
-  O programa de cobrança alternativa / ofertas externas, na página oficial
-  consultada hoje, **não inclui o Brasil**. Fonte: [Google Play Console Help](https://support.google.com/googleplay/android-developer/answer/17161464?hl=en).
+- **Apple (App Store):** o desbloqueio precisa ser pela compra dentro do app da
+  Apple. No Brasil (iOS 26.5 em diante) também pode haver um link para assinar
+  fora do app, mas a Apple cobra 15% (10% no Small Business Program) sobre as
+  vendas feitas até 7 dias depois do toque, exige que a assinatura pela Apple
+  também seja oferecida, proíbe o link para menores de 18 anos e pede relatório
+  mensal. Fonte: [Alterações no iOS no Brasil](https://developer.apple.com/br/support/app-distribution-in-brazil/).
+- **Google Play:** assinatura vendida no app tem que usar o Google Play Billing.
+  A cobrança alternativa ainda **não vale para o Brasil**; pela página oficial,
+  o "resto do mundo" entra em 30/09/2027. Fonte: [Google Play Console Help](https://support.google.com/googleplay/android-developer/answer/16954621).
+- Em assinaturas, Apple e Google ficam com **15%** (pequenas empresas, ou
+  depois do primeiro ano de assinatura) a **30%**.
 
-**O que muda no app:** a versão que está no ar (v22) não tem tela de compra,
-então o app das lojas sai como **grátis com conta**. A tela de compra pela
-Hotmart que está sendo preparada (v23) **não pode aparecer** no app das lojas
-do jeito que está (botão para pagar na Hotmart).
+**Proteção que já está no app das lojas:** se a cobrança for ligada no
+servidor, a tela "Libere seu Ronald Jump" aparece **sem** o botão "Comprar
+agora" e sem o texto da Hotmart (as lojas recusam app com botão para pagar fora).
+Quem já assina pelo site entra normalmente.
 
 Caminhos possíveis:
-1. **Compra dentro do app nas lojas + Hotmart no site** (recomendado):
-   mesmo produto "acesso vitalício", e a conta fica liberada nos dois lugares.
-   Apple/Google ficam com 15% (programa para pequenas empresas) a 30%.
-2. **App das lojas grátis** e o acesso pago só pelo site: simples, mas quem
-   baixar da loja usa de graça.
-3. **App das lojas só para quem já comprou (só login)**: arriscado; a Apple
-   costuma recusar quando o app não deixa comprar dentro dele.
-
-Enquanto isso não for decidido, dá para publicar a versão grátis (caminho 2)
-como teste, ou esperar.
-
----
+1. **Assinatura dentro do app nas lojas + Hotmart no site** (recomendado):
+   os mesmos planos (mensal e anual) nos três lugares, e a conta fica liberada
+   onde a pessoa assinar. Exige programar a compra dentro do app e o servidor
+   conferir as compras da Apple e do Google.
+2. **App das lojas grátis** enquanto a cobrança estiver desligada no oficial
+   (como hoje): dá para publicar já, e a assinatura nas lojas entra numa
+   atualização.
+3. **App das lojas só para quem já assina (só login):** arriscado; a Apple
+   costuma recusar quando o app não deixa assinar dentro dele.
 
 ## 2. Contas de desenvolvedor (Ronaldo) ⬜
 
@@ -67,9 +66,9 @@ como teste, ou esperar.
 ## 3. Quem vai compilar (gerar o arquivo do app) ⬜
 
 - **Android:** qualquer computador com Android Studio. Gera um arquivo `.aab`.
-- **iPhone:** precisa de um **Mac** com Xcode. Sem Mac, dá para usar um serviço
-  de compilação na nuvem (por exemplo Codemagic ou Ionic Appflow), ou um
-  programador com Mac.
+- **iPhone:** precisa de um **Mac** com Xcode. ✅ O Mac do Ronaldo já tem tudo
+  instalado e compilou o app em 16/12 (pasta ~/RonaldJump/ronald-jump-app).
+  Para a v40, basta atualizar a pasta e rodar `npm run ios` / `npm run android`.
 - ⬜ **Chave de assinatura do Android** (arquivo `.jks`): criar uma vez e
   **guardar com muito cuidado** (cópia fora do computador). Ative o
   "Play App Signing" no Console, assim o Google guarda a chave principal.
@@ -88,8 +87,8 @@ como teste, ou esperar.
   o logo original em alta (PNG ou vetor) para refazer.
 - ✅ Excluir conta dentro do app (exigência da Apple e do Google) — já existe em
   Perfil > Excluir minha conta.
-- ⬜ **Página na web para excluir conta** (o Google pede um link): a página
-  `/excluir-conta` está na v23, ainda não publicada.
+- ✅ **Página na web para excluir conta** (o Google pede um link):
+  `https://app.ronaldjump.com.br/excluir-conta.html` já está no ar.
 - ⬜ Testar o app de verdade em um iPhone e um Android (câmera, login, ranking,
   excluir conta) antes de enviar. Aqui só foi testado no navegador com câmera
   simulada: abriu, carregou o detector com o modelo interno e ligou a câmera.
@@ -224,9 +223,31 @@ O que o app faz agora (só no app das lojas, não no site):
 
 ---
 
+## 10. Novidades da v40 no app das lojas 🆕
+
+- ✅ Entraram os fundos de cidade, temas, abertura animada e as fontes novas.
+- ✅ Agachamento, rosca e flexão funcionam como no site. No **Apple Saúde /
+  Health Connect** só a parte de **pular corda** é gravada (o app de saúde
+  registra o treino como "pular corda", e agachamento não é isso).
+- ⬜ No relógio, o número ao vivo mostra também agachamentos/flexões, mas o
+  texto do relógio diz "pulos". Ajuste simples, se quiser.
+- ✅ Gravar o treino: o iPhone agora tem o aviso de permissão para **salvar o
+  vídeo na galeria** (sem ele o app fecha quando a pessoa toca em "Salvar vídeo").
+- ⬜ Testar no aparelho: gravar e compartilhar o vídeo do treino (dentro do app
+  nativo o compartilhamento pode se comportar diferente do navegador).
+- ⬜ **Lembretes para pular** (em preparo no site com notificações da web): no
+  app das lojas isso precisa ser feito com notificação agendada no próprio
+  aparelho (plugin `@capacitor/local-notifications`). No app das lojas o cartão
+  de lembretes do site fica escondido.
+- ⬜ A correção do travamento da gravação e da demora da câmera no iPhone está
+  sendo feita em outra conversa: quando for para o oficial, é só rodar
+  `npm run montar` de novo para o app das lojas receber.
+
+---
+
 ## Ordem sugerida
 
-1. Decidir o item 1 (como cobrar).
+1. Decidir o item 1 (como cobrar a assinatura nas lojas).
 2. Abrir as contas de desenvolvedor (item 2).
 3. Mandar o logo em alta resolução e os dados da empresa.
 4. Compilar e testar em celulares e relógios reais (itens 3, 4 e 9).

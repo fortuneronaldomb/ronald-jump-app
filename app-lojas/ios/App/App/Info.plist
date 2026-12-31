@@ -35,6 +35,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>O Ronald Jump usa a câmera para contar seus saltos em tempo real. O vídeo é analisado só no seu iPhone: nada é gravado nem enviado.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Para salvar na sua galeria o vídeo e a imagem do seu treino quando você escolher salvar.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Se você ativar, o Ronald Jump salva cada treino de pular corda no app Saúde (tempo, calorias e número de pulos). Assim ele aparece junto com os dados do seu relógio.</string>
 	<key>NSHealthShareUsageDescription</key>

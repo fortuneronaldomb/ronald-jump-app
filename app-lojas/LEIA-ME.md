@@ -16,7 +16,7 @@ treinos salvos e ranking, no servidor `https://app.ronaldjump.com.br`.
 | Projeto iPhone (`ios/`) | Pronto para abrir no Xcode (precisa de um Mac) |
 | Identificador do app | `br.com.ronaldjump.app` (iguais nas duas lojas) |
 | Nome na tela do celular | Ronald Jump |
-| Versão | 1.22.0 (número de build 1) |
+| Versão | 1.40.0 (número de build 1), igual à v40 do site |
 | Câmera | Permissão pedida com o texto explicando que nada é gravado |
 | Ícones e tela de abertura | Gerados a partir do logo (fundo preto `#0a0a0a`) |
 | Orientação | Só em pé (retrato) |

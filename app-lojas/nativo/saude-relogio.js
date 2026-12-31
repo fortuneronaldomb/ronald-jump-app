@@ -48,8 +48,15 @@
       ultimo = { p: -1, s: -1, k: 0 };
     },
     // treino salvo no histórico do app: grava também no Apple Saúde / Health Connect, se ativado
-    treinoFeito: function (item) {
-      if (!ligado || !item || !(item.secs > 0)) return;
+    treinoFeito: function (itens) {
+      if (!ligado || !itens) return;
+      [].concat(itens).forEach(function (item) {
+        if (item && !item.ex && item.jumps > 0 && item.secs > 0) salvar(item);
+      });
+    }
+  };
+
+  function salvar(item) {
       var fim = item.t || Date.now();
       chamar("salvarTreino", { inicio: fim - item.secs * 1000, fim: fim, pulos: item.jumps, kcal: item.kcal })
         .catch(function (e) {
@@ -57,8 +64,7 @@
           if (/permiss/i.test(msg)) { guardar(false); marcar(false); aviso("Sem permissão no " + NOME + ". Ative de novo para voltar a salvar."); }
           else if (window.console) console.warn("RJSaude:", msg);
         });
-    }
-  };
+  }
 
   // ---------- opção no Perfil ----------
   var chave, aviso_;

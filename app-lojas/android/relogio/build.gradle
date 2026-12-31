@@ -13,7 +13,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // número diferente do app do celular (a Google Play exige números únicos na mesma página)
         versionCode 1000001
-        versionName "1.22.0"
+        versionName "1.40.0"
     }
     buildTypes {
         release {

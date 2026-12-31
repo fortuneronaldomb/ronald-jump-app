@@ -17,7 +17,10 @@ const www = path.join(aqui, 'www');
 
 // destino dentro de www  ->  arquivo solto na raiz do repositório (mesmo nome)
 const arquivos = [
-  'index.html', 'entrar.html', 'entrar.js', 'boot.js', 'style.css', 'app.js', 'privacidade.html', 'manifest.webmanifest',
+  'index.html', 'entrar.html', 'entrar.js', 'boot.js', 'style.css', 'app.js', 'privacidade.html', 'excluir-conta.html', 'manifest.webmanifest',
+  'tema.js', 'splash.js', 'site.css',
+  'fundo-paris.jpg', 'fundo-paris-mini.jpg', 'fundo-paris-noite.jpg', 'fundo-paris-noite-mini.jpg', 'fundo-londres.jpg', 'fundo-londres-mini.jpg',
+  'vendor/fonts/barlow-condensed-latin-700-normal.woff2', 'vendor/fonts/space-grotesk-latin-700-normal.woff2',
   'icons/logo.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'vendor/fonts/big-shoulders-display-latin-700-normal.woff2', 'vendor/fonts/big-shoulders-display-latin-900-normal.woff2',
   'vendor/fonts/dm-sans-latin-400-normal.woff2', 'vendor/fonts/dm-sans-latin-700-normal.woff2',
@@ -62,6 +65,8 @@ const cssNativo = `<style id="rj-nativo">
    nova versão do site, sem "Verificar atualização" (atualiza pela loja) e sem link para a versão do site */
 #ctaApp, #cta, #guia, #guiaNota, #install, #iosHint, #instCard, #instSheet, #avisoApp,
 #avisoAtu, #btnAtualizar, #atuNovidades, a[href="/estavel/"] { display: none !important; }
+/* Lojas: a compra pela Hotmart não pode aparecer no app (regras da Apple e do Google). Ver CHECKLIST, item 1. */
+#paywall p.muted, #pwComprar { display: none !important; }
 </style>`;
 for (const pagina of ['index.html', 'entrar.html', 'privacidade.html']) {
   trocar(pagina, '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">\n${cssNativo}`);
@@ -73,6 +78,8 @@ for (const pagina of ['index.html', 'entrar.html', 'privacidade.html']) {
   trocar(pagina, /<link rel="manifest"[^>]*>\n?/, '');
 }
 // privacidade.html: botão de voltar (no iPhone não existe botão "voltar" do sistema)
+trocar('excluir-conta.html', '<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">\n${cssNativo}`, { obrigatorio: false });
+trocar('excluir-conta.html', /<body([^>]*)>/, '<body$1>\n<p style="margin:16px"><a href="/" style="color:inherit">← Voltar ao app</a></p>');
 trocar('privacidade.html', /<body([^>]*)>/, '<body$1>\n<p style="margin:16px"><a href="/" style="color:inherit">← Voltar ao app</a></p>');
 
 // 3) arquivos de script: sem service worker (o app já vem com tudo dentro) e chamadas que usavam o endereço do site
@@ -92,9 +99,10 @@ trocar('index.html', '<label class="switch so-conta"><input type="checkbox" id="
   '    <p class="muted" id="pRelogio" hidden></p>');
 const RJ = 'window.RJSaude && window.RJSaude.';
 trocar('app.js', '  $("workout").hidden = false;\n  $("stop").hidden = true;', '  $("workout").hidden = false;\n  ' + RJ + 'inicio();\n  $("stop").hidden = true;');
-trocar('app.js', '      const k = kcal(active, profile.kg);\n      $("hTime").textContent = mmss(active);', '      const k = kcal(active, profile.kg);\n      ' + RJ + 'aoVivo(counter.count, active, k);\n      $("hTime").textContent = mmss(active);');
+trocar('app.js', '      const k = kcalAgora();\n', '      const k = kcalAgora();\n      ' + RJ + 'aoVivo(counter.count, active, k);\n');
 trocar('app.js', '  W.running = false;\n  cancelAnimationFrame(W.raf);', '  W.running = false;\n  ' + RJ + 'fim();\n  cancelAnimationFrame(W.raf);');
-trocar('app.js', 'history.unshift(item);', 'history.unshift(item);\n  ' + RJ + 'treinoFeito(item);');
+// grava no app de saúde só a parte de pular corda (agachamento, rosca e flexão não são "pular corda")
+trocar('app.js', 'history.unshift(...itens);', 'history.unshift(...itens);\n  ' + RJ + 'treinoFeito(itens);');
 
 if (faltam.length) { console.error('Não consegui montar o app. Ajustes que não encaixaram (o código do app mudou):\n - ' + faltam.join('\n - ')); process.exit(1); }
 for (const a of avisos) console.warn('Aviso (sem problema): ' + a);
