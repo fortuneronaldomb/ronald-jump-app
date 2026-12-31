@@ -20,7 +20,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 44;
+var VERSAO = 46;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -427,10 +427,11 @@ for (const [id, f] of Object.entries(FUNDOS)) {
   b.type = "button";
   b.setAttribute("role", "radio");
   b.dataset.fundo = id;
+  i.loading = "lazy";
   i.src = f.mini;
   i.alt = "";
   b.append(i, t(f.nome));
-  $("fundos").append(b);
+  $("fundos-" + f.grupo).append(b);
 }
 document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListener("click", () => {
   profile.fundo = b.dataset.fundo;

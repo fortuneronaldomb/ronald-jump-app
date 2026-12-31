@@ -465,12 +465,17 @@ var en_default = {
   "Fundo do treino": "Workout background",
   "Minha casa": "My place",
   Paris: "Paris",
-  "Paris \xE0 noite": "Paris at night",
-  Londres: "London",
+  "Rio de Janeiro": "Rio de Janeiro",
+  "Nova York": "New York",
+  Cidades: "Cities",
+  Academias: "Gyms",
+  Academia: "Gym",
+  Quadra: "Court",
+  "Fundos do treino: Paris, Rio de Janeiro, Nova York, academia e quadra": "Workout backgrounds: Paris, Rio de Janeiro, New York, gym and court",
+  "Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flex\xF5es que voc\xEA fez": "When you finish and share a workout, it shows the jumps, squats and push-ups you did",
   "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
   "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
   "Fundo do treino mais natural: contorno melhor em volta de voc\xEA, luz da cidade e sombra no ch\xE3o": "More natural workout background: cleaner outline around you, city light and a shadow on the ground",
-  "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London",
   "Tudo junto": "All together",
   "Pulo, agachamento e flex\xE3o": "Jumps, squats and push-ups",
   repeti\u00E7\u00E3o: "rep",
@@ -3474,11 +3479,14 @@ function somCorda(a, periodoMs = 500, volume = 1) {
 }
 
 // src/fundo.js
-var FUNDOS = {
-  paris: { nome: "Paris", foto: "/fundo-paris.jpg", mini: "/fundo-paris-mini.jpg", luz: [1.03, 1.01, 0.98] },
-  "paris-noite": { nome: "Paris \xE0 noite", foto: "/fundo-paris-noite.jpg", mini: "/fundo-paris-noite-mini.jpg", luz: [0.88, 0.84, 0.86] },
-  londres: { nome: "Londres", foto: "/fundo-londres.jpg", mini: "/fundo-londres-mini.jpg", luz: [0.98, 1, 1.03] }
-};
+var lugar = (id, grupo, nome, luz) => [id, { nome, grupo, luz, foto: `/fundo-${id}.jpg`, mini: `/fundo-${id}-mini.jpg` }];
+var FUNDOS = Object.fromEntries([
+  lugar("paris", "cidades", "Paris", [1.03, 1.01, 0.98]),
+  lugar("rio", "cidades", "Rio de Janeiro", [1.05, 0.99, 0.9]),
+  lugar("nova-york", "cidades", "Nova York", [0.98, 0.94, 0.92]),
+  lugar("academia", "academias", "Academia", [0.89, 0.92, 0.98]),
+  lugar("quadra", "academias", "Quadra", [0.99, 0.95, 0.9])
+]);
 var fundoValido = (id) => Object.prototype.hasOwnProperty.call(FUNDOS, id);
 var fotos = {};
 function carregarFundo(id) {
@@ -4337,7 +4345,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 44;
+var VERSAO = 46;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4744,10 +4752,11 @@ for (const [id, f] of Object.entries(FUNDOS)) {
   b.type = "button";
   b.setAttribute("role", "radio");
   b.dataset.fundo = id;
+  i.loading = "lazy";
   i.src = f.mini;
   i.alt = "";
   b.append(i, t(f.nome));
-  $("fundos").append(b);
+  $("fundos-" + f.grupo).append(b);
 }
 document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListener("click", () => {
   profile.fundo = b.dataset.fundo;
