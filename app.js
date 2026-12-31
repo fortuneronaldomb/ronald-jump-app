@@ -465,25 +465,17 @@ var en_default = {
   "Fundo do treino": "Workout background",
   "Minha casa": "My place",
   Paris: "Paris",
-  "Paris \xE0 noite": "Paris at night",
-  Londres: "London",
   "Rio de Janeiro": "Rio de Janeiro",
   "Nova York": "New York",
-  Roma: "Rome",
-  Dubai: "Dubai",
-  T\u00F3quio: "Tokyo",
   Cidades: "Cities",
   Academias: "Gyms",
-  Muscula\u00E7\u00E3o: "Weights",
-  Crossfit: "CrossFit",
-  Boxe: "Boxing",
+  Academia: "Gym",
   Quadra: "Court",
-  "Novos fundos: Rio, Nova York, Roma, Dubai, T\xF3quio e quatro academias": "New backgrounds: Rio, New York, Rome, Dubai, Tokyo and four gyms",
+  "Fundos do treino: Paris, Rio de Janeiro, Nova York, academia e quadra": "Workout backgrounds: Paris, Rio de Janeiro, New York, gym and court",
   "Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flex\xF5es que voc\xEA fez": "When you finish and share a workout, it shows the jumps, squats and push-ups you did",
   "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem.": "This phone got slow with the background. I switched back to the camera image so no reps are missed.",
   "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
   "Fundo do treino mais natural: contorno melhor em volta de voc\xEA, luz da cidade e sombra no ch\xE3o": "More natural workout background: cleaner outline around you, city light and a shadow on the ground",
-  "Troque o fundo do treino: pule em Paris, em Paris \xE0 noite ou em Londres": "Change your workout background: jump in Paris, Paris at night or London",
   "Tudo junto": "All together",
   "Pulo, agachamento e flex\xE3o": "Jumps, squats and push-ups",
   repeti\u00E7\u00E3o: "rep",
@@ -3490,16 +3482,9 @@ function somCorda(a, periodoMs = 500, volume = 1) {
 var lugar = (id, grupo, nome, luz) => [id, { nome, grupo, luz, foto: `/fundo-${id}.jpg`, mini: `/fundo-${id}-mini.jpg` }];
 var FUNDOS = Object.fromEntries([
   lugar("paris", "cidades", "Paris", [1.03, 1.01, 0.98]),
-  lugar("paris-noite", "cidades", "Paris \xE0 noite", [0.88, 0.84, 0.86]),
-  lugar("londres", "cidades", "Londres", [0.98, 1, 1.03]),
   lugar("rio", "cidades", "Rio de Janeiro", [1.05, 0.99, 0.9]),
   lugar("nova-york", "cidades", "Nova York", [0.98, 0.94, 0.92]),
-  lugar("roma", "cidades", "Roma", [1.03, 0.98, 0.93]),
-  lugar("dubai", "cidades", "Dubai", [1.01, 1, 1]),
-  lugar("toquio", "cidades", "T\xF3quio", [0.84, 0.82, 0.97]),
-  lugar("academia", "academias", "Muscula\xE7\xE3o", [0.89, 0.92, 0.98]),
-  lugar("crossfit", "academias", "Crossfit", [0.91, 0.93, 0.96]),
-  lugar("boxe", "academias", "Boxe", [0.97, 0.92, 0.87]),
+  lugar("academia", "academias", "Academia", [0.89, 0.92, 0.98]),
   lugar("quadra", "academias", "Quadra", [0.99, 0.95, 0.9])
 ]);
 var fundoValido = (id) => Object.prototype.hasOwnProperty.call(FUNDOS, id);
@@ -4762,10 +4747,6 @@ function renderFundo() {
   document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.fundo === atual)));
   carregarFundo(atual);
 }
-function mostrarFundoEscolhido() {
-  const b = document.querySelector("#fundos [aria-checked=true]"), f = b && b.parentElement;
-  if (f) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2;
-}
 for (const [id, f] of Object.entries(FUNDOS)) {
   const b = document.createElement("button"), i = document.createElement("img");
   b.type = "button";
@@ -4783,7 +4764,6 @@ document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListe
   renderFundo();
 }));
 renderFundo();
-mostrarFundoEscolhido();
 function mostrarGravar() {
   const pode = podeGravar();
   $("gravarLbl").hidden = !pode;

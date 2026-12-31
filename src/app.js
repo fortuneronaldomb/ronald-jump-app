@@ -422,11 +422,6 @@ function renderFundo() {
   document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.fundo === atual)));
   carregarFundo(atual);
 }
-// a fileira rola de lado: ao abrir, deixa à vista o fundo escolhido
-function mostrarFundoEscolhido() {
-  const b = document.querySelector("#fundos [aria-checked=true]"), f = b && b.parentElement;
-  if (f) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2;
-}
 for (const [id, f] of Object.entries(FUNDOS)) {
   const b = document.createElement("button"), i = document.createElement("img");
   b.type = "button";
@@ -444,7 +439,6 @@ document.querySelectorAll("#fundos [data-fundo]").forEach((b) => b.addEventListe
   renderFundo();
 }));
 renderFundo();
-mostrarFundoEscolhido();
 function mostrarGravar() {
   const pode = podeGravar();
   $("gravarLbl").hidden = !pode;
