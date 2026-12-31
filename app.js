@@ -529,7 +529,42 @@ var en_default = {
   "V\xEDdeo do treino mais firme no iPhone: a imagem n\xE3o para no meio da grava\xE7\xE3o": "Steadier workout video on iPhone: the picture no longer stops mid-recording",
   "A c\xE2mera aparece mais r\xE1pido ao come\xE7ar o treino": "The camera shows up faster when you start a workout",
   "Treino mais limpo: sem linhas em cima do corpo, com o n\xFAmero de pulos maior e a corda tamb\xE9m no Tudo junto": "Cleaner workout: no lines over your body, a bigger jump count, and the rope in All together too",
-  "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking"
+  "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking",
+  "Lembretes para pular": "Jump reminders",
+  "Me lembrar de pular": "Remind me to jump",
+  Hor\u00E1rio: "Time",
+  "Dias da semana": "Days of the week",
+  "Avisar de novo se eu ainda n\xE3o tiver pulado": "Remind me again if I haven't jumped yet",
+  "Hor\xE1rio do segundo aviso": "Second reminder time",
+  "Mandar um aviso de teste": "Send a test reminder",
+  "Quer um lembrete para pular?": "Want a reminder to jump?",
+  "Uma notifica\xE7\xE3o por dia, no hor\xE1rio que voc\xEA escolher.": "One notification a day, at the time you choose.",
+  Ligar: "Turn on",
+  domingo: "Sunday",
+  segunda: "Monday",
+  ter\u00E7a: "Tuesday",
+  quarta: "Wednesday",
+  quinta: "Thursday",
+  sexta: "Friday",
+  s\u00E1bado: "Saturday",
+  "Lembretes ligados: todo dia escolhido, \xE0s {0}.": "Reminders on: every chosen day at {0}.",
+  "As notifica\xE7\xF5es est\xE3o bloqueadas neste aparelho.": "Notifications are blocked on this device.",
+  "Lembretes desligados neste aparelho.": "Reminders turned off on this device.",
+  "Lembrete salvo.": "Reminder saved.",
+  "N\xE3o deu certo agora. Confira a internet e tente de novo.": "That didn't work. Check your connection and try again.",
+  "No iPhone, os lembretes s\xF3 funcionam com o app na tela inicial. Adicione, abra pelo \xEDcone e ligue aqui.": "On iPhone, reminders only work with the app on your Home Screen. Add it, open it from the icon and turn them on here.",
+  "Abra o app no navegador do celular para ligar os lembretes.": "Open the app in your phone's browser to turn on reminders.",
+  "Este navegador n\xE3o recebe lembretes. No celular, atualize o sistema ou use o Chrome (Android).": "This browser can't receive reminders. On your phone, update the system or use Chrome (Android).",
+  "As notifica\xE7\xF5es est\xE3o bloqueadas. Libere nos ajustes do celular, em Notifica\xE7\xF5es, e abra o app de novo.": "Notifications are blocked. Allow them in your phone's settings, under Notifications, then reopen the app.",
+  "Se voc\xEA j\xE1 treinou no dia, n\xE3o mandamos nada.": "If you've already worked out that day, we don't send anything.",
+  "Uma notifica\xE7\xE3o no hor\xE1rio que voc\xEA escolher. Para isso guardamos o hor\xE1rio, seu fuso e o c\xF3digo de aviso deste aparelho. Desligue quando quiser.": "One notification at the time you choose. For that we store the time, your time zone and this device's notification code. Turn it off anytime.",
+  "Deixe pelo menos um dia. Para parar tudo, desligue os lembretes.": "Keep at least one day. To stop everything, turn reminders off.",
+  "Aviso enviado. Ele chega em alguns segundos.": "Reminder sent. It arrives in a few seconds.",
+  "N\xE3o foi poss\xEDvel ligar os lembretes neste aparelho.": "Couldn't turn on reminders on this device.",
+  "Muitos testes seguidos. Tente mais tarde.": "Too many tests in a row. Try again later.",
+  "Ligue os lembretes de novo neste aparelho.": "Turn reminders on again on this device.",
+  "O aviso n\xE3o saiu. Desligue e ligue os lembretes e tente de novo.": "The reminder wasn't sent. Turn reminders off and on, then try again.",
+  "Lembretes para pular: ligue no Perfil e escolha o hor\xE1rio e os dias": "Jump reminders: turn them on in Profile and choose the time and days"
 };
 
 // src/i18n.js
@@ -4214,6 +4249,177 @@ function desenharProfundidade(ctx2, cont, cores, cw, ch) {
   ctx2.restore();
 }
 
+// src/lembretes.js
+var CHAVE2 = "rj.lembrete";
+var PADRAO = { hora: "18:00", noite: "", dias: [0, 1, 2, 3, 4, 5, 6] };
+var SIGLAS = ["D", "S", "T", "Q", "Q", "S", "S"];
+var NOMES = ["domingo", "segunda", "ter\xE7a", "quarta", "quinta", "sexta", "s\xE1bado"];
+function criarLembretes({ $: $2, api: api2, store: store2, toast: toast2, instalar, usuario, abrirPerfil }) {
+  const loja = !!window.Capacitor || !!window.RJ_API_BASE;
+  const suporta = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let chave = "", ocupado = false;
+  let conf = { ...PADRAO, ...store2.get(CHAVE2, {}) };
+  const guardar = (m) => {
+    conf = { ...conf, ...m };
+    store2.set(CHAVE2, conf);
+  };
+  const meu = () => !!conf.ligado && !!usuario() && conf.pid === usuario().pid;
+  const ativo = () => suporta && meu() && Notification.permission === "granted";
+  async function registro() {
+    if (!await navigator.serviceWorker.getRegistration()) await navigator.serviceWorker.register("/sw.js");
+    return Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error("sw")), 1e4))]);
+  }
+  async function inscricao(criar) {
+    const reg = await registro();
+    let s = await reg.pushManager.getSubscription();
+    const bytes = Uint8Array.from(atob(chave.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+    const k = s && s.options && s.options.applicationServerKey;
+    if (k && String(new Uint8Array(k)) !== String(bytes)) {
+      await s.unsubscribe();
+      s = null;
+    }
+    return s || (criar ? reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes }) : null);
+  }
+  async function enviar(m = {}) {
+    const s = await inscricao(true), j = s.toJSON(), novo = { hora: conf.hora, noite: conf.noite, dias: conf.dias, ...m };
+    const r = await api2("/api/lembrete", { method: "POST", body: { aparelho: { endpoint: s.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, ...novo, fuso: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Sao_Paulo", lang: LANG } });
+    if (!r.ok) throw new Error(r.d.erro || "");
+    guardar({ ...novo, ligado: true, pid: usuario().pid });
+    return s;
+  }
+  const falhou = (e) => toast2(e && e.message && /\s/.test(e.message) && !/^(Failed|Load|Network|Registration)/i.test(e.message) ? e.message : t("N\xE3o deu certo agora. Confira a internet e tente de novo."));
+  async function ligar() {
+    if (ocupado) return;
+    ocupado = true;
+    pintar();
+    try {
+      const p = await Notification.requestPermission();
+      if (p === "granted") {
+        await enviar();
+        toast2(tt`Lembretes ligados: todo dia escolhido, às ${conf.hora}.`);
+      } else if (p === "denied") toast2(t("As notifica\xE7\xF5es est\xE3o bloqueadas neste aparelho."));
+    } catch (e) {
+      falhou(e);
+    }
+    ocupado = false;
+    pintar();
+  }
+  async function desligar() {
+    if (ocupado) return;
+    ocupado = true;
+    pintar();
+    try {
+      const s = await inscricao(false);
+      if (s) {
+        const r = await api2("/api/lembrete", { method: "DELETE", body: { endpoint: s.endpoint } });
+        if (!r.ok) throw new Error(r.d.erro || "");
+        await s.unsubscribe();
+      }
+      guardar({ ligado: false });
+      toast2(t("Lembretes desligados neste aparelho."));
+    } catch (e) {
+      falhou(e);
+    }
+    ocupado = false;
+    pintar();
+  }
+  async function mudar(m) {
+    if (ocupado) return pintar();
+    ocupado = true;
+    try {
+      await enviar(m);
+      toast2(t("Lembrete salvo."));
+    } catch (e) {
+      falhou(e);
+    }
+    ocupado = false;
+    pintar();
+  }
+  function pintar() {
+    $2("lembCard").hidden = $2("lembTit").hidden = loja;
+    if (loja) return;
+    const inf = infoAtual(), on = ativo();
+    const precisaInstalar = !suporta && inf.ios && !inf.standalone && !inf.dentroDeApp;
+    const bloqueado = suporta && Notification.permission === "denied";
+    $2("lembOn").checked = on;
+    $2("lembOn").disabled = ocupado || !suporta || bloqueado;
+    $2("lembInst").hidden = !precisaInstalar;
+    $2("lembOpc").hidden = !on;
+    $2("lembTxt").textContent = precisaInstalar ? t("No iPhone, os lembretes s\xF3 funcionam com o app na tela inicial. Adicione, abra pelo \xEDcone e ligue aqui.") : inf.dentroDeApp ? t("Abra o app no navegador do celular para ligar os lembretes.") : !suporta ? t("Este navegador n\xE3o recebe lembretes. No celular, atualize o sistema ou use o Chrome (Android).") : bloqueado ? t("As notifica\xE7\xF5es est\xE3o bloqueadas. Libere nos ajustes do celular, em Notifica\xE7\xF5es, e abra o app de novo.") : on ? t("Se voc\xEA j\xE1 treinou no dia, n\xE3o mandamos nada.") : t("Uma notifica\xE7\xE3o no hor\xE1rio que voc\xEA escolher. Para isso guardamos o hor\xE1rio, seu fuso e o c\xF3digo de aviso deste aparelho. Desligue quando quiser.");
+    $2("lembHora").value = conf.hora;
+    $2("lembNoite").checked = !!conf.noite;
+    $2("lembNoiteLbl").hidden = !conf.noite;
+    if (conf.noite) $2("lembNoiteHora").value = conf.noite;
+    document.querySelectorAll("#lembDias button").forEach((b) => b.setAttribute("aria-pressed", String(conf.dias.includes(+b.dataset.d))));
+    convite();
+  }
+  let treinos = 0;
+  function convite(n = treinos) {
+    treinos = n;
+    $2("lembConv").hidden = loja || !suporta || !chave || !usuario() || !n || meu() || Notification.permission === "denied" || !$2("ctaApp").hidden || Date.now() - (conf.convite || 0) < 60 * 864e5;
+  }
+  $2("lembDias").innerHTML = SIGLAS.map((s, i) => `<button type="button" data-d="${i}" aria-pressed="true" aria-label="${t(NOMES[i])}">${LANG === "en" ? "SMTWTFS"[i] : s}</button>`).join("");
+  $2("lembOn").addEventListener("change", (e) => e.target.checked ? ligar() : desligar());
+  $2("lembHora").addEventListener("change", (e) => e.target.value ? mudar({ hora: e.target.value.slice(0, 5) }) : pintar());
+  $2("lembNoite").addEventListener("change", (e) => mudar({ noite: e.target.checked ? ["20:30", "21:30", "22:30"].find((h) => h > conf.hora) || "23:30" : "" }));
+  $2("lembNoiteHora").addEventListener("change", (e) => e.target.value ? mudar({ noite: e.target.value.slice(0, 5) }) : pintar());
+  $2("lembDias").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = +b.dataset.d, dias = conf.dias.includes(d) ? conf.dias.filter((x) => x !== d) : [...conf.dias, d].sort();
+    if (!dias.length) return toast2(t("Deixe pelo menos um dia. Para parar tudo, desligue os lembretes."));
+    mudar({ dias });
+  });
+  $2("lembTeste").addEventListener("click", async () => {
+    if (ocupado) return;
+    ocupado = true;
+    $2("lembTeste").disabled = true;
+    try {
+      const s = await inscricao(true), r = await api2("/api/lembrete/teste", { method: "POST", body: { endpoint: s.endpoint } });
+      if (!r.ok) throw new Error(r.d.erro || "");
+      toast2(t("Aviso enviado. Ele chega em alguns segundos."));
+    } catch (e) {
+      falhou(e);
+    }
+    ocupado = false;
+    $2("lembTeste").disabled = false;
+  });
+  $2("lembInst").addEventListener("click", instalar);
+  $2("lembConvX").addEventListener("click", () => {
+    guardar({ convite: Date.now() });
+    convite();
+  });
+  $2("lembConvBtn").addEventListener("click", async () => {
+    guardar({ convite: Date.now() });
+    await ligar();
+    if (ativo()) {
+      abrirPerfil();
+      $2("lembTit").scrollIntoView();
+    }
+  });
+  pintar();
+  return {
+    pintar,
+    convite,
+    // Ao abrir o app: a atualização de versão recria o service worker e o código do aparelho muda; aqui ele é mandado de novo.
+    async sincronizar(d) {
+      if (loja || !d || !d.chave) return;
+      chave = d.chave;
+      if (d.config && (meu() || conf.pid !== usuario().pid)) guardar({ ...d.config, ...conf.pid === usuario().pid ? {} : { ligado: false, pid: usuario().pid } });
+      pintar();
+      try {
+        if (ativo()) await enviar();
+        else if (suporta && !meu()) {
+          const reg = await navigator.serviceWorker.getRegistration(), s = reg && await reg.pushManager.getSubscription();
+          if (s) await s.unsubscribe();
+        }
+      } catch {
+      }
+      pintar();
+    }
+  };
+}
+
 // src/app.js
 traduzirPagina();
 {
@@ -4229,7 +4435,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 43;
+var VERSAO = 45;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4482,6 +4688,7 @@ function renderHome() {
     d.setDate(d.getDate() - 1);
   }
   $("sStreak").textContent = streak;
+  lembretes.convite(history.length);
   const feitos = Object.entries(exHoje);
   $("exHoje").hidden = !feitos.length;
   $("exHoje").textContent = feitos.length ? t("Hoje: ") + feitos.map(([ex, n]) => `${num(n)} ${nomeReps(ex, n)}`).join(" \xB7 ") : "";
@@ -6101,6 +6308,7 @@ async function iniciar() {
   contratoVersao = r.d.contrato || "";
   cobranca = { ativa: !!r.d.cobrancaAtiva, url: r.d.comprarUrl || "" };
   aplicarUsuario(r.d.user);
+  lembretes.sincronizar(r.d.lembrete);
   if (precisaComprar()) mostrarPaywall();
   const srv = r.d.workouts.map((w) => ({ t: w.t, jumps: w.jumps, secs: w.secs, kcal: +kcal(w.secs, profile.kg).toFixed(1) })).concat((r.d.exercicios || []).filter((w) => exercicioValido(w.ex)).map((w) => ({ t: w.t, jumps: 0, ex: w.ex, reps: w.reps, ...w.carga ? { carga: w.carga } : {}, secs: w.secs, kcal: +kcalDe(w.secs, profile.kg, w.ex).toFixed(1) })));
   const ts = new Set(srv.map((x) => x.t));
@@ -6198,6 +6406,7 @@ $("boasPular").addEventListener("click", () => {
   profile.boas = 1;
   saveProfile();
 });
+var lembretes = criarLembretes({ $, api, store, toast, instalar: () => abrirInstalar(), usuario: () => token ? user : null, abrirPerfil: () => show("profile") });
 renderExercicio();
 renderProfile();
 renderHome();
@@ -6208,6 +6417,7 @@ function atualizarInstalacao() {
   $("instStatus").textContent = inst ? t("\u2705 App instalado neste aparelho") : inf.desktop ? t("No computador ou no celular (com c\xF3digo QR)") : t("\xCDcone na tela inicial, abre como app");
   $("instBtn").hidden = inst;
   $("ctaApp").hidden = inst || Date.now() - fechadoEm < 7 * 864e5;
+  lembretes.convite();
   $("ctaAppTxt").textContent = inf.desktop ? t("Instale no computador ou escaneie o QR para usar no celular.") : t("Abre como app, sem digitar o endere\xE7o.");
 }
 async function abrirInstalar() {
@@ -6228,6 +6438,7 @@ $("instFechar").addEventListener("click", () => {
 $("ctaAppX").addEventListener("click", () => {
   store.set("rj.ctaAppFechado", Date.now());
   $("ctaApp").hidden = true;
+  lembretes.convite();
 });
 window.addEventListener("rj-instalado", () => {
   $("instSheet").hidden = true;

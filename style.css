@@ -355,3 +355,9 @@ body.convidado .so-conta{display:none!important}body:not(.convidado) .so-convida
 @media(orientation:landscape) and (max-height:480px){.tres .count,.tres .count[data-digitos]{font-size:calc(var(--lk,1)*8.5vh)}.tres [data-ex=""] .count,.tres [data-ex=""] .count[data-digitos]{font-size:calc(var(--lk,1)*15vh)}.tres .cont{margin-bottom:7px}}
 /* resultado mais alto que a tela: começa do topo e rola (centralizado cortava as contagens) */
 #result{align-items:flex-start}#result .card{margin:auto}
+/* lembretes */
+.lembDias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.lembDias button{min-height:44px;min-width:0;padding:0;border:1.5px solid var(--mid);background:var(--ink);color:var(--muted);border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+.lembDias button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--onacc)}
+#lembCard{margin-bottom:18px}#lembCard .switch{margin:4px 0}#lembCard .muted{margin:8px 0}#lembCard .field input{background:var(--ink)}
+#lembCard .switch input:disabled{opacity:.45}#lembCard #lembOpc .switch{margin:16px 0}
