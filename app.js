@@ -4065,6 +4065,9 @@ var ContadorMisto = class {
     this.livreT = 0;
     this.ultT = 0;
     this.ombros = 0;
+    this.chaoPe = [];
+    this.yPe = [];
+    this.pes = [];
   }
   get period() {
     return this.pulo.period;
@@ -4117,6 +4120,7 @@ var ContadorMisto = class {
     if (this.outraT || agora < this.livreT) return false;
     if (this.postura === "chao") return this.flex.update(lm, vw, vh, agora) && this.somar("flexao", agora);
     const pe = [P.qE, P.qD, P.tE, P.tD].every((i) => (lm[i].visibility ?? 1) > VIS_CONTANDO);
+    if (pe) this.verPes(lm, agora);
     if (pe && this.poli.update(lm, vw, vh, agora)) {
       this.pulo.rebase();
       this.livrePulo = agora + 300;
@@ -4140,7 +4144,23 @@ var ContadorMisto = class {
     }
     const qy = (lm[P.qE].y + lm[P.qD].y) / 2, qx = (lm[P.qE].x + lm[P.qD].x) / 2, ox = (lm[P.oE].x + lm[P.oD].x) / 2;
     if ([P.qE, P.qD].some((i) => (lm[i].visibility ?? 1) <= VIS_CONTANDO)) return false;
-    return this.pulo.update((oy + qy) / 2, Math.hypot((ox - qx) * prop, oy - qy), agora).jumped && this.somar("", agora);
+    const tronco = Math.hypot((ox - qx) * prop, oy - qy), pulou = this.pulo.update((oy + qy) / 2, tronco, agora).jumped;
+    if (pulou && pe && this.peAlto(agora) < tronco * Math.min(0.15, this.pulo.peak * 0.6)) return false;
+    return pulou && this.somar("", agora);
+  }
+  // quanto cada pé subiu em relação ao chão, no último meio segundo
+  verPes(lm, agora) {
+    let alto = 0;
+    [P.tE, P.tD].forEach((i, b) => {
+      const y = this.yPe[b] = this.yPe[b] === void 0 ? lm[i].y : this.yPe[b] + 0.6 * (lm[i].y - this.yPe[b]), ch = this.chaoPe[b];
+      this.chaoPe[b] = ch === void 0 ? y : ch + (y > ch ? 0.3 : 0.02) * (y - ch);
+      alto = Math.max(alto, this.chaoPe[b] - y);
+    });
+    this.pes.push([agora, alto]);
+    while (agora - this.pes[0][0] > 500) this.pes.shift();
+  }
+  peAlto(agora) {
+    return Math.max(0, ...this.pes.filter((x) => agora - x[0] <= 500).map((x) => x[1]));
   }
   somar(ex, agora) {
     this.count++;
@@ -4363,7 +4383,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 47;
+var VERSAO = 48;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
