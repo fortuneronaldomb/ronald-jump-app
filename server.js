@@ -52,9 +52,9 @@ const FLAT = !fs.existsSync(path.join(PUB, 'index.html')); // sem public/index.h
 // Moedas do treino: 1 a cada 10 saltos mais o bônus de cada marca. A mesma conta existe em src/moedas.js: mude nos dois.
 const BONUS_MOEDAS = [[50, 5], [100, 10], [200, 20], [300, 30], [500, 50], [1000, 100]];
 const moedasDe = saltos => Math.floor(saltos / 10) + BONUS_MOEDAS.reduce((s, [n, b]) => s + (saltos >= n ? b : 0), 0);
-const VERSAO_APP = 47;
+const VERSAO_APP = 48;
 // O que mudou nesta versão (aparece no app quando há atualização). Atualize a cada versão nova.
-const NOVIDADES = ['Vídeo do treino mais firme no iPhone: a imagem não para no meio da gravação', 'A câmera aparece mais rápido ao começar o treino', 'Fundos do treino: Paris, Rio de Janeiro, Nova York, academia e quadra', 'Lembretes para pular: ligue no Perfil e escolha o horário e os dias', 'Treino mais limpo: sem linhas em cima do corpo, com o número de pulos maior e a corda também no Tudo junto', 'Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos, rosca de bíceps e flexões, ou faça o treino Tudo junto', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
+const NOVIDADES = ['Vídeo do treino mais firme no iPhone: a imagem não para no meio da gravação', 'A câmera aparece mais rápido ao começar o treino', 'Polichinelo no lugar da rosca de bíceps, também no Tudo junto, e repetições livres na meta', 'Fundos do treino: Paris, Rio de Janeiro, Nova York, academia e quadra', 'Lembretes para pular: ligue no Perfil e escolha o horário e os dias', 'Treino mais limpo: sem linhas em cima do corpo, com o número de pulos maior e a corda também no Tudo junto', 'Contrato e privacidade mais claros: você escolhe se guarda o peso e se aparece no ranking', 'Ao finalizar e compartilhar o treino, aparecem os saltos, agachamentos e flexões que você fez', 'A contagem agora fica ao lado, sem cobrir você. No Tudo junto, pulos, agachamentos e flexões aparecem juntos', 'Visual novo: escolha o tema no Perfil (Noite, Azul Ronald ou Brasa)', 'Conte agachamentos e flexões, ou faça o treino Tudo junto', 'Moedas: 1 a cada 10 saltos, com bônus de 50 a 1.000. Seus treinos antigos já contam', 'Grave o treino em vídeo, com o contador na tela', 'Compartilhe o app com os amigos pelo Perfil'];
 const MODEL_FILE = path.join(PUB, 'model', 'pose_landmarker_lite.task');
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -136,7 +136,7 @@ function idxS() {
   return is.m;
 }
 const treinosDe = uid => idxS().get(uid) || [];
-const EXERCICIOS = new Set(['agachamento', 'rosca', 'flexao']); // guardados com jumps: 0 e reps: N, para não somarem no ranking de saltos
+const EXERCICIOS = new Set(['agachamento', 'polichinelo', 'flexao', 'rosca']); // guardados com jumps: 0 e reps: N, para não somarem no ranking de saltos (rosca: só de quem já fez, saiu da lista na v47)
 const cargaOk = c => (+c > 0 && +c <= 100 ? { carga: Math.round(+c * 10) / 10 } : {});
 function addScore(x) { const m = idxS(); scores.push(x); saveScores(); let a = m.get(x.id); if (!a) m.set(x.id, a = []); a.push(x); is.v = verS; }
 const saveSessions = () => persist('sessions.json', () => { const n = Date.now(); for (const k in sessions) if (sessions[k].exp < n) delete sessions[k]; return sessions; });

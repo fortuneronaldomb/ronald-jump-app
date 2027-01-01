@@ -1,4 +1,4 @@
-// Contagem de agachamento, rosca de bíceps e flexão pela câmera.
+// Contagem de agachamento, polichinelo e flexão pela câmera.
 // Cada exercício vira um número de "profundidade" (0 = posição inicial) e um ciclo
 // conta 1 repetição quando a pessoa passa do ponto e VOLTA para a posição inicial.
 // Pontos do corpo: MediaPipe Pose (x e y de 0 a 1; y cresce para baixo).
@@ -14,24 +14,28 @@ export const EXERCICIOS = {
     onde: "Apoie o celular em pé, com a câmera frontal, e fique de frente para ele, longe o bastante para aparecer o corpo inteiro, da cabeça aos pés.",
     dicas: ["Apoie o celular em pé, na altura do chão ou de uma cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Fique em pé e parado até aparecer START. Depois desça e suba: conta quando você volta a ficar em pé."]
   },
-  rosca: {
-    nome: "Rosca de bíceps", um: "rosca", varios: "roscas", met: 3.5,
-    onde: "Apoie o celular em pé, com a câmera frontal, e fique de frente para ele, com a cabeça, os braços e as mãos na tela.",
-    dicas: ["Apoie o celular em pé numa mesa ou cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, com a cabeça, os cotovelos e as mãos na tela, mesmo com os braços esticados para baixo.", "Pode subir os dois braços juntos ou um de cada vez. Conta quando o braço volta a esticar."]
+  polichinelo: {
+    nome: "Polichinelo", um: "polichinelo", varios: "polichinelos", met: 8,
+    onde: "Apoie o celular em pé, com a câmera frontal, e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela e espaço para abrir os braços.",
+    dicas: ["Apoie o celular em pé no chão ou numa cadeira, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela e espaço para abrir os braços e as pernas.", "Comece com os pés juntos e os braços para baixo. Abra as pernas e levante os braços: conta quando você fecha de novo."]
   },
+  // saiu da lista na v47 (deu lugar ao polichinelo); fica aqui só para o histórico de quem já fez
+  rosca: { antigo: true, nome: "Rosca de bíceps", um: "rosca", varios: "roscas", met: 3.5 },
   flexao: {
     nome: "Flexão", um: "flexão", varios: "flexões", met: 3.8,
     onde: "Apoie o celular no chão, de frente para você, a cerca de 1 metro. Precisa aparecer a cabeça e os ombros.",
     dicas: ["Apoie o celular no chão, encostado na parede, com a câmera da frente virada para você.", "Fique na posição de flexão a cerca de 1 metro, com a cabeça e os ombros na tela, mesmo quando descer.", "Comece com os braços esticados. Conta quando você desce e volta a esticar os braços."]
   },
-  // reconhece sozinho pulo, agachamento e flexão no mesmo treino (salvo como treinos separados)
+  // reconhece sozinho pulo, agachamento, polichinelo e flexão no mesmo treino (salvo como treinos separados)
   misto: {
     nome: "Tudo junto", um: "repetição", varios: "repetições", met: 5,
-    onde: "Pulo, agachamento e flexão no mesmo treino. Apoie o celular em pé no chão e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.",
-    dicas: ["Apoie o celular em pé no chão, encostado na parede, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Pule, agache ou faça flexão: o app reconhece quando você troca. Faça a flexão de frente para o celular, no mesmo lugar."]
+    onde: "Pulo, agachamento, polichinelo e flexão no mesmo treino. Apoie o celular em pé no chão e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.",
+    dicas: ["Apoie o celular em pé no chão, encostado na parede, com a câmera da frente virada para você.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabeça aos pés.", "Pule, agache, faça polichinelo ou flexão: o app reconhece quando você troca. Faça a flexão de frente para o celular, no mesmo lugar."]
   }
 };
 export const exercicioValido = (ex) => Object.prototype.hasOwnProperty.call(EXERCICIOS, ex);
+// os que aparecem para escolher
+export const exercicioEscolhivel = (ex) => exercicioValido(ex) && !EXERCICIOS[ex].antigo;
 // "1 flexão", "12 flexões"
 export const nomeReps = (ex, n) => t(n === 1 ? EXERCICIOS[ex].um : EXERCICIOS[ex].varios);
 
@@ -56,7 +60,7 @@ class Ciclo {
 
 const LIMITES = {
   agachamento: { alta: 0.22, normal: 0.3, baixa: 0.42, volta: 0.12, minMs: 500 },
-  rosca: { alta: 0.55, normal: 0.62, baixa: 0.72, volta: 0.28, minMs: 400 },
+  polichinelo: { alta: 0.45, normal: 0.58, baixa: 0.72, volta: 0.35, minMs: 300 },
   flexao: { alta: 0.32, normal: 0.45, baixa: 0.6, volta: 0.18, minMs: 350 }
 };
 
@@ -64,7 +68,7 @@ export class ContadorExercicio {
   constructor(ex, sens = "normal") {
     this.ex = ex; this.count = 0; this.nivel = 0; this.ultimo = 0; this.repT = -1e9;
     const l = LIMITES[ex], cfg = { passou: l[sens] || l.normal, volta: l.volta, minMs: l.minMs };
-    this.ciclos = ex === "rosca" ? [new Ciclo(cfg), new Ciclo(cfg)] : [new Ciclo(cfg)];
+    this.ciclos = [new Ciclo(cfg)];
     this.escala = [0, 0]; this.ref = null;
   }
   recomecar() { this.ciclos.forEach((c) => c.zerar()); this.ref = null; this.escala = [0, 0]; this.nivel = 0; }
@@ -75,11 +79,10 @@ export class ContadorExercicio {
     if (!lm) return { ok: false, msg: t("Procurando você… fique de frente para a câmera") };
     const min = contando ? VIS_CONTANDO : VIS, folga = contando ? 0.06 : 0;
     const ve = (i) => !!lm[i] && (lm[i].visibility ?? 1) > min && lm[i].x > -folga && lm[i].x < 1 + folga && lm[i].y > -folga && lm[i].y < 1 + folga;
-    if (this.ex === "agachamento") {
+    if (this.ex === "agachamento" || this.ex === "polichinelo") {
       const perna = (q, j, p) => ve(q) && ve(j) && ve(p);
       return { ok: (ve(P.oE) || ve(P.oD)) && (perna(P.qE, P.jE, P.tE) || perna(P.qD, P.jD, P.tD)), msg: t("Afaste-se até aparecer o corpo inteiro, da cabeça aos pés") };
     }
-    if (this.ex === "rosca") return { ok: [0, 1].some((b) => ve(P.oE + b) && ve(P.cE + b) && ve(P.pE + b)), msg: t("Mostre os braços: ombros, cotovelos e mãos na tela") };
     const largura = Math.abs(lm[P.oE].x - lm[P.oD].x) * vw / vh;
     // perto do chão o rosto pode encostar na borda: contando, bastam os ombros
     const ok = ve(P.oE) && ve(P.oD) && (contando || ve(P.nariz)) && largura > 0.08;
@@ -123,21 +126,27 @@ export class ContadorExercicio {
     return fez;
   }
 
-  rosca(lm, prop, agora) {
-    const ombros = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
-    let fez = false;
-    for (let b = 0; b < 2; b++) {
-      const o = lm[P.oE + b], ct = lm[P.cE + b], pu = lm[P.pE + b], c = this.ciclos[b];
-      if ([o, ct, pu].some((p) => (p.visibility ?? 1) < VIS_CONTANDO)) { if (agora - c.pt > 1500) c.zerar(); continue; }
-      const braco = Math.hypot((o.x - ct.x) * prop, o.y - ct.y), alvo = Math.max(braco, ombros * 0.8);
-      this.escala[b] = this.escala[b] ? this.escala[b] + 0.15 * (alvo - this.escala[b]) : alvo;
-      const e = this.escala[b];
-      if (ct.y - o.y < e * 0.45) { c.zerar(); continue; } // cotovelo levantado: não é rosca
-      // -1 = mão embaixo do cotovelo (braço esticado); +1 = mão no ombro
-      const s = Math.max(-1, Math.min(1, (ct.y - pu.y) / e));
-      if (c.update((s + 1) / 2, agora) && agora - this.repT > 450) fez = true; // os dois braços juntos valem 1
-      if (this.preso(c, agora, 8000)) c.zerar();
-    }
+  // Precisa das duas coisas juntas: braços para cima E pés afastados. Pulo de corda não tem nenhuma.
+  polichinelo(lm, prop, agora) {
+    const c = this.ciclos[0], v = (i) => lm[i].visibility ?? 1;
+    const larg = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    if (!(larg > 0.02)) return false;
+    this.escala[0] = this.escala[0] ? this.escala[0] + 0.1 * (larg - this.escala[0]) : larg;
+    const e = this.escala[0];
+    // 0 = mão embaixo, perto do quadril; 1 = mão acima da cabeça. Mão fora da tela: usa o cotovelo.
+    const lados = [0, 1].map((b) => v(P.pE + b) > VIS_CONTANDO ? ((lm[P.oE + b].y - lm[P.pE + b].y) / e + 1) / 1.6
+      : v(P.cE + b) > VIS_CONTANDO ? (lm[P.oE + b].y - lm[P.cE + b].y) / e + 0.6 : null).filter((x) => x !== null);
+    if (!lados.length) return false;
+    const braco = Math.min(...lados), pes = Math.abs(lm[P.tE].x - lm[P.tD].x) * prop / e;
+    if (!this.ref) this.ref = { braco, pes: Math.min(pes, 1.2) };
+    const r = this.ref;
+    r.braco += (braco < r.braco ? 0.3 : 0.03) * (braco - r.braco);
+    if (!c.dentro) r.pes = Math.min(1.2, r.pes + (pes < r.pes ? 0.3 : 0.02) * (pes - r.pes));
+    // começou a abrir: mãos acima da altura em que se gira a corda, com os pés se afastando
+    this.subindo = braco > Math.max(0.4, r.braco + 0.1) && pes > r.pes + 0.12;
+    const perna = (pes - r.pes) / 0.7;
+    const fez = c.update(c.dentro ? Math.max(braco, perna / 2) : Math.min(braco, perna), agora);
+    if (this.preso(c, agora, 5000)) this.recomecar();
     return fez;
   }
 
@@ -173,26 +182,30 @@ export class ContadorExercicio {
   }
 }
 
-// Pulo, agachamento e flexão juntos. Primeiro vê a postura (em pé ou deitado de frente):
-// deitado só conta flexão; em pé conta agachamento e pulo, e levantar do agachamento não vale pulo.
+// Pulo, agachamento, polichinelo e flexão juntos. Primeiro vê a postura (em pé ou deitado de frente):
+// deitado só conta flexão; em pé conta agachamento, polichinelo e pulo.
+// Levantar do agachamento e os saltinhos do polichinelo (braços subindo) não valem pulo.
 const EM_PE = 1.9, DEITADO = 1.5; // altura dos ombros até os tornozelos, em larguras de ombro
+export const EXS_MISTO = ["", "agachamento", "polichinelo", "flexao"];
 export class ContadorMisto {
   constructor(sens, up) {
     this.ex = "misto"; this.count = 0; this.atual = ""; this.pulou = false;
     this.pulo = new JumpCounter({ up });
     this.agacha = new ContadorExercicio("agachamento", sens);
+    this.poli = new ContadorExercicio("polichinelo", sens);
     this.flex = new ContadorExercicio("flexao", sens);
     this.feitos = {}; this.peso = {}; this.postura = "pe"; this.outraT = 0; this.livreT = 0; this.ultT = 0; this.ombros = 0;
   }
   get period() { return this.pulo.period; }
   get saltos() { return this.feitos[""] || 0; }
   get doAtual() { return this.feitos[this.atual] || 0; }
-  get fundo() { return (this.postura === "pe" ? this.agacha : this.flex).fundo; }
-  get nivel() { return (this.postura === "pe" ? this.agacha : this.flex).nivel; }
+  get daVez() { return this.postura !== "pe" ? this.flex : this.poli.nivel > this.agacha.nivel ? this.poli : this.agacha; }
+  get fundo() { return this.daVez.fundo; }
+  get nivel() { return this.daVez.nivel; }
   // a corda aparece em pé, no começo e enquanto pula; some no agachamento e na flexão
   get mostraCorda() {
     const c = this.agacha.ciclos[0];
-    return this.postura === "pe" && !this.outraT && this.atual === "" && !c.dentro && !(c.v > 0.16);
+    return this.postura === "pe" && !this.outraT && this.atual === "" && !c.dentro && !(c.v > 0.16) && !this.poli.subindo;
   }
   posicao(lm, vw, vh, contando) {
     if (!contando || !lm) return this.agacha.posicao(lm, vw, vh, false);
@@ -210,12 +223,15 @@ export class ContadorMisto {
     else if (!this.outraT) this.outraT = agora;
     else if (agora - this.outraT > 300) {
       this.postura = parece; this.outraT = 0;
-      this.agacha.recomecar(); this.flex.recomecar(); this.pulo.rebase();
+      this.agacha.recomecar(); this.poli.recomecar(); this.flex.recomecar(); this.pulo.rebase();
       this.livreT = agora + 500; // termina de se ajeitar antes de contar
     }
     if (this.outraT || agora < this.livreT) return false;
     if (this.postura === "chao") return this.flex.update(lm, vw, vh, agora) && this.somar("flexao", agora);
     const pe = [P.qE, P.qD, P.tE, P.tD].every((i) => (lm[i].visibility ?? 1) > VIS_CONTANDO);
+    if (pe && this.poli.update(lm, vw, vh, agora)) { this.pulo.rebase(); this.livrePulo = agora + 300; return this.somar("polichinelo", agora); }
+    if (pe && this.poli.subindo) this.livrePulo = agora + 300;
+    if (pe && this.poli.fundo) { this.pulo.rebase(); return false; } // aberto no polichinelo: o quadril baixa, mas não é agachamento
     if (this.agacha.update(lm, vw, vh, agora)) { this.pulo.rebase(); this.livrePulo = agora + 350; return this.somar("agachamento", agora); }
     const c = this.agacha.ciclos[0];
     if (pe && (c.dentro || c.v > 0.16)) this.livrePulo = agora + 350;
@@ -231,10 +247,10 @@ export class ContadorMisto {
     this.ultT = agora;
     return true;
   }
-  // tempo do treino dividido entre os exercícios: [{ ex: "" (pulo) | "agachamento" | "flexao", n, secs }]
+  // tempo do treino dividido entre os exercícios: [{ ex: "" (pulo) | "agachamento" | "polichinelo" | "flexao", n, secs }]
   partes(secs) {
     const tot = Object.values(this.peso).reduce((a, b) => a + b, 0) || 1;
-    return ["", "agachamento", "flexao"].filter((ex) => this.feitos[ex]).map((ex) => ({ ex, n: this.feitos[ex], secs: secs * this.peso[ex] / tot }));
+    return EXS_MISTO.filter((ex) => this.feitos[ex]).map((ex) => ({ ex, n: this.feitos[ex], secs: secs * this.peso[ex] / tot }));
   }
 }
 
