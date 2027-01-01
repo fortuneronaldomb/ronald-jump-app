@@ -533,6 +533,8 @@ var en_default = {
   "Peso apagado da conta. Ele fica s\xF3 neste celular.": "Weight deleted from your account. It stays on this phone only.",
   "Aceito em {0}, vers\xE3o {1}": "Accepted on {0}, version {1}",
   "N\xE3o foi poss\xEDvel baixar agora.": "Couldn't download right now.",
+  "V\xEDdeo do treino mais firme no iPhone: a imagem n\xE3o para no meio da grava\xE7\xE3o": "Steadier workout video on iPhone: the picture no longer stops mid-recording",
+  "A c\xE2mera aparece mais r\xE1pido ao come\xE7ar o treino": "The camera shows up faster when you start a workout",
   "Treino mais limpo: sem linhas em cima do corpo, com o n\xFAmero de pulos maior e a corda tamb\xE9m no Tudo junto": "Cleaner workout: no lines over your body, a bigger jump count, and the rope in All together too",
   "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking",
   "Lembretes para pular": "Jump reminders",
@@ -2926,9 +2928,9 @@ function detectar(ua = "", { standalone = false, maxTouch = 0, platform = "" } =
   const dentroDeApp = /Instagram|FBAN|FBAV|FB_IAB|Snapchat|TikTok|MicroMessenger|Line\//i.test(ua);
   const edge = /edg(?:e|a|ios)?\//i.test(ua), opera = /opr\/|opios/i.test(ua), firefox = /firefox|fxios/i.test(ua);
   const chrome = /chrome|crios|chromium/i.test(ua) && !edge && !opera && !firefox;
-  const safari = /safari/i.test(ua) && !/chrome|crios|fxios|edgios|edg\/|opios|opr\/|android|gsa\//i.test(ua);
+  const safari2 = /safari/i.test(ua) && !/chrome|crios|fxios|edgios|edg\/|opios|opr\/|android|gsa\//i.test(ua);
   const ipad = /ipad/i.test(ua) || platform === "MacIntel" && maxTouch > 1, samsung = /SamsungBrowser/i.test(ua);
-  return { ios, ipad, samsung, android, desktop: !ios && !android, movel: ios || android, dentroDeApp, edge, firefox, chrome, safari, standalone };
+  return { ios, ipad, samsung, android, desktop: !ios && !android, movel: ios || android, dentroDeApp, edge, firefox, chrome, safari: safari2, standalone };
 }
 function guiaPara(inf, { pronto = false } = {}) {
   if (inf.standalone) return null;
@@ -3121,36 +3123,38 @@ var saida = (a) => a.rjSaida || a.destination;
 var par = (n) => 2 * Math.round(n / 2);
 var pad = (n) => String(Math.floor(n)).padStart(2, "0");
 var g = null;
+var medidas = () => {
+  const w = innerWidth, h = innerHeight, k = LADO2 / Math.min(w, h);
+  return { w: par(w * k), h: par(h * k) };
+};
+var safari = () => /^((?!chrome|chromium|android|crios).)*applewebkit/i.test(navigator.userAgent) || /iPhone|iPad|iPod/.test(navigator.userAgent);
+var fabrica = null;
+async function prepararGravacao(actx2) {
+  if (fabrica || !safari() || typeof VideoEncoder === "undefined" || typeof AudioEncoder === "undefined") return;
+  try {
+    const m = await import("/video-mp4.js");
+    if (actx2 && actx2.audioWorklet && !actx2.rjFita) {
+      await actx2.audioWorklet.addModule("/som-do-video.js");
+      actx2.rjFita = true;
+    }
+    if (await m.suporta({ ...medidas(), bits: BITS, taxa: actx2 ? actx2.sampleRate : 48e3 })) fabrica = m;
+  } catch (e) {
+    console.error("gravador", e);
+  }
+}
 function iniciarGravacao({ camadas, lerEstado, actx: actx2, tema, aoLimite }) {
   descartarGravacao();
   if (!podeGravar()) return false;
-  const w = innerWidth, h = innerHeight, k = LADO2 / Math.min(w, h);
-  const c = document.createElement("canvas");
-  c.width = par(w * k);
-  c.height = par(h * k);
+  const c = document.createElement("canvas"), { w, h } = medidas();
+  c.width = w;
+  c.height = h;
   const x = c.getContext("2d", { alpha: false });
-  const s = { c, x, camadas, lerEstado, tema, aoLimite, partes: [], raf: 0, ultimo: 0, gravados: 0, tick: 0, ult: [], popT: [], logo: new Image(), rec: null, stream: null, som: null, fonte: getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif" };
+  const s = { c, x, camadas, lerEstado, tema, aoLimite, partes: [], raf: 0, ultimo: 0, gravados: 0, tick: 0, ult: [], popT: [], logo: new Image(), rec: null, mp4: null, pausado: false, stream: null, som: null, actx: actx2, fonte: getComputedStyle(document.documentElement).getPropertyValue("--disp") || "sans-serif" };
   s.logo.src = "/icons/logo.png";
   try {
-    s.stream = c.captureStream(FPS);
-    if (actx2 && actx2.state === "running") {
-      const alto = actx2.createGain(), fita = actx2.createMediaStreamDestination();
-      alto.connect(actx2.destination);
-      alto.connect(fita);
-      actx2.rjSaida = alto;
-      s.som = { actx: actx2, alto };
-      fita.stream.getAudioTracks().forEach((a) => s.stream.addTrack(a));
-    }
-    const mimeType = TIPOS.find((m) => MediaRecorder.isTypeSupported(m));
-    s.rec = new MediaRecorder(s.stream, { mimeType, videoBitsPerSecond: BITS, audioBitsPerSecond: 128e3 });
-    s.rec.ondataavailable = (e) => {
-      if (e.data && e.data.size) s.partes.push(e.data);
-    };
-    s.rec.onerror = () => {
-      s.falhou = true;
-    };
     desenhar(s, performance.now());
-    s.rec.start(5e3);
+    if (fabrica) ligarMp4(s);
+    else ligarNavegador(s);
   } catch (e) {
     console.error("gravador", e);
     soltar(s);
@@ -3164,15 +3168,20 @@ function iniciarGravacao({ camadas, lerEstado, actx: actx2, tema, aoLimite }) {
     const agora = performance.now();
     if (agora - s.ultimo < 1e3 / FPS - 4) return;
     s.ultimo = agora;
-    if (s.rec.state !== "recording") {
+    if (s.pausado || s.fim || !s.mp4 && s.rec.state !== "recording") {
       s.tick = agora;
       return;
     }
     s.gravados += (agora - s.tick) / 1e3;
     s.tick = agora;
     desenhar(s, agora);
+    if (s.mp4) {
+      s.mp4.quadro(s.gravados);
+      if (s.gravados > 4 && !s.mp4.pacotes) trocarGravador(s);
+    }
     if (s.gravados >= LIMITE_S) {
-      try {
+      s.fim = true;
+      if (s.rec) try {
         s.rec.stop();
       } catch {
       }
@@ -3182,43 +3191,135 @@ function iniciarGravacao({ camadas, lerEstado, actx: actx2, tema, aoLimite }) {
   laco();
   return true;
 }
+function copiarSom(s, destino) {
+  const { actx: actx2 } = s, alto = actx2.createGain();
+  alto.connect(actx2.destination);
+  alto.connect(destino);
+  actx2.rjSaida = alto;
+  const mudo = actx2.createConstantSource();
+  mudo.offset.value = 0;
+  mudo.connect(alto);
+  mudo.start();
+  s.som = { actx: actx2, alto, mudo };
+}
+function ligarMp4(s) {
+  const { actx: actx2 } = s, comSom = !!(actx2 && actx2.rjFita && actx2.state === "running");
+  const mp4 = s.mp4 = fabrica.criarMp4({
+    canvas: s.c,
+    bits: BITS,
+    fps: FPS,
+    taxa: comSom ? actx2.sampleRate : 0,
+    aoErro: (e) => {
+      if (s.mp4 !== mp4) return;
+      console.error("gravador", e);
+      if (g === s && s.gravados < 5) trocarGravador(s);
+      else s.fim = true;
+    }
+  });
+  if (!comSom) return;
+  const fita = new AudioWorkletNode(actx2, "som-do-video", { numberOfInputs: 1, numberOfOutputs: 1 });
+  fita.port.onmessage = (e) => {
+    if (g === s && s.mp4 === mp4 && !s.pausado && !s.fim) mp4.som(e.data, s.gravados + (performance.now() - s.tick) / 1e3);
+  };
+  copiarSom(s, fita);
+  fita.connect(actx2.destination);
+  s.som.fita = fita;
+}
+function trocarGravador(s) {
+  s.mp4.cancelar();
+  s.mp4 = null;
+  fabrica = null;
+  soltarSom(s);
+  s.gravados = 0;
+  try {
+    ligarNavegador(s);
+    if (s.pausado) s.rec.pause();
+  } catch (e) {
+    console.error("gravador", e);
+    s.falhou = s.fim = true;
+  }
+}
+function ligarNavegador(s) {
+  const { actx: actx2 } = s;
+  s.stream = s.c.captureStream(FPS);
+  if (actx2 && actx2.state === "running") {
+    const fita = actx2.createMediaStreamDestination();
+    copiarSom(s, fita);
+    fita.stream.getAudioTracks().forEach((a) => s.stream.addTrack(a));
+  }
+  const mimeType = TIPOS.find((m) => MediaRecorder.isTypeSupported(m));
+  s.rec = new MediaRecorder(s.stream, { mimeType, videoBitsPerSecond: BITS, audioBitsPerSecond: 128e3 });
+  s.rec.ondataavailable = (e) => {
+    if (e.data && e.data.size) s.partes.push(e.data);
+  };
+  s.rec.onerror = () => {
+    s.falhou = true;
+  };
+  s.rec.start(1e3);
+}
 function pausarGravacao(sim) {
   if (!g) return;
-  try {
+  g.pausado = sim;
+  if (g.rec) try {
     if (sim && g.rec.state === "recording") g.rec.pause();
     else if (!sim && g.rec.state === "paused") g.rec.resume();
   } catch {
   }
 }
+function soltarSom(s) {
+  if (!s.som) return;
+  const { actx: actx2, alto, mudo, fita } = s.som;
+  s.som = null;
+  actx2.rjSaida = null;
+  if (fita) {
+    fita.port.onmessage = null;
+    fita.disconnect();
+  }
+  setTimeout(() => {
+    try {
+      mudo.stop();
+      alto.disconnect();
+    } catch {
+    }
+  }, 4e3);
+}
 function soltar(s) {
   cancelAnimationFrame(s.raf);
-  if (s.som) {
-    s.som.actx.rjSaida = null;
-    setTimeout(() => {
-      try {
-        s.som.alto.disconnect();
-      } catch {
-      }
-    }, 4e3);
-  }
+  soltarSom(s);
   if (s.stream) s.stream.getTracks().forEach((a) => a.stop());
 }
 function descartarGravacao() {
   const s = g;
   g = null;
   if (!s) return;
-  s.rec.ondataavailable = null;
-  try {
-    if (s.rec.state !== "inactive") s.rec.stop();
-  } catch {
+  if (s.mp4) s.mp4.cancelar();
+  if (s.rec) {
+    s.rec.ondataavailable = null;
+    try {
+      if (s.rec.state !== "inactive") s.rec.stop();
+    } catch {
+    }
   }
   soltar(s);
 }
 async function terminarGravacao() {
   const s = g;
   if (!s) return null;
-  if (s.rec.state === "recording") desenhar(s, performance.now());
+  if (!s.fim) desenhar(s, performance.now());
   g = null;
+  if (s.mp4) {
+    if (!s.fim) s.mp4.quadro(s.gravados + 1 / FPS);
+    soltar(s);
+    const blob2 = await Promise.race([s.mp4.fechar().catch((e) => {
+      console.error("gravador", e);
+      return null;
+    }), new Promise((ok) => setTimeout(ok, 2e4, null))]);
+    return blob2 && blob2.size >= 2e4 ? new File([blob2], nomeDoVideo("mp4"), { type: "video/mp4" }) : null;
+  }
+  if (!s.rec) {
+    soltar(s);
+    return null;
+  }
   if (s.rec.state !== "inactive") {
     await new Promise((ok) => {
       s.rec.addEventListener("stop", ok, { once: true });
@@ -3234,9 +3335,11 @@ async function terminarGravacao() {
   const tipo = (s.rec.mimeType || "video/mp4").split(";")[0];
   const blob = new Blob(s.partes, { type: tipo });
   if (s.falhou || blob.size < 2e4) return null;
+  return new File([blob], nomeDoVideo(/webm/.test(tipo) ? "webm" : "mp4"), { type: tipo });
+}
+function nomeDoVideo(ext) {
   const d = /* @__PURE__ */ new Date();
-  const nome = `ronald-jump-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}h${pad(d.getMinutes())}`;
-  return new File([blob], nome + (/webm/.test(tipo) ? ".webm" : ".mp4"), { type: tipo });
+  return `ronald-jump-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}h${pad(d.getMinutes())}.${ext}`;
 }
 function texto(x, txt, px, py, fonte, cor, alinhar = "center") {
   x.font = fonte;
@@ -4434,7 +4537,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 49;
+var VERSAO = 50;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4989,6 +5092,25 @@ async function ligarRecorte(lmk, sim) {
   comRecorte = sim;
 }
 var loading = null;
+var MODELO = "/model/pose_landmarker_lite.task";
+var MODELO_GOOGLE = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task";
+var arquivos = null;
+function baixarDetector() {
+  if (arquivos) return arquivos;
+  const pegar = async (url) => {
+    const r = await fetch(url), b = r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+    if (!b || b.length < 1e6) throw new Error("modelo");
+    return b;
+  };
+  const p = arquivos = Promise.all([
+    import("/vendor/mediapipe/vision_bundle.mjs").then(async (m) => ({ PoseLandmarker: m.PoseLandmarker, fileset: await m.FilesetResolver.forVisionTasks("/vendor/mediapipe/wasm") })),
+    pegar(MODELO).catch(() => pegar(MODELO_GOOGLE))
+  ]).then(([m, modelo]) => ({ ...m, modelo }));
+  p.catch(() => {
+    arquivos = null;
+  });
+  return p;
+}
 var delegateAtual = "";
 var soCPU = (() => {
   try {
@@ -5002,16 +5124,9 @@ async function loadModel(onStatus) {
   if (loading) return loading;
   loading = (async () => {
     onStatus(t("Carregando o detector de movimento\u2026"));
-    const { FilesetResolver, PoseLandmarker } = await import("/vendor/mediapipe/vision_bundle.mjs");
-    const fileset = await FilesetResolver.forVisionTasks("/vendor/mediapipe/wasm");
-    let url = "/model/pose_landmarker_lite.task";
-    try {
-      const h = await fetch(url, { method: "HEAD" });
-      if (!h.ok || +h.headers.get("content-length") < 1e6) throw 0;
-    } catch {
-      url = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task";
-    }
-    const opts = (d) => ({ baseOptions: { modelAssetPath: url, delegate: d }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.5 });
+    const { PoseLandmarker, fileset, modelo } = await baixarDetector();
+    const recorte = fundoValido(profile.fundo);
+    const opts = (d) => ({ baseOptions: { modelAssetBuffer: modelo.slice(), delegate: d }, runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.5, outputSegmentationMasks: recorte });
     if (!soCPU) {
       try {
         landmarker = await PoseLandmarker.createFromOptions(fileset, opts("GPU"));
@@ -5023,6 +5138,9 @@ async function loadModel(onStatus) {
       landmarker = await PoseLandmarker.createFromOptions(fileset, opts("CPU"));
       delegateAtual = "CPU";
     }
+    comRecorte = recorte;
+    arquivos = null;
+    aquecer(landmarker);
     return landmarker;
   })();
   try {
@@ -5031,9 +5149,22 @@ async function loadModel(onStatus) {
     loading = null;
   }
 }
+function aquecer(lmk) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 640;
+    c.height = 480;
+    c.getContext("2d").fillRect(0, 0, 640, 480);
+    const r = lmk.detectForVideo(c, performance.now());
+    (r.segmentationMasks || []).forEach((m) => m.close());
+  } catch {
+  }
+}
+setTimeout(() => baixarDetector().catch(() => {
+}), 0);
 setTimeout(() => loadModel(() => {
 }).catch(() => {
-}), 1500);
+}), 800);
 function trocarParaCPU() {
   soCPU = true;
   try {
@@ -5056,7 +5187,7 @@ var FOLGA_MS = 3e3;
 var MANTER_POSE_MS = 800;
 var POSICAO_MS = 600;
 var TOLERA_FALHA_MS = 400;
-var REINICIAR_MS = 700;
+var REINICIAR_MS = 2500;
 var dicaAberta = false;
 var estadoAtual = "";
 function estado(tipo) {
@@ -5113,7 +5244,7 @@ async function temImagem(ms) {
   const fim = performance.now() + ms;
   while (performance.now() < fim) {
     if (video.readyState >= 2 && video.videoWidth > 0) return true;
-    await esperar(100);
+    await esperar(30);
   }
   return false;
 }
@@ -5181,6 +5312,24 @@ function mostrarContagem(n, ex) {
   void el.offsetWidth;
   el.classList.add("pop");
 }
+function mostrarCamera(sess) {
+  const passo = () => {
+    if (sess !== W.sess || W.running) return;
+    requestAnimationFrame(passo);
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw) return;
+    const cw = innerWidth, ch = innerHeight, sc = Math.max(cw / vw, ch / vh);
+    if (cv.width !== Math.round(cw * DPR_CAM()) || cv.height !== Math.round(ch * DPR_CAM())) fit();
+    ctx.save();
+    ctx.translate(cw, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, (cw - vw * sc) / 2, (ch - vh * sc) / 2, vw * sc, vh * sc);
+    ctx.fillStyle = "rgba(0,0,0,.28)";
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.restore();
+  };
+  passo();
+}
 async function startWorkout() {
   if (precisaComprar()) return mostrarPaywall();
   if (!$("workout").hidden) return;
@@ -5189,6 +5338,8 @@ async function startWorkout() {
     actx.resume && actx.resume();
   } catch {
   }
+  if (profile.gravar) prepararGravacao(actx);
+  fit();
   $("workout").hidden = false;
   $("stop").hidden = true;
   $("hFood").textContent = t("Continue pulando\u2026");
@@ -5212,6 +5363,7 @@ async function startWorkout() {
   try {
     msg(t("Abrindo a c\xE2mera\u2026"));
     if (!await abrirCamera(sess)) return;
+    mostrarCamera(sess);
     if (ex) {
       if (!(profile.dicasEx || {})[ex]) {
         profile.dicasEx = { ...profile.dicasEx, [ex]: 1 };
@@ -5251,18 +5403,12 @@ async function startWorkout() {
     fundo = null;
   }
   if (sess !== W.sess) return;
-  try {
-    W.lock = await navigator.wakeLock?.request("screen");
-  } catch {
-  }
-  if (sess !== W.sess) {
-    try {
-      W.lock && W.lock.release();
-    } catch {
-    }
-    W.lock = null;
-    return;
-  }
+  navigator.wakeLock?.request("screen").then((l) => {
+    if (sess !== W.sess) l.release().catch(() => {
+    });
+    else W.lock = l;
+  }).catch(() => {
+  });
   const upPulo = { alta: 0.035, normal: 0.05, baixa: 0.07 }[profile.sens] || 0.05;
   const counter = ex === "misto" ? new ContadorMisto(profile.sens, upPulo) : ex ? new ContadorExercicio(ex, profile.sens) : new JumpCounter({ up: upPulo });
   const kcalAgora = () => ex === "misto" ? kcalPartes(counter.partes(active)) : kcalDe(active, profile.kg, ex);
@@ -5284,7 +5430,7 @@ async function startWorkout() {
   let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
   let t0 = 0, active = 0, lastTick = 0, lastSeen = 0, lastJumpAt = 0, lastVT = -1, paused = false;
-  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reiniciando = false, lmUlt = null, lmUltT = 0, lmUltQ = 0, tQuadro = 0;
+  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reinicios = 0, reiniciando = false, lmUlt = null, lmUltT = 0, lmUltQ = 0, tQuadro = 0;
   let quadroNovo = true, ultimoQuadroT = performance.now(), reconectando = false, reconexoes = 0, errosSeguidos = 0, trocandoCPU = false, proxDet = 0, msDet = 30;
   const vigiarQuadros = () => {
     if (!video.requestVideoFrameCallback) return;
@@ -5324,8 +5470,9 @@ async function startWorkout() {
   };
   if (W.stream) W.stream.getVideoTracks().forEach((t2) => t2.addEventListener("ended", aoTerminarTrilha));
   const reiniciarRastreio = (now) => {
-    if (reiniciando || now - ultimoReinicio < 1500) return;
+    if (reiniciando || now - ultimoReinicio < REINICIAR_MS * 2 ** Math.min(reinicios, 4)) return;
     reiniciando = true;
+    reinicios++;
     ultimoReinicio = now;
     lmUlt = null;
     const fim = () => {
@@ -5478,7 +5625,7 @@ async function startWorkout() {
     const lmD = torsoOk ? lm : run && boa && now - boaT < MANTER_POSE_MS ? boa : null, swD = torsoOk ? sw : swBoa;
     const P2 = (i) => [ox + lmD[i].x * vw * sc, oy + lmD[i].y * vh * sc];
     if (novo) {
-      if (torsoOk) semCorpoDesde = 0;
+      if (torsoOk) semCorpoDesde = reinicios = 0;
       else {
         if (!semCorpoDesde) semCorpoDesde = now;
         if (now - semCorpoDesde > REINICIAR_MS) reiniciarRastreio(now);
