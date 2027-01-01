@@ -533,6 +533,8 @@
     "Peso apagado da conta. Ele fica s\xF3 neste celular.": "Weight deleted from your account. It stays on this phone only.",
     "Aceito em {0}, vers\xE3o {1}": "Accepted on {0}, version {1}",
     "N\xE3o foi poss\xEDvel baixar agora.": "Couldn't download right now.",
+    "V\xEDdeo do treino mais firme no iPhone: a imagem n\xE3o para no meio da grava\xE7\xE3o": "Steadier workout video on iPhone: the picture no longer stops mid-recording",
+    "A c\xE2mera aparece mais r\xE1pido ao come\xE7ar o treino": "The camera shows up faster when you start a workout",
     "Treino mais limpo: sem linhas em cima do corpo, com o n\xFAmero de pulos maior e a corda tamb\xE9m no Tudo junto": "Cleaner workout: no lines over your body, a bigger jump count, and the rope in All together too",
     "Contrato e privacidade mais claros: voc\xEA escolhe se guarda o peso e se aparece no ranking": "Clearer agreement and privacy: choose whether to store your weight and appear in the ranking",
     "Lembretes para pular": "Jump reminders",
