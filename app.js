@@ -571,7 +571,8 @@ var en_default = {
   "Muitos testes seguidos. Tente mais tarde.": "Too many tests in a row. Try again later.",
   "Ligue os lembretes de novo neste aparelho.": "Turn reminders on again on this device.",
   "O aviso n\xE3o saiu. Desligue e ligue os lembretes e tente de novo.": "The reminder wasn't sent. Turn reminders off and on, then try again.",
-  "Lembretes para pular: ligue no Perfil e escolha o hor\xE1rio e os dias": "Jump reminders: turn them on in Profile and choose the time and days"
+  "Lembretes para pular: ligue no Perfil e escolha o hor\xE1rio e os dias": "Jump reminders: turn them on in Profile and choose the time and days",
+  "A corda do treino agora fica presa nas suas m\xE3os": "The workout rope now stays attached to your hands"
 };
 
 // src/i18n.js
@@ -3933,6 +3934,56 @@ function criarFundo(id) {
   };
 }
 
+// src/maos.js
+var LADOS = { l: { ombro: 11, cotovelo: 13, pulso: 15, mindinho: 17, indicador: 19 }, r: { ombro: 12, cotovelo: 14, pulso: 16, mindinho: 18, indicador: 20 } };
+var VISTA = 0.25;
+var ADIANTA_MS = 130;
+var SEGURA_MS = 900;
+var mistura = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+function lerMao(P2, lm, L2) {
+  const ve = (i) => lm[i] && (lm[i].visibility ?? 1) > VISTA;
+  if (!ve(L2.pulso)) return null;
+  const pulso = P2(L2.pulso);
+  if (ve(L2.indicador) && ve(L2.mindinho)) return mistura(pulso, mistura(P2(L2.indicador), P2(L2.mindinho), 0.5), 0.7);
+  return ve(L2.cotovelo) ? mistura(P2(L2.cotovelo), pulso, 1.2) : pulso;
+}
+function seguirMaos() {
+  const maos = {};
+  return (P2, lm, largura, tQuadro, novo) => {
+    const oL = P2(11), oR = P2(12), meio = mistura(oL, oR, 0.5), saida2 = {};
+    for (const k of ["l", "r"]) {
+      const L2 = LADOS[k], fora = Math.sign((k === "l" ? oL : oR)[0] - meio[0]) || 1;
+      const solta = [(k === "l" ? oL : oR)[0] + fora * largura * 0.35, meio[1] + largura * 1.5];
+      const lida = lerMao(P2, lm, L2);
+      let m = maos[k];
+      if (!m) m = maos[k] = { p: lida || solta, lida: null, v: [0, 0], t: tQuadro, dir: [fora, 0], rel: null };
+      if (novo) {
+        if (lida) {
+          const dt2 = tQuadro - m.t;
+          if (m.lida && dt2 > 0 && dt2 < 300) m.v = mistura(m.v, [(lida[0] - m.lida[0]) / dt2, (lida[1] - m.lida[1]) / dt2], 0.7);
+          else if (dt2 >= 300) m.v = [0, 0];
+          const longe = Math.hypot(lida[0] - m.p[0], lida[1] - m.p[1]) / largura;
+          m.p = mistura(m.p, lida, Math.min(1, 0.35 + longe * 8));
+          m.lida = lida;
+          m.t = tQuadro;
+          const c = P2(L2.cotovelo), d = [(lida[0] - c[0]) / largura + fora * 0.3, (lida[1] - c[1]) / largura], n = Math.hypot(d[0], d[1]) || 1;
+          m.dir = mistura(m.dir, [d[0] / n, d[1] / n], 0.4);
+        } else {
+          const guardada = m.rel ? [meio[0] + m.rel[0] * largura, meio[1] + m.rel[1] * largura] : solta;
+          m.p = tQuadro - m.t < SEGURA_MS ? guardada : mistura(m.p, solta, 0.15);
+          m.v = [0, 0];
+          m.lida = null;
+        }
+        m.rel = [(m.p[0] - meio[0]) / largura, (m.p[1] - meio[1]) / largura];
+      }
+      const dt = Math.min(ADIANTA_MS, Math.max(0, tQuadro - m.t)), passo = Math.hypot(m.v[0], m.v[1]) * dt, f = passo > largura * 0.5 ? largura * 0.5 / passo : 1;
+      const x = m.p[0] + m.v[0] * dt * f, y = m.p[1] + m.v[1] * dt * f;
+      saida2[k] = { x, y, dir: m.dir };
+    }
+    return saida2;
+  };
+}
+
 // src/exercicios.js
 var P = { nariz: 0, oE: 11, oD: 12, cE: 13, cD: 14, pE: 15, pD: 16, qE: 23, qD: 24, jE: 25, jD: 26, tE: 27, tD: 28 };
 var VIS = 0.4;
@@ -4486,7 +4537,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 49;
+var VERSAO = 50;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -5379,12 +5430,13 @@ async function startWorkout() {
   let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
   let t0 = 0, active = 0, lastTick = 0, lastSeen = 0, lastJumpAt = 0, lastVT = -1, paused = false;
-  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reinicios = 0, reiniciando = false, lmUlt = null, lmUltT = 0;
+  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reinicios = 0, reiniciando = false, lmUlt = null, lmUltT = 0, lmUltQ = 0, tQuadro = 0;
   let quadroNovo = true, ultimoQuadroT = performance.now(), reconectando = false, reconexoes = 0, errosSeguidos = 0, trocandoCPU = false, proxDet = 0, msDet = 30;
   const vigiarQuadros = () => {
     if (!video.requestVideoFrameCallback) return;
     const gen = W.rvfc = (W.rvfc || 0) + 1;
-    const marca = () => {
+    const marca = (_, info) => {
+      tQuadro = info && info.mediaTime > 0 ? info.mediaTime * 1e3 : performance.now();
       if (gen !== W.rvfc || sess !== W.sess) return;
       quadroNovo = true;
       ultimoQuadroT = performance.now();
@@ -5441,6 +5493,8 @@ async function startWorkout() {
   const ondas = [];
   chaoY = null;
   let cordaOp = 1;
+  const maosDe = seguirMaos(), comCorda = profile.rope && (!ex || ex === "misto");
+  const parada = document.createElement("canvas"), paradaX = parada.getContext("2d");
   let ultimoH = 0;
   msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
@@ -5455,7 +5509,7 @@ async function startWorkout() {
     const vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || reconectando) return;
     const sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
-    let lm = null, novo = false;
+    let lm = null, novo = false, imagem = video, segura = false;
     if (!reiniciando && !trocandoCPU && now >= proxDet && (quadroNovo || video.currentTime !== lastVT)) {
       quadroNovo = false;
       lastVT = video.currentTime;
@@ -5463,6 +5517,14 @@ async function startWorkout() {
       try {
         if (fundo) lm = fundo.detectar(lmk, video, now);
         else {
+          if (comCorda && phase === "run") {
+            if (parada.width !== vw || parada.height !== vh) {
+              parada.width = vw;
+              parada.height = vh;
+            }
+            paradaX.drawImage(video, 0, 0, vw, vh);
+            imagem = parada;
+          }
           const r = lmk.detectForVideo(video, now);
           lm = r.landmarks && r.landmarks[0] || null;
         }
@@ -5493,6 +5555,7 @@ async function startWorkout() {
       proxDet = now + Math.max(25, msDet + Math.max(15, msDet * 0.5));
       lmUlt = lm;
       lmUltT = now;
+      lmUltQ = tQuadro;
       const lento = !!fundo && fundo.pesado(gasto);
       if (lento || fundo && fundo.semRecorte()) {
         fundo = null;
@@ -5501,6 +5564,10 @@ async function startWorkout() {
         toast(t(lento ? "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem." : "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera."));
       }
     } else if (lmUlt && now - lmUltT < 150) lm = lmUlt;
+    if (!novo && comCorda && !fundo && lmUlt && phase === "run" && msDet > LENTO_CORDA_MS && now - lmUltT < 400 && parada.width === vw) {
+      imagem = parada;
+      segura = true;
+    }
     ctx.save();
     ctx.clearRect(0, 0, cw, ch);
     const comFundo = !!fundo && fundo.pronto() && (phase === "run" || fundo.temPessoa());
@@ -5510,7 +5577,7 @@ async function startWorkout() {
     if (comFundo) {
       fundo.desenharSombra(ctx, ox, oy, vw * sc, vh * sc);
       fundo.desenharPessoa(ctx, ox, oy, vw * sc, vh * sc);
-    } else ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
+    } else ctx.drawImage(imagem, ox, oy, vw * sc, vh * sc);
     ctx.fillStyle = comFundo ? "rgba(0,0,0,.1)" : "rgba(0,0,0,.28)";
     ctx.fillRect(0, 0, cw, ch);
     const run = phase === "run", visMin = run ? VIS_RUN : VIS_POS;
@@ -5692,9 +5759,10 @@ async function startWorkout() {
       const swPx = swD * vh * sc, maos = ex === "flexao" || ex === "misto" && counter.postura === "chao";
       if (ex) desenharProfundidade(ctx, counter, TEMA, cw, ch);
       efeitoChao(P2, lmD, now, swPx, ondas, ultimoH, !ex, maos);
-      if (profile.rope && (!ex || ex === "misto")) {
+      if (comCorda) {
+        const maosAgora = maosDe(P2, lmD, swPx, comFundo || segura ? lmUltQ : tQuadro, novo && lmD === lm);
         cordaOp += ((!ex || counter.mostraCorda ? 1 : 0) - cordaOp) * 0.25;
-        if (cordaOp > 0.03) drawRope(P2, lmD, now, ex ? counter.pulo : counter, lastJumpAt, swPx, cw, ch, cordaOp);
+        if (cordaOp > 0.03) drawRope(P2, lmD, now, ex ? counter.pulo : counter, lastJumpAt, swPx, cw, ch, cordaOp, maosAgora);
         else cordaAnc = null;
       }
     }
@@ -5756,21 +5824,21 @@ function efeitoChao(P2, lm, now, swPx, ondas, h, sombra, maos) {
   }
   ctx.restore();
 }
+var LENTO_CORDA_MS = 60;
 var cordaAnc = null;
 var chaoY = null;
 var suave = (ant, alvo, a) => ant === void 0 ? alvo : ant + (alvo - ant) * a;
-function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
-  const [lsx, lsy] = P2(L.ls), [rsx, rsy] = P2(L.rs);
-  const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P2(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
-  const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P2(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
+function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch, op, maos) {
+  const cabo = swPx * 0.16, ponta = (m) => [m.x + m.dir[0] * cabo, m.y + m.dir[1] * cabo];
+  const [lx0, ly0] = ponta(maos.l), [rx0, ry0] = ponta(maos.r);
   const feet = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.25).map((i) => P2(i)[1]);
   const nose = P2(L.nose)[1];
   const feetY0 = feet.length ? Math.max(...feet) + swPx * 0.2 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 1.05, (ly0 + ry0) / 2 - swPx * 2);
   const A = cordaAnc || (cordaAnc = {});
-  A.lx = suave(A.lx, lx0, 0.45);
-  A.ly = suave(A.ly, ly0, 0.45);
-  A.rx = suave(A.rx, rx0, 0.45);
-  A.ry = suave(A.ry, ry0, 0.45);
+  A.lx = lx0;
+  A.ly = ly0;
+  A.rx = rx0;
+  A.ry = ry0;
   A.fy = suave(A.fy, feetY0, feetY0 > A.fy ? 0.5 : 0.02);
   A.hy = suave(A.hy, headY0, headY0 < A.hy ? 0.5 : 0.02);
   const hy = (A.ly + A.ry) / 2, topo = Math.max(12, A.hy), base = Math.min(ch - 12, A.fy);
@@ -5816,16 +5884,16 @@ function drawRope(P2, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
   ctx.save();
   ctx.globalAlpha = op;
   ctx.lineCap = "round";
-  for (const [x, y] of [[A.lx, A.ly], [A.rx, A.ry]]) {
+  for (const [m, x, y] of [[maos.l, A.lx, A.ly], [maos.r, A.rx, A.ry]]) {
     ctx.strokeStyle = "#1c1c1c";
-    ctx.lineWidth = 13;
+    ctx.lineWidth = Math.max(7, swPx * 0.11);
     ctx.beginPath();
-    ctx.moveTo(x, y - 2);
-    ctx.lineTo(x, y + 20);
+    ctx.moveTo(m.x - m.dir[0] * cabo, m.y - m.dir[1] * cabo);
+    ctx.lineTo(x, y);
     ctx.stroke();
     ctx.fillStyle = TEMA.c1;
     ctx.beginPath();
-    ctx.arc(x, y - 3, 8, 0, 7);
+    ctx.arc(x, y, Math.max(5, swPx * 0.075), 0, 7);
     ctx.fill();
   }
   ctx.restore();
