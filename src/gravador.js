@@ -96,7 +96,12 @@ function copiarSom(s, destino) {
   alto.connect(actx.destination);
   alto.connect(destino);
   actx.rjSaida = alto;
-  s.som = { actx, alto };
+  // som mudo e contínuo: entre um pulo e um agachamento o app fica calado, e a trilha de som não pode parar junto
+  const mudo = actx.createConstantSource();
+  mudo.offset.value = 0;
+  mudo.connect(alto);
+  mudo.start();
+  s.som = { actx, alto, mudo };
 }
 
 function ligarMp4(s) {
@@ -161,7 +166,7 @@ export function pausarGravacao(sim) {
 
 function soltarSom(s) {
   if (!s.som) return;
-  const { actx, alto, fita } = s.som;
+  const { actx, alto, mudo, fita } = s.som;
   s.som = null;
   actx.rjSaida = null;
   if (fita) {
@@ -169,7 +174,7 @@ function soltarSom(s) {
     fita.disconnect();
   }
   // os últimos sons ainda terminam de tocar
-  setTimeout(() => { try { alto.disconnect(); } catch {} }, 4000);
+  setTimeout(() => { try { mudo.stop(); alto.disconnect(); } catch {} }, 4000);
 }
 
 function soltar(s) {
