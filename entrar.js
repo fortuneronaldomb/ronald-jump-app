@@ -569,7 +569,8 @@
     "Muitos testes seguidos. Tente mais tarde.": "Too many tests in a row. Try again later.",
     "Ligue os lembretes de novo neste aparelho.": "Turn reminders on again on this device.",
     "O aviso n\xE3o saiu. Desligue e ligue os lembretes e tente de novo.": "The reminder wasn't sent. Turn reminders off and on, then try again.",
-    "Lembretes para pular: ligue no Perfil e escolha o hor\xE1rio e os dias": "Jump reminders: turn them on in Profile and choose the time and days"
+    "Lembretes para pular: ligue no Perfil e escolha o hor\xE1rio e os dias": "Jump reminders: turn them on in Profile and choose the time and days",
+    "A corda do treino agora fica presa nas suas m\xE3os": "The workout rope now stays attached to your hands"
   };
 
   // src/i18n.js

@@ -10,6 +10,7 @@ import { ALTURAS, melhorAltura } from "./alturas.js";
 import { BONUS, moedasDe, pintarMoeda } from "./moedas.js";
 import { somCorda } from "./rope-sound.js";
 import { FUNDOS, fundoValido, carregarFundo, criarFundo } from "./fundo.js";
+import { seguirMaos } from "./maos.js";
 import { EXERCICIOS, ContadorExercicio, ContadorMisto, EXS_MISTO, desenharProfundidade, exercicioEscolhivel, exercicioValido, nomeReps } from "./exercicios.js";
 import { criarLembretes } from "./lembretes.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
@@ -20,7 +21,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 48;
+var VERSAO = 49;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -872,12 +873,13 @@ async function startWorkout() {
   let phase = "position", okSince = 0, boa = null, boaT = 0, swBoa = 0, semAreaDesde = 0, foraAvisado = false, startT = 0;
   cordaAnc = null;
   let t0 = 0, active = 0, lastTick = 0, lastSeen = 0, lastJumpAt = 0, lastVT = -1, paused = false;
-  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reiniciando = false, lmUlt = null, lmUltT = 0;
+  let ruimDesde = 0, semCorpoDesde = 0, ultimoReinicio = 0, reiniciando = false, lmUlt = null, lmUltT = 0, lmUltQ = 0, tQuadro = 0;
   let quadroNovo = true, ultimoQuadroT = performance.now(), reconectando = false, reconexoes = 0, errosSeguidos = 0, trocandoCPU = false, proxDet = 0, msDet = 30;
   const vigiarQuadros = () => {
     if (!video.requestVideoFrameCallback) return;
     const gen = W.rvfc = (W.rvfc || 0) + 1;
-    const marca = () => {
+    const marca = (_, info) => {
+      tQuadro = info && info.mediaTime > 0 ? info.mediaTime * 1e3 : performance.now();
       if (gen !== W.rvfc || sess !== W.sess) return;
       quadroNovo = true;
       ultimoQuadroT = performance.now();
@@ -933,6 +935,8 @@ async function startWorkout() {
   const ondas = [];
   chaoY = null;
   let cordaOp = 1;
+  const maosDe = seguirMaos(), comCorda = profile.rope && (!ex || ex === "misto");
+  const parada = document.createElement("canvas"), paradaX = parada.getContext("2d");
   let ultimoH = 0;
   msg(ex ? "" : t("Fique de frente, com a cabe\xE7a e os ombros na tela"));
   const loop = () => {
@@ -947,7 +951,7 @@ async function startWorkout() {
     const vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || reconectando) return;
     const sc = Math.max(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
-    let lm = null, novo = false;
+    let lm = null, novo = false, imagem = video, segura = false;
     if (!reiniciando && !trocandoCPU && now >= proxDet && (quadroNovo || video.currentTime !== lastVT)) {
       quadroNovo = false;
       lastVT = video.currentTime;
@@ -955,6 +959,15 @@ async function startWorkout() {
       try {
         if (fundo) lm = fundo.detectar(lmk, video, now);
         else {
+          // a câmera anda enquanto o detector pensa: guarda esta imagem para mostrar junto com a leitura dela
+          if (comCorda && phase === "run") {
+            if (parada.width !== vw || parada.height !== vh) {
+              parada.width = vw;
+              parada.height = vh;
+            }
+            paradaX.drawImage(video, 0, 0, vw, vh);
+            imagem = parada;
+          }
           const r = lmk.detectForVideo(video, now);
           lm = r.landmarks && r.landmarks[0] || null;
         }
@@ -985,6 +998,7 @@ async function startWorkout() {
       proxDet = now + Math.max(25, msDet + Math.max(15, msDet * 0.5));
       lmUlt = lm;
       lmUltT = now;
+      lmUltQ = tQuadro;
       const lento = !!fundo && fundo.pesado(gasto);
       if (lento || fundo && fundo.semRecorte()) {
         fundo = null;
@@ -993,6 +1007,11 @@ async function startWorkout() {
         toast(t(lento ? "Este celular ficou lento com o fundo. Voltei para a imagem da c\xE2mera para n\xE3o perder a contagem." : "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera."));
       }
     } else if (lmUlt && now - lmUltT < 150) lm = lmUlt;
+    // celular lento: entre uma leitura e outra a mão anda demais, então segura a imagem que já foi lida
+    if (!novo && comCorda && !fundo && lmUlt && phase === "run" && msDet > LENTO_CORDA_MS && now - lmUltT < 400 && parada.width === vw) {
+      imagem = parada;
+      segura = true;
+    }
     ctx.save();
     ctx.clearRect(0, 0, cw, ch);
     // sem ninguém na imagem, mostra a câmera enquanto a pessoa se posiciona; no treino (e no vídeo) a casa não aparece
@@ -1004,7 +1023,7 @@ async function startWorkout() {
       fundo.desenharSombra(ctx, ox, oy, vw * sc, vh * sc);
       fundo.desenharPessoa(ctx, ox, oy, vw * sc, vh * sc);
     }
-    else ctx.drawImage(video, ox, oy, vw * sc, vh * sc);
+    else ctx.drawImage(imagem, ox, oy, vw * sc, vh * sc);
     ctx.fillStyle = comFundo ? "rgba(0,0,0,.1)" : "rgba(0,0,0,.28)";
     ctx.fillRect(0, 0, cw, ch);
     const run = phase === "run", visMin = run ? VIS_RUN : VIS_POS;
@@ -1187,9 +1206,11 @@ async function startWorkout() {
       const swPx = swD * vh * sc, maos = ex === "flexao" || ex === "misto" && counter.postura === "chao";
       if (ex) desenharProfundidade(ctx, counter, TEMA, cw, ch);
       efeitoChao(P, lmD, now, swPx, ondas, ultimoH, !ex, maos);
-      if (profile.rope && (!ex || ex === "misto")) {
+      if (comCorda) {
+        // com fundo trocado, a pessoa desenhada é a da própria leitura: nada a adiantar
+        const maosAgora = maosDe(P, lmD, swPx, comFundo || segura ? lmUltQ : tQuadro, novo && lmD === lm);
         cordaOp += ((!ex || counter.mostraCorda ? 1 : 0) - cordaOp) * 0.25;
-        if (cordaOp > 0.03) drawRope(P, lmD, now, ex ? counter.pulo : counter, lastJumpAt, swPx, cw, ch, cordaOp);
+        if (cordaOp > 0.03) drawRope(P, lmD, now, ex ? counter.pulo : counter, lastJumpAt, swPx, cw, ch, cordaOp, maosAgora);
         else cordaAnc = null;
       }
     }
@@ -1252,21 +1273,22 @@ function efeitoChao(P, lm, now, swPx, ondas, h, sombra, maos) {
   }
   ctx.restore();
 }
+var LENTO_CORDA_MS = 60;
 var cordaAnc = null, chaoY = null;
 var suave = (ant, alvo, a) => ant === void 0 ? alvo : ant + (alvo - ant) * a;
-function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
-  const [lsx, lsy] = P(L.ls), [rsx, rsy] = P(L.rs);
-  const [lx0, ly0] = vis(lm, L.lw) > 0.25 ? P(L.lw) : [lsx + (lsx - rsx) * 0.35, lsy + swPx * 1.5];
-  const [rx0, ry0] = vis(lm, L.rw) > 0.25 ? P(L.rw) : [rsx + (rsx - lsx) * 0.35, rsy + swPx * 1.5];
+function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch, op, maos) {
+  // o cabo fica dentro da mão e a corda sai da ponta dele
+  const cabo = swPx * 0.16, ponta = (m) => [m.x + m.dir[0] * cabo, m.y + m.dir[1] * cabo];
+  const [lx0, ly0] = ponta(maos.l), [rx0, ry0] = ponta(maos.r);
   // sola do pé: calcanhar e ponta (o tornozelo fica acima dela)
   const feet = [L.la, L.ra, 29, 30, 31, 32].filter((i) => vis(lm, i) > 0.25).map((i) => P(i)[1]);
   const nose = P(L.nose)[1];
   const feetY0 = feet.length ? Math.max(...feet) + swPx * 0.2 : (ly0 + ry0) / 2 + swPx * 2.6, headY0 = Math.min(nose - swPx * 1.05, (ly0 + ry0) / 2 - swPx * 2);
   const A = cordaAnc || (cordaAnc = {});
-  A.lx = suave(A.lx, lx0, 0.45);
-  A.ly = suave(A.ly, ly0, 0.45);
-  A.rx = suave(A.rx, rx0, 0.45);
-  A.ry = suave(A.ry, ry0, 0.45);
+  A.lx = lx0;
+  A.ly = ly0;
+  A.rx = rx0;
+  A.ry = ry0;
   A.fy = suave(A.fy, feetY0, feetY0 > A.fy ? 0.5 : 0.02); // guarda a altura do chão: no ar os pés sobem e a corda passa por baixo
   A.hy = suave(A.hy, headY0, headY0 < A.hy ? 0.5 : 0.02); // guarda o ponto mais alto da cabeça no pulo
   const hy = (A.ly + A.ry) / 2, topo = Math.max(12, A.hy), base = Math.min(ch - 12, A.fy);
@@ -1312,16 +1334,16 @@ function drawRope(P, lm, now, counter, lastJumpAt, swPx, cw, ch, op = 1) {
   ctx.save();
   ctx.globalAlpha = op;
   ctx.lineCap = "round";
-  for (const [x, y] of [[A.lx, A.ly], [A.rx, A.ry]]) {
+  for (const [m, x, y] of [[maos.l, A.lx, A.ly], [maos.r, A.rx, A.ry]]) {
     ctx.strokeStyle = "#1c1c1c";
-    ctx.lineWidth = 13;
+    ctx.lineWidth = Math.max(7, swPx * 0.11);
     ctx.beginPath();
-    ctx.moveTo(x, y - 2);
-    ctx.lineTo(x, y + 20);
+    ctx.moveTo(m.x - m.dir[0] * cabo, m.y - m.dir[1] * cabo);
+    ctx.lineTo(x, y);
     ctx.stroke();
     ctx.fillStyle = TEMA.c1;
     ctx.beginPath();
-    ctx.arc(x, y - 3, 8, 0, 7);
+    ctx.arc(x, y, Math.max(5, swPx * 0.075), 0, 7);
     ctx.fill();
   }
   ctx.restore();
