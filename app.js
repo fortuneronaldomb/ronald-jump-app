@@ -409,10 +409,20 @@ var en_default = {
   agachamentos: "squats",
   rosca: "curl",
   roscas: "curls",
+  Polichinelo: "Jumping jack",
+  polichinelo: "jumping jack",
+  polichinelos: "jumping jacks",
+  "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela e espa\xE7o para abrir os bra\xE7os.": "Stand the phone upright with the front camera and face it, about 2 meters away, with your whole body on screen and room to open your arms.",
+  "Apoie o celular em p\xE9 no ch\xE3o ou numa cadeira, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor or a chair, with the front camera facing you.",
+  "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela e espa\xE7o para abrir os bra\xE7os e as pernas.": "Face the phone, about 2 meters away, with your whole body on screen and room to open your arms and legs.",
+  "Comece com os p\xE9s juntos e os bra\xE7os para baixo. Abra as pernas e levante os bra\xE7os: conta quando voc\xEA fecha de novo.": "Start with your feet together and arms down. Open your legs and raise your arms: it counts when you close again.",
+  "Pulo, agachamento, polichinelo e flex\xE3o": "Jumps, squats, jumping jacks and push-ups",
+  "Pulo, agachamento, polichinelo e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.": "Jumps, squats, jumping jacks and push-ups in one workout. Stand the phone upright on the floor and face it, about 2 meters away, with your whole body on screen.",
+  "Pule, agache, fa\xE7a polichinelo ou flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat, do jumping jacks or push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot.",
+  "Polichinelo no lugar da rosca de b\xEDceps, tamb\xE9m no Tudo junto, e repeti\xE7\xF5es livres na meta": "Jumping jacks replace biceps curls, also in All together, and open-ended reps as a goal",
+  "Conte agachamentos e flex\xF5es, ou fa\xE7a o treino Tudo junto": "Count squats and push-ups, or do the All together workout",
   flex\u00E3o: "push-up",
   flex\u00F5es: "push-ups",
-  "Peso do halter em kg (opcional)": "Dumbbell weight in kg (optional)",
-  "Ex.: 8": "E.g. 8",
   Repeti\u00E7\u00F5es: "Reps",
   "30 s": "30 s",
   "Hoje: ": "Today: ",
@@ -424,15 +434,10 @@ var en_default = {
   "Fiz {0} {1} em {2} no Ronald Jump e queimei {3} kcal. Venha treinar tamb\xE9m!": "I did {0} {1} in {2} on Ronald Jump and burned {3} kcal. Come train too!",
   "Treine tamb\xE9m: ": "Train too: ",
   "Afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s": "Step back until your whole body shows, head to feet",
-  "Mostre os bra\xE7os: ombros, cotovelos e m\xE3os na tela": "Show your arms: shoulders, elbows and hands on screen",
   "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, longe o bastante para aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.": "Stand the phone upright with the front camera and face it, far enough back that your whole body shows, head to feet.",
   "Apoie o celular em p\xE9, na altura do ch\xE3o ou de uma cadeira, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor or on a chair, with the front camera facing you.",
   "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.": "Face the phone, about 2 meters away, with your whole body on screen, head to feet.",
   "Fique em p\xE9 e parado at\xE9 aparecer START. Depois des\xE7a e suba: conta quando voc\xEA volta a ficar em p\xE9.": "Stand still until START appears. Then go down and up: it counts when you are standing again.",
-  "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, com a cabe\xE7a, os bra\xE7os e as m\xE3os na tela.": "Stand the phone upright with the front camera and face it, with your head, arms and hands on screen.",
-  "Apoie o celular em p\xE9 numa mesa ou cadeira, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on a table or chair, with the front camera facing you.",
-  "Fique de frente para o celular, com a cabe\xE7a, os cotovelos e as m\xE3os na tela, mesmo com os bra\xE7os esticados para baixo.": "Face the phone with your head, elbows and hands on screen, even with your arms straight down.",
-  "Pode subir os dois bra\xE7os juntos ou um de cada vez. Conta quando o bra\xE7o volta a esticar.": "Curl both arms together or one at a time. It counts when the arm is straight again.",
   "Apoie o celular no ch\xE3o, de frente para voc\xEA, a cerca de 1 metro. Precisa aparecer a cabe\xE7a e os ombros.": "Stand the phone on the floor facing you, about 1 meter away. Your head and shoulders must show.",
   "Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone on the floor against a wall, with the front camera facing you.",
   "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.": "Get into push-up position about 1 meter away, with your head and shoulders on screen even at the bottom.",
@@ -477,14 +482,11 @@ var en_default = {
   "O fundo n\xE3o funcionou neste celular. Voltei para a imagem da c\xE2mera.": "The background did not work on this phone. I switched back to the camera image.",
   "Fundo do treino mais natural: contorno melhor em volta de voc\xEA, luz da cidade e sombra no ch\xE3o": "More natural workout background: cleaner outline around you, city light and a shadow on the ground",
   "Tudo junto": "All together",
-  "Pulo, agachamento e flex\xE3o": "Jumps, squats and push-ups",
   repeti\u00E7\u00E3o: "rep",
   repeti\u00E7\u00F5es: "reps",
   Pulo: "Jump",
   salto: "jump",
-  "Pulo, agachamento e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.": "Jumps, squats and push-ups in one workout. Stand the phone upright on the floor and face it, about 2 meters away, with your whole body on screen.",
   "Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.": "Stand the phone upright on the floor against a wall, with the front camera facing you.",
-  "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar.": "Jump, squat or do push-ups: the app notices when you switch. Do push-ups facing the phone, in the same spot.",
   "Fiz {0} em {1} no Ronald Jump e queimei {2} kcal. Venha treinar tamb\xE9m!": "I did {0} in {1} on Ronald Jump and burned {2} kcal. Come train too!",
   " e ": " and ",
   "Para continuar, confirme que tem 18 anos ou mais e aceite o contrato.": "To continue, confirm you're 18 or older and accept the agreement.",
@@ -3841,14 +3843,16 @@ var EXERCICIOS = {
     onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, longe o bastante para aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s.",
     dicas: ["Apoie o celular em p\xE9, na altura do ch\xE3o ou de uma cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Fique em p\xE9 e parado at\xE9 aparecer START. Depois des\xE7a e suba: conta quando voc\xEA volta a ficar em p\xE9."]
   },
-  rosca: {
-    nome: "Rosca de b\xEDceps",
-    um: "rosca",
-    varios: "roscas",
-    met: 3.5,
-    onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, com a cabe\xE7a, os bra\xE7os e as m\xE3os na tela.",
-    dicas: ["Apoie o celular em p\xE9 numa mesa ou cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, com a cabe\xE7a, os cotovelos e as m\xE3os na tela, mesmo com os bra\xE7os esticados para baixo.", "Pode subir os dois bra\xE7os juntos ou um de cada vez. Conta quando o bra\xE7o volta a esticar."]
+  polichinelo: {
+    nome: "Polichinelo",
+    um: "polichinelo",
+    varios: "polichinelos",
+    met: 8,
+    onde: "Apoie o celular em p\xE9, com a c\xE2mera frontal, e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela e espa\xE7o para abrir os bra\xE7os.",
+    dicas: ["Apoie o celular em p\xE9 no ch\xE3o ou numa cadeira, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela e espa\xE7o para abrir os bra\xE7os e as pernas.", "Comece com os p\xE9s juntos e os bra\xE7os para baixo. Abra as pernas e levante os bra\xE7os: conta quando voc\xEA fecha de novo."]
   },
+  // saiu da lista na v47 (deu lugar ao polichinelo); fica aqui só para o histórico de quem já fez
+  rosca: { antigo: true, nome: "Rosca de b\xEDceps", um: "rosca", varios: "roscas", met: 3.5 },
   flexao: {
     nome: "Flex\xE3o",
     um: "flex\xE3o",
@@ -3857,17 +3861,18 @@ var EXERCICIOS = {
     onde: "Apoie o celular no ch\xE3o, de frente para voc\xEA, a cerca de 1 metro. Precisa aparecer a cabe\xE7a e os ombros.",
     dicas: ["Apoie o celular no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique na posi\xE7\xE3o de flex\xE3o a cerca de 1 metro, com a cabe\xE7a e os ombros na tela, mesmo quando descer.", "Comece com os bra\xE7os esticados. Conta quando voc\xEA desce e volta a esticar os bra\xE7os."]
   },
-  // reconhece sozinho pulo, agachamento e flexão no mesmo treino (salvo como treinos separados)
+  // reconhece sozinho pulo, agachamento, polichinelo e flexão no mesmo treino (salvo como treinos separados)
   misto: {
     nome: "Tudo junto",
     um: "repeti\xE7\xE3o",
     varios: "repeti\xE7\xF5es",
     met: 5,
-    onde: "Pulo, agachamento e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.",
-    dicas: ["Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Pule, agache ou fa\xE7a flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar."]
+    onde: "Pulo, agachamento, polichinelo e flex\xE3o no mesmo treino. Apoie o celular em p\xE9 no ch\xE3o e fique de frente para ele, a uns 2 metros, com o corpo inteiro na tela.",
+    dicas: ["Apoie o celular em p\xE9 no ch\xE3o, encostado na parede, com a c\xE2mera da frente virada para voc\xEA.", "Fique de frente para o celular, a uns 2 metros, com o corpo inteiro na tela, da cabe\xE7a aos p\xE9s.", "Pule, agache, fa\xE7a polichinelo ou flex\xE3o: o app reconhece quando voc\xEA troca. Fa\xE7a a flex\xE3o de frente para o celular, no mesmo lugar."]
   }
 };
 var exercicioValido = (ex) => Object.prototype.hasOwnProperty.call(EXERCICIOS, ex);
+var exercicioEscolhivel = (ex) => exercicioValido(ex) && !EXERCICIOS[ex].antigo;
 var nomeReps = (ex, n) => t(n === 1 ? EXERCICIOS[ex].um : EXERCICIOS[ex].varios);
 var Ciclo = class {
   constructor({ passou, volta, minMs }) {
@@ -3903,7 +3908,7 @@ var Ciclo = class {
 };
 var LIMITES = {
   agachamento: { alta: 0.22, normal: 0.3, baixa: 0.42, volta: 0.12, minMs: 500 },
-  rosca: { alta: 0.55, normal: 0.62, baixa: 0.72, volta: 0.28, minMs: 400 },
+  polichinelo: { alta: 0.45, normal: 0.58, baixa: 0.72, volta: 0.35, minMs: 300 },
   flexao: { alta: 0.32, normal: 0.45, baixa: 0.6, volta: 0.18, minMs: 350 }
 };
 var ContadorExercicio = class {
@@ -3914,7 +3919,7 @@ var ContadorExercicio = class {
     this.ultimo = 0;
     this.repT = -1e9;
     const l = LIMITES[ex], cfg = { passou: l[sens] || l.normal, volta: l.volta, minMs: l.minMs };
-    this.ciclos = ex === "rosca" ? [new Ciclo(cfg), new Ciclo(cfg)] : [new Ciclo(cfg)];
+    this.ciclos = [new Ciclo(cfg)];
     this.escala = [0, 0];
     this.ref = null;
   }
@@ -3933,11 +3938,10 @@ var ContadorExercicio = class {
     if (!lm) return { ok: false, msg: t("Procurando voc\xEA\u2026 fique de frente para a c\xE2mera") };
     const min = contando ? VIS_CONTANDO : VIS, folga = contando ? 0.06 : 0;
     const ve = (i) => !!lm[i] && (lm[i].visibility ?? 1) > min && lm[i].x > -folga && lm[i].x < 1 + folga && lm[i].y > -folga && lm[i].y < 1 + folga;
-    if (this.ex === "agachamento") {
+    if (this.ex === "agachamento" || this.ex === "polichinelo") {
       const perna = (q, j, p) => ve(q) && ve(j) && ve(p);
       return { ok: (ve(P.oE) || ve(P.oD)) && (perna(P.qE, P.jE, P.tE) || perna(P.qD, P.jD, P.tD)), msg: t("Afaste-se at\xE9 aparecer o corpo inteiro, da cabe\xE7a aos p\xE9s") };
     }
-    if (this.ex === "rosca") return { ok: [0, 1].some((b) => ve(P.oE + b) && ve(P.cE + b) && ve(P.pE + b)), msg: t("Mostre os bra\xE7os: ombros, cotovelos e m\xE3os na tela") };
     const largura = Math.abs(lm[P.oE].x - lm[P.oD].x) * vw / vh;
     const ok = ve(P.oE) && ve(P.oD) && (contando || ve(P.nariz)) && largura > 0.08;
     return { ok, msg: ve(P.oE) && ve(P.oD) && largura <= 0.08 ? t("Chegue um pouco mais perto") : t("Fique de frente, com a cabe\xE7a e os ombros na tela") };
@@ -3984,26 +3988,24 @@ var ContadorExercicio = class {
     if (this.preso(c, agora, 5e3)) this.recomecar();
     return fez;
   }
-  rosca(lm, prop, agora) {
-    const ombros = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
-    let fez = false;
-    for (let b = 0; b < 2; b++) {
-      const o = lm[P.oE + b], ct = lm[P.cE + b], pu = lm[P.pE + b], c = this.ciclos[b];
-      if ([o, ct, pu].some((p) => (p.visibility ?? 1) < VIS_CONTANDO)) {
-        if (agora - c.pt > 1500) c.zerar();
-        continue;
-      }
-      const braco = Math.hypot((o.x - ct.x) * prop, o.y - ct.y), alvo = Math.max(braco, ombros * 0.8);
-      this.escala[b] = this.escala[b] ? this.escala[b] + 0.15 * (alvo - this.escala[b]) : alvo;
-      const e = this.escala[b];
-      if (ct.y - o.y < e * 0.45) {
-        c.zerar();
-        continue;
-      }
-      const s = Math.max(-1, Math.min(1, (ct.y - pu.y) / e));
-      if (c.update((s + 1) / 2, agora) && agora - this.repT > 450) fez = true;
-      if (this.preso(c, agora, 8e3)) c.zerar();
-    }
+  // Precisa das duas coisas juntas: braços para cima E pés afastados. Pulo de corda não tem nenhuma.
+  polichinelo(lm, prop, agora) {
+    const c = this.ciclos[0], v = (i) => lm[i].visibility ?? 1;
+    const larg = Math.hypot((lm[P.oE].x - lm[P.oD].x) * prop, lm[P.oE].y - lm[P.oD].y);
+    if (!(larg > 0.02)) return false;
+    this.escala[0] = this.escala[0] ? this.escala[0] + 0.1 * (larg - this.escala[0]) : larg;
+    const e = this.escala[0];
+    const lados = [0, 1].map((b) => v(P.pE + b) > VIS_CONTANDO ? ((lm[P.oE + b].y - lm[P.pE + b].y) / e + 1) / 1.6 : v(P.cE + b) > VIS_CONTANDO ? (lm[P.oE + b].y - lm[P.cE + b].y) / e + 0.6 : null).filter((x) => x !== null);
+    if (!lados.length) return false;
+    const braco = Math.min(...lados), pes = Math.abs(lm[P.tE].x - lm[P.tD].x) * prop / e;
+    if (!this.ref) this.ref = { braco, pes: Math.min(pes, 1.2) };
+    const r = this.ref;
+    r.braco += (braco < r.braco ? 0.3 : 0.03) * (braco - r.braco);
+    if (!c.dentro) r.pes = Math.min(1.2, r.pes + (pes < r.pes ? 0.3 : 0.02) * (pes - r.pes));
+    this.subindo = braco > Math.max(0.4, r.braco + 0.1) && pes > r.pes + 0.12;
+    const perna = (pes - r.pes) / 0.7;
+    const fez = c.update(c.dentro ? Math.max(braco, perna / 2) : Math.min(braco, perna), agora);
+    if (this.preso(c, agora, 5e3)) this.recomecar();
     return fez;
   }
   flexao(lm, prop, agora) {
@@ -4045,6 +4047,7 @@ var ContadorExercicio = class {
 };
 var EM_PE = 1.9;
 var DEITADO = 1.5;
+var EXS_MISTO = ["", "agachamento", "polichinelo", "flexao"];
 var ContadorMisto = class {
   constructor(sens, up) {
     this.ex = "misto";
@@ -4053,6 +4056,7 @@ var ContadorMisto = class {
     this.pulou = false;
     this.pulo = new JumpCounter({ up });
     this.agacha = new ContadorExercicio("agachamento", sens);
+    this.poli = new ContadorExercicio("polichinelo", sens);
     this.flex = new ContadorExercicio("flexao", sens);
     this.feitos = {};
     this.peso = {};
@@ -4071,16 +4075,19 @@ var ContadorMisto = class {
   get doAtual() {
     return this.feitos[this.atual] || 0;
   }
+  get daVez() {
+    return this.postura !== "pe" ? this.flex : this.poli.nivel > this.agacha.nivel ? this.poli : this.agacha;
+  }
   get fundo() {
-    return (this.postura === "pe" ? this.agacha : this.flex).fundo;
+    return this.daVez.fundo;
   }
   get nivel() {
-    return (this.postura === "pe" ? this.agacha : this.flex).nivel;
+    return this.daVez.nivel;
   }
   // a corda aparece em pé, no começo e enquanto pula; some no agachamento e na flexão
   get mostraCorda() {
     const c = this.agacha.ciclos[0];
-    return this.postura === "pe" && !this.outraT && this.atual === "" && !c.dentro && !(c.v > 0.16);
+    return this.postura === "pe" && !this.outraT && this.atual === "" && !c.dentro && !(c.v > 0.16) && !this.poli.subindo;
   }
   posicao(lm, vw, vh, contando) {
     if (!contando || !lm) return this.agacha.posicao(lm, vw, vh, false);
@@ -4102,6 +4109,7 @@ var ContadorMisto = class {
       this.postura = parece;
       this.outraT = 0;
       this.agacha.recomecar();
+      this.poli.recomecar();
       this.flex.recomecar();
       this.pulo.rebase();
       this.livreT = agora + 500;
@@ -4109,6 +4117,16 @@ var ContadorMisto = class {
     if (this.outraT || agora < this.livreT) return false;
     if (this.postura === "chao") return this.flex.update(lm, vw, vh, agora) && this.somar("flexao", agora);
     const pe = [P.qE, P.qD, P.tE, P.tD].every((i) => (lm[i].visibility ?? 1) > VIS_CONTANDO);
+    if (pe && this.poli.update(lm, vw, vh, agora)) {
+      this.pulo.rebase();
+      this.livrePulo = agora + 300;
+      return this.somar("polichinelo", agora);
+    }
+    if (pe && this.poli.subindo) this.livrePulo = agora + 300;
+    if (pe && this.poli.fundo) {
+      this.pulo.rebase();
+      return false;
+    }
     if (this.agacha.update(lm, vw, vh, agora)) {
       this.pulo.rebase();
       this.livrePulo = agora + 350;
@@ -4133,10 +4151,10 @@ var ContadorMisto = class {
     this.ultT = agora;
     return true;
   }
-  // tempo do treino dividido entre os exercícios: [{ ex: "" (pulo) | "agachamento" | "flexao", n, secs }]
+  // tempo do treino dividido entre os exercícios: [{ ex: "" (pulo) | "agachamento" | "polichinelo" | "flexao", n, secs }]
   partes(secs) {
     const tot = Object.values(this.peso).reduce((a, b) => a + b, 0) || 1;
-    return ["", "agachamento", "flexao"].filter((ex) => this.feitos[ex]).map((ex) => ({ ex, n: this.feitos[ex], secs: secs * this.peso[ex] / tot }));
+    return EXS_MISTO.filter((ex) => this.feitos[ex]).map((ex) => ({ ex, n: this.feitos[ex], secs: secs * this.peso[ex] / tot }));
   }
 };
 function desenharProfundidade(ctx2, cont, cores, cw, ch) {
@@ -4345,7 +4363,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 46;
+var VERSAO = 47;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -4426,7 +4444,7 @@ var dayKey = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, fundo: "", goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, fundo: "", goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {} }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -4481,7 +4499,7 @@ function show(id) {
   if (id === "rank") loadRank();
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
-var exAtual = () => exercicioValido(profile.ex) ? profile.ex : "";
+var exAtual = () => exercicioEscolhivel(profile.ex) ? profile.ex : "";
 var metaAtual = () => exAtual() ? (profile.metasEx || {})[exAtual()] || "free" : profile.goal;
 function definirMeta(id) {
   if (exAtual()) profile.metasEx = { ...profile.metasEx, [exAtual()]: id };
@@ -4502,8 +4520,6 @@ function renderExercicio() {
   document.querySelectorAll("#exs [data-ex]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.ex === (ex || "corda"))));
   $("dicaPos").textContent = t(ex ? EXERCICIOS[ex].onde : DICA_CORDA);
   $("ropeLbl").hidden = !!ex && ex !== "misto";
-  $("halterLbl").hidden = ex !== "rosca";
-  $("halter").value = profile.halter || "";
   $("metaJ").placeholder = t(ex ? "Outra meta de repeti\xE7\xF5es (ex.: 25)" : "Outra meta de saltos (ex.: 750)");
   $("metaJ").min = ex ? 1 : 10;
   $("metaJ").max = ex ? 1e3 : 5e3;
@@ -4515,15 +4531,9 @@ document.querySelectorAll("#exs [data-ex]").forEach((b) => b.addEventListener("c
   saveProfile();
   renderExercicio();
 }));
-$("halter").addEventListener("change", (e) => {
-  const v = +String(e.target.value).replace(",", ".");
-  profile.halter = v > 0 && v <= 100 ? Math.round(v * 10) / 10 : 0;
-  e.target.value = profile.halter || "";
-  saveProfile();
-});
 var GRUPOS_EX = [
   ["Tempo", [["free", "Livre"], ["t30", t("30 s")], ["t60", t("1 min")], ["t180", t("3 min")]]],
-  ["Repeti\xE7\xF5es", [["j10", "10"], ["j15", "15"], ["j20", "20"], ["j30", "30"], ["j50", "50"]]]
+  ["Repeti\xE7\xF5es", [["rlivre", "Livre"], ["j10", "10"], ["j15", "15"], ["j20", "20"], ["j30", "30"], ["j50", "50"]]]
 ];
 var GRUPOS = [
   ["Tempo", [["free", "Livre"], ["t60", t("1 min")], ["t180", t("3 min")], ["t300", t("5 min")], ["t600", t("10 min")]]],
@@ -5084,7 +5094,7 @@ function mostrarBolsa(n) {
   void el.offsetWidth;
   el.parentNode.classList.add("pop");
 }
-var exsDoPlacar = (ex) => ex === "misto" ? ["", "agachamento", "flexao"] : [ex];
+var exsDoPlacar = (ex) => ex === "misto" ? EXS_MISTO : [ex];
 var nomeNoPlacar = (ex) => ex ? t(EXERCICIOS[ex].varios) : t("saltos");
 function montarPlacar(ex) {
   const p = $("placar");
@@ -5816,7 +5826,7 @@ function finish() {
   const agora = Date.now();
   const itens = partes.map((x, i) => {
     const secs = ex === "misto" ? Math.max(x.ex ? 3 : 5, Math.ceil(x.n / 2.5), Math.round(x.secs)) : x.secs;
-    const feito = x.ex ? { jumps: 0, ex: x.ex, reps: x.n, ...x.ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: x.n };
+    const feito = x.ex ? { jumps: 0, ex: x.ex, reps: x.n } : { jumps: x.n };
     return { t: agora - i, ...feito, secs, kcal: +kcalDe(x.secs, profile.kg, x.ex).toFixed(1) };
   });
   const k = kcalPartes(partes), item = { ...itens[0], jumps: itens.reduce((a, x) => a + x.jumps, 0), secs: e.secs, kcal: +k.toFixed(1), ...ex ? { ex } : {} };

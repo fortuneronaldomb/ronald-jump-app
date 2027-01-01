@@ -10,7 +10,7 @@ import { ALTURAS, melhorAltura } from "./alturas.js";
 import { BONUS, moedasDe, pintarMoeda } from "./moedas.js";
 import { somCorda } from "./rope-sound.js";
 import { FUNDOS, fundoValido, carregarFundo, criarFundo } from "./fundo.js";
-import { EXERCICIOS, ContadorExercicio, ContadorMisto, desenharProfundidade, exercicioValido, nomeReps } from "./exercicios.js";
+import { EXERCICIOS, ContadorExercicio, ContadorMisto, EXS_MISTO, desenharProfundidade, exercicioEscolhivel, exercicioValido, nomeReps } from "./exercicios.js";
 import { criarLembretes } from "./lembretes.js";
 import { podeGravar, saida, iniciarGravacao, pausarGravacao, terminarGravacao, descartarGravacao } from "./gravador.js";
 
@@ -20,7 +20,7 @@ var NADA = new Proxy(function() {
 }, toggle() {
 }, contains: () => false } : k === Symbol.toPrimitive ? () => "" : NADA, set: () => true, apply: () => NADA });
 var $ = (id) => document.getElementById(id) || NADA;
-var VERSAO = 46;
+var VERSAO = 47;
 var TEMAS = {
   noite: { nome: "Noite", bg: "#000000", c1: "#2bd4e0", c2: "#ff7a2f" },
   azul: { nome: "Azul Ronald", bg: "#0a1424", c1: "#3cc8d6", c2: "#f08a3c" },
@@ -95,7 +95,7 @@ var dayKey = (d) => {
   const x = new Date(d);
   return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
 };
-var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, fundo: "", goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {}, halter: 0 }, store.get("rj.profile", {}));
+var profile = Object.assign({ name: "", kg: 70, country: "BR", sound: true, rank: true, rope: true, ropeSound: true, premios: 0, metaDia: 300, boas: 0, dicas: 0, gravar: false, fundo: "", goal: "free", sens: "normal", ex: "corda", metasEx: {}, dicasEx: {} }, store.get("rj.profile", {}));
 var saveProfile = () => store.set("rj.profile", profile);
 saveProfile();
 var history = store.get("rj.hist", []);
@@ -151,7 +151,7 @@ function show(id) {
 }
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
 // ---- exercício escolhido: "corda" (saltos) ou um de EXERCICIOS
-var exAtual = () => exercicioValido(profile.ex) ? profile.ex : "";
+var exAtual = () => exercicioEscolhivel(profile.ex) ? profile.ex : "";
 var metaAtual = () => exAtual() ? (profile.metasEx || {})[exAtual()] || "free" : profile.goal;
 function definirMeta(id) {
   if (exAtual()) profile.metasEx = { ...profile.metasEx, [exAtual()]: id };
@@ -173,8 +173,6 @@ function renderExercicio() {
   document.querySelectorAll("#exs [data-ex]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.ex === (ex || "corda"))));
   $("dicaPos").textContent = t(ex ? EXERCICIOS[ex].onde : DICA_CORDA);
   $("ropeLbl").hidden = !!ex && ex !== "misto";
-  $("halterLbl").hidden = ex !== "rosca";
-  $("halter").value = profile.halter || "";
   $("metaJ").placeholder = t(ex ? "Outra meta de repetições (ex.: 25)" : "Outra meta de saltos (ex.: 750)");
   $("metaJ").min = ex ? 1 : 10;
   $("metaJ").max = ex ? 1e3 : 5e3;
@@ -186,15 +184,9 @@ document.querySelectorAll("#exs [data-ex]").forEach((b) => b.addEventListener("c
   saveProfile();
   renderExercicio();
 }));
-$("halter").addEventListener("change", (e) => {
-  const v = +String(e.target.value).replace(",", ".");
-  profile.halter = v > 0 && v <= 100 ? Math.round(v * 10) / 10 : 0;
-  e.target.value = profile.halter || "";
-  saveProfile();
-});
 var GRUPOS_EX = [
   ["Tempo", [["free", "Livre"], ["t30", t("30 s")], ["t60", t("1 min")], ["t180", t("3 min")]]],
-  ["Repeti\xE7\xF5es", [["j10", "10"], ["j15", "15"], ["j20", "20"], ["j30", "30"], ["j50", "50"]]]
+  ["Repeti\xE7\xF5es", [["rlivre", "Livre"], ["j10", "10"], ["j15", "15"], ["j20", "20"], ["j30", "30"], ["j50", "50"]]]
 ];
 var GRUPOS = [
   ["Tempo", [["free", "Livre"], ["t60", t("1 min")], ["t180", t("3 min")], ["t300", t("5 min")], ["t600", t("10 min")]]],
@@ -760,8 +752,8 @@ function mostrarBolsa(n) {
   void el.offsetWidth;
   el.parentNode.classList.add("pop");
 }
-// Contagem na lateral da tela: um número só, ou os três do "Tudo junto" (o do momento fica colorido).
-var exsDoPlacar = (ex) => ex === "misto" ? ["", "agachamento", "flexao"] : [ex];
+// Contagem na lateral da tela: um número só, ou os quatro do "Tudo junto" (o do momento fica colorido).
+var exsDoPlacar = (ex) => ex === "misto" ? EXS_MISTO : [ex];
 var nomeNoPlacar = (ex) => ex ? t(EXERCICIOS[ex].varios) : t("saltos");
 function montarPlacar(ex) {
   const p = $("placar");
@@ -1497,7 +1489,7 @@ function finish() {
   const agora = Date.now();
   const itens = partes.map((x, i) => {
     const secs = ex === "misto" ? Math.max(x.ex ? 3 : 5, Math.ceil(x.n / 2.5), Math.round(x.secs)) : x.secs;
-    const feito = x.ex ? { jumps: 0, ex: x.ex, reps: x.n, ...x.ex === "rosca" && profile.halter ? { carga: profile.halter } : {} } : { jumps: x.n };
+    const feito = x.ex ? { jumps: 0, ex: x.ex, reps: x.n } : { jumps: x.n };
     return { t: agora - i, ...feito, secs, kcal: +kcalDe(x.secs, profile.kg, x.ex).toFixed(1) };
   });
   const k = kcalPartes(partes), item = { ...itens[0], jumps: itens.reduce((a, x) => a + x.jumps, 0), secs: e.secs, kcal: +k.toFixed(1), ...ex ? { ex } : {} };
